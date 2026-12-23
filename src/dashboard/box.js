@@ -128,7 +128,7 @@ function pieceCard(name, piece, note = '') {
 // The row one pass of a repeated beat was for, as labeled values.
 function itemCard(pass) {
   const lines = Object.entries(pass.item ?? {}).map(([name, value]) => make('div', { class: 'box-item' },
-    make('span', { class: 'box-item-name' }, name), make('span', { class: 'box-item-value' }, String(value))));
+    make('span', { class: 'box-item-name' }, name), make('span', { class: 'box-item-value' }, typeof value === 'number' ? number(value) : String(value))));
   return make('div', { class: 'box-card' }, make('div', { class: 'box-card-head' }, `this pass's row (${(pass.index ?? 0) + 1} of ${pass.of ?? '?'})`), ...lines);
 }
 

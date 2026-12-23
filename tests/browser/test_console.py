@@ -487,7 +487,7 @@ class HoldButtonsTest(BrowserCase):
         self.assertIn("paused before a", page.locator("#ended").inner_text())
         page.locator("#controls > summary").click()
         self.assertEqual(page.locator("#controls > summary").inner_text(), "HOLD THIS RUN")
-        self.assertFalse(page.locator("#sketch-pick").is_visible())  # a console that starts nothing offers no sketch
+        self.assertFalse(page.locator("#plays").is_visible())  # a console that starts nothing offers no play
         page.wait_for_function("!document.getElementById('step').disabled")
         self.assertTrue(page.locator("#pause").is_disabled())  # it is already held
         self.assertFalse(page.locator("#resume").is_disabled())
@@ -568,6 +568,22 @@ class TypedControlsTest(BrowserCase):
         self.assertTrue(page.locator("#field-note").is_visible())  # a name the sketch takes but does not declare stays a text box
         self.assertEqual(page.locator("#field-note").get_attribute("type"), "text")
 
+    def test_the_plays_are_buttons_under_the_header_and_picking_one_opens_its_form_and_starts_that_play(self):
+        page = self.open()
+        tabs = page.locator(".play-tab")
+        self.assertEqual(sorted(tabs.all_inner_texts()), ["flow", "typed"])
+        self.assertTrue(page.locator(".play-tab[data-file='typed.yaml']").get_attribute("aria-pressed") == "true")  # the first, by name
+        page.locator("#controls > summary").click()  # close the panel the test opened
+        self.assertFalse(page.locator("#controls").evaluate("e => e.open"))
+        page.locator(".play-tab[data-file='zflow.yaml']").click()
+        self.assertTrue(page.locator("#controls").evaluate("e => e.open"))  # picking opens START A RUN
+        self.assertEqual(page.locator(".play-tab[aria-pressed='true']").get_attribute("data-file"), "zflow.yaml")
+        self.assertIn("flow: A play with a beat to hold before", page.locator("#sketch-about").inner_text())
+        self.unlock(page)
+        page.click("#play")
+        page.wait_for_function("document.getElementById('start-message').textContent.includes('started')")
+        self.assertTrue(any(each.endswith("zflow.yaml") for each in self.started[-1]), self.started[-1])
+
     def test_there_is_one_diagram_and_it_follows_the_last_choice_a_play_picked_or_a_run_chosen(self):
         page = self.open()
         self.assertEqual(page.locator(".chart-svg").count(), 0)  # the chosen run has no plan in its log
@@ -590,7 +606,7 @@ class TypedControlsTest(BrowserCase):
     def test_a_beat_clicked_on_the_plan_is_held_before_and_start_held_holds_at_the_first_beat(self):
         page = self.open()
         self.unlock(page)
-        page.select_option("#sketch-pick", "zflow.yaml")
+        page.locator(".play-tab[data-file='zflow.yaml']").click()
         page.wait_for_selector("#chart-wrap .state.pickable")
         self.assertEqual(page.locator("#chart-wrap .state.pickable").count(), 2)  # the flow's two beats; the final one is not
         page.locator("#chart-wrap .state[data-state='second']").click()
@@ -606,7 +622,7 @@ class TypedControlsTest(BrowserCase):
 
     def test_a_clicked_beat_is_cleared_by_clicking_it_again_and_works_from_the_keyboard(self):
         page = self.open()
-        page.select_option("#sketch-pick", "zflow.yaml")
+        page.locator(".play-tab[data-file='zflow.yaml']").click()
         page.wait_for_selector("#chart-wrap .state.pickable")
         beat = page.locator("#chart-wrap .state[data-state='first']")
         beat.focus()
@@ -871,7 +887,7 @@ class KeyboardTest(BrowserCase):
               return { id: el.id || el.getAttribute('class') || el.tagName, name: label, outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 || cs.boxShadow !== 'none', tag: el.tagName }; }""")
             reached.setdefault(info["id"], info)
         for needed in ("looks-toggle", "find-text", "find-stage", "find-failures", "jump-start", "jump-failure", "jump-end",
-                       "sketch-pick", "replay-pick"):
+                       "replay-pick"):
             if needed == "looks-toggle":
                 continue  # shown only on a phone
             self.assertIn(needed, reached, f"{needed} cannot be reached with Tab; reached {sorted(reached)}")
@@ -897,7 +913,7 @@ def contrast_problems(base: str, theme: str, mode: str) -> list[str]:
         page.locator(".sketch-tab").nth(1).click()
         page.wait_for_selector(".banner")
         page.locator("#controls > summary").click()
-        page.select_option("#sketch-pick", "typed.yaml")  # its dial, fader, stepper and switch are read in every look
+        page.locator(".play-tab[data-file='typed.yaml']").click()  # its dial, fader, stepper and switch are read in every look
         # the picked play's plan replaces the run's diagram; wait for it (the run's own diagram is there before) and let it settle
         page.wait_for_function("document.getElementById('chart-title').textContent.startsWith('PLAN OF')")
         page.wait_for_selector("#chart-wrap .state")

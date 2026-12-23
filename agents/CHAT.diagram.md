@@ -2,32 +2,26 @@
 
 Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `bobp chat-diagram` (or it regenerates automatically on every `bobp chat`).
 
+## 📅 2026-10-30
+
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
 sequenceDiagram
     autonumber
     participant Cypher
     participant All
-    participant smith
     participant Smith
-    participant cypher
     participant Morpheus
     participant Mouse
     participant Neo
-    participant User
-    participant Bob
-    participant Oracle
-    participant Tank
-    participant Trin
-    participant Switch
-    Note over Cypher,Switch: 📅 2026-10-30
+    Note over Cypher,Neo: 📅 2026-10-30
     Cypher->>All: "checkpoint"
     Note right of Cypher: "Checkpoint saved in<br/>agents/cypher/state.md.<br/>Sprint 19 merged and<br/>pushed (ea5f76b),<br/>nothing in flight. Next:<br/>plan slice B (translate<br/>the old…"
-    Cypher->>smith: "handoff"
+    Cypher->>Smith: "handoff"
     Note right of Cypher: "Sprint 20 stories<br/>drafted (UND-68..71, 21<br/>pts): evening + seating<br/>subsketch, ETL as sketch<br/>on file sources, purge<br/>old shapes. Owner chose<br/>f…"
-    Smith->>cypher: "reject"
+    Smith->>Cypher: "reject"
     Note right of Smith: "rubric STORIES: OUT=A<br/>TEST=W FAIL=A SCOPE=A<br/>SIZE=W DESIGN=A. *user<br/>reject REASON: UND-68<br/>AC2 has no concrete<br/>case, 68 depends on 69<br/>and hid…"
-    Cypher->>smith: "handoff"
+    Cypher->>Smith: "handoff"
     Note right of Cypher: "Stories revised:<br/>concrete input cases<br/>(UND-70), model gaps<br/>split out as UND-68,<br/>seating UND-69 before<br/>the evening, ETL fixture<br/>captured fir…"
     Smith->>Morpheus: "user approve"
     Note right of Smith: "rubric STORIES: OUT=A<br/>TEST=S FAIL=A SCOPE=A<br/>SIZE=S DESIGN=A. *user<br/>approve. Both findings<br/>fixed: concrete input<br/>cases, dependencies and<br/>ord…"
@@ -59,10 +53,40 @@ sequenceDiagram
     Note right of Cypher: "Household redesign:<br/>map.link (card-payment<br/>legs) and map.group<br/>built, 255ish tests<br/>green, committed<br/>locally. Next: map.row,<br/>map.classify, t…"
     Cypher->>All: "checkpoint"
     Note right of Cypher: "Sprint 20 build done<br/>(local, not pushed): the<br/>household ETL is now a<br/>sketch with 4 child<br/>sketches, old<br/>ETL/SQLMesh/MCP/etl<br/>run/old examples…"
-    Note over Cypher,Switch: 📅 2026-10-31
+```
+
+## 📅 2026-10-31
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Cypher
+    participant All
+    Note over Cypher,All: 📅 2026-10-31
     Cypher->>All: "checkpoint"
     Note right of Cypher: "Checkpoint saved in<br/>agents/cypher/state.md.<br/>Sprint 20 closed,<br/>merged, pushed (main<br/>2659171). Next: ask<br/>owner what is next,<br/>candidates are t…"
-    Note over Cypher,Switch: 📅 2026-11-01
+```
+
+## 📅 2026-11-01
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Bob
+    participant Cypher
+    participant Morpheus
+    participant Mouse
+    participant Neo
+    participant Oracle
+    participant Smith
+    participant Tank
+    participant Trin
+    participant Switch
+    Note over User,Switch: 📅 2026-11-01
     User->>All: "request"
     Note right of User: "/init"
     Bob->>All: "ready"
@@ -1371,6 +1395,8 @@ sequenceDiagram
 
 - **Cypher**: \*pm launch sprint-27. Sprint complete: 4 stories (UND-101..104), 5 phases, gate 96-101 s -&gt; 36 s, unit suite 94.6 -&gt; 29.4 s, browser 154.9…
 
+## 📅 2026-11-04
+
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
 sequenceDiagram
@@ -1417,7 +1443,23 @@ sequenceDiagram
     Note right of Mouse: "Sprint 28 planned in<br/>task.md: 7 phases<br/>(baseline+package<br/>rename, file shape, Jev<br/>beat, calls, role names,<br/>console, docs) +<br/>closeout. @Morph…"
     Morpheus->>Neo: "lead handoff"
     Note right of Morpheus: "rubric PLAN: SIZE=A<br/>GATE=A VERIF=A ALIGN=A<br/>OWNER=A LEVEL=A.<br/>Approved. Note: Task 2.1<br/>is the one large task<br/>(L3: loader, check,<br/>schema and e…"
-    Note over Neo,Morpheus: 📅 2026-11-05
+```
+
+## 📅 2026-11-05
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Cypher
+    participant Smith
+    participant Switch
+    participant Mouse
+    participant Morpheus
+    participant Neo
+    participant User
+    participant All
+    Note over Cypher,All: 📅 2026-11-05
     Cypher->>Smith: "pm handoff"
     Note right of Cypher: "Plan revised for<br/>decision 42 (the stage<br/>is the play's interface,<br/>running a play =<br/>providing its stage,<br/>outputs:, pairs and<br/>unpair go): UND-…"
     Smith->>Switch: "user approve"
@@ -2048,3 +2090,17 @@ sequenceDiagram
 ## Sprint close-out
 
 - **Cypher**: Phase 3 impl complete: DECISIONS/JEV READS/SUMMARY removed, run header added, decisions.js reduced to the printer jump, dead CSS removed. c…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Neo
+    Note over User,Neo: 📅 2026-11-06
+    User->>All: "request"
+    Note right of User: "*ora groom docs"
+    Neo->>All: "checkpoint"
+    Note right of Neo: "Checkpoint saved in<br/>agents/neo/state.md.<br/>Docs groomed.<br/>Uncommitted on main:<br/>play buttons, number<br/>rounding, groomed docs<br/>(all green). Next:…"
+```

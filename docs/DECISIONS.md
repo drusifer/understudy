@@ -10,6 +10,59 @@ ADR-0011 say "adapter" and "part"; since ADR-0011 those are `hooks.mjs` and `ske
 
 ---
 
+# ADR-0064: The beat box draws a beat's data from small summaries in the log, one pass at a time
+
+*   **Status**: Accepted
+*   **Deciders**: owner (decision 45), Morpheus
+*   **Date**: 2026-11-06
+*   **Related**: `docs/sprints/STORY_ARCH_SPRINT32.md`, UND-118 to UND-120, ADR-0062, ADR-0063
+
+## 1. Context and Problem Statement
+
+The beat tube said little and repeated the diagram and the log; the step view, the DECISIONS and JEV READS expanders and the summary list each hid a piece of text about the run. The owner wanted one meaningful picture of the beat the run is on: its inputs and outputs, not raw text; when stepping, that iteration's data and not the whole list; compact bar charts, pies or gauges.
+
+## 2. Considered Options
+
+| Option | Costs / risks | Reason |
+|---|---|---|
+| Names, row counts and column names only (the Sprint 29 log) | Nothing to draw a chart from | Rejected |
+| Real rows in the log, drawn as tables | Large log, whole lists on screen | Rejected (owner: not the whole list) |
+| Read the files on disk when asked | A new route that reads the owner's files; the run's files may be gone or half-written | Rejected |
+| The runner writes a small summary per column (`profile`) and, for a repeated beat, one `iteration` event per pass with that row | The log grows (household 1.06 MB to 3.49 MB) | Selected |
+
+## 3. Decision Outcome
+
+* **Chosen Option:** `profile(rows)` (number: min, mean, max; text: the commonest 5 values; at most 6 columns, values cut) on the pieces of top-level beats; an `iteration` event per pass (`item`, `made`); `levels` on `jev_read`. `step_details` (view.py) turns the log into per-beat data (so a replay works) and attributes a Jev answer to its beat by source name. `box.js` draws a gauge, donut or bars per column, one pass at a time with a stepper (it looks back; it does not hold the run), Jev and blend options as bars. The step view, the two expanders and the summary list are removed; a one-line run header replaces the summary.
+* **Consequences:** the log holds values of the owner's data in summarized form (accepted with decision 44). The tests that said "no values in the log" now check "never a whole piece" instead. The log is three times larger for the household run; trimming the pass events is in the backlog.
+
+---
+
+# ADR-0063: The console has no login
+
+*   **Status**: Accepted (supersedes the access-secret parts of ADR-0049 and SEC-002, SEC-005, SEC-007, SEC-008)
+*   **Deciders**: owner (decision 44, 2026-11-06), Morpheus, Switch
+*   **Date**: 2026-11-06
+*   **Related**: `docs/ARCH.md` (trust boundaries), `docs/PRD.md` (R12, R21, Q5, risk 3)
+
+## 1. Context and Problem Statement
+
+Starting, replaying and stopping a run needed a random per-start secret read from a file; level names from the owner's data were hidden without it. The owner found it unusable ("that whole thing needs to go").
+
+## 2. Considered Options
+
+| Option | Costs / risks | Reason |
+|---|---|---|
+| Keep the secret, make it easier to enter | Still a login on a home network | Rejected by the owner |
+| Bind to 127.0.0.1 only | The owner reaches the console from another machine on the home network | Rejected |
+| No login, same-origin check kept | Anyone who reaches the port can start and stop runs | Selected |
+
+## 3. Decision Outcome
+
+* **Chosen Option:** remove the secret, its files, its header and the hiding of Jev level names. A POST from another site's page is still refused (origin check); a play must be listed; the body is size-limited.
+* **Consequences:** anyone on the network can use the console. Accepted for a home network; if the machine joins an untrusted network, bind to 127.0.0.1 or put a login proxy in front (written in ARCH and the user guide).
+
+---
+
 # ADR-0062: The console draws a play from one plan, and holds a run before a beat through the control file
 
 *   **Status**: Accepted

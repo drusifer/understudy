@@ -46,6 +46,11 @@
   </div>
 </header>
 
+<nav class="rack plays-rack" aria-label="Plays" data-launcher>
+  <div class="plate-label">PLAYS</div>
+  <div id="plays" class="rack-list" role="group" aria-label="Pick a play to see its plan and start it"></div>
+</nav>
+
 <nav class="rack" aria-label="Runs">
   <div class="plate-label">RUN RACK</div>
   <div id="rack" class="rack-list" role="tablist"></div>
@@ -54,8 +59,6 @@
 <details id="controls" class="start-panel" hidden>
   <summary>START A RUN</summary>
   <div class="start-grid">
-    <label for="sketch-pick" data-launcher>Play</label>
-    <select id="sketch-pick" class="find-field" data-launcher></select>
     <div id="sketch-about" class="about" data-launcher></div>
     <div id="fields" class="start-fields" data-launcher></div>
     <label for="replay-pick" data-launcher>Replay from</label>

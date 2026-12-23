@@ -37,6 +37,9 @@ A play is a person's written-down way of deciding something, and understudy is t
 | **Rubric** | Value Object | The levels Jev picks among when reading supplied text (`criteria`), or options read from rows. | Jev beat `with:` |
 | **Jev Answer** | Value Object | Probabilities over a question's options or levels; never a free value. | `Chosen` |
 | **Run** | Entity | One performance of a play with its props; owns a run folder. | `run_sketch` |
+| **Plan** | Value Object | A play drawn as a graph: its stage files and beats as nodes; arrows for moves (`to:`), reads and writes. Built from the file, carried in `run_started`; a big plan can be shown as its flow only. | `plan.py` (`plan`, `fold`) |
+| **Pass** | Value Object | One performance of a play a beat calls once per row (`each`): the row it was for and what it made. | `iteration` event |
+| **Beat Box** | Value Object | The console's picture of one beat: what goes in and comes out as gauges, donuts and bars, one pass at a time. | `box.js` |
 | **Run Folder** | Value Object | `.understudy/runs/run-<stamp>-<id>/`: the written files, `run.json`, `events.jsonl`, `summary.json`. | run directory |
 
 ### Anti-Patterns (Forbidden & Deprecated Terminology)
@@ -142,11 +145,13 @@ The run's `events.jsonl` is the one side channel; the console reads it.
 
 | Event Name | Trigger Condition | Key Payload Properties | Primary Consumers |
 |---|---|---|---|
-| `run_started` | check passed | `play`, `mode`, `initial`, flow `beats`, `transitions` | console (story, scene chart) |
-| `beat_entered` | the scene moves to a flow beat | `beat`, `caused_by` | console (scene chart) |
-| `beat_started` / `beat_completed` / `beat_failed` | a beat begins / ends / raises | `beat` (called plays: `caller.play[n].beat`), `reason` | command line, manifest, console |
+| `run_started` | check passed | `play`, `mode`, `plan` (pieces, beats, reads, moves), `stop_at` when held before a beat | console (diagram, beat box) |
+| `beat_entered` | the scene moves to a flow beat | `beat`, `caused_by` | console (diagram, log) |
+| `beat_started` / `beat_completed` / `beat_failed` | a beat begins / ends / raises | `beat` (called plays: `caller.play[n].beat`), `reason`; on completion `action`, `read`, `made`, `wrote` (rows, keys, column profiles on a top-level beat) | command line, manifest, console (log, beat box) |
+| `iteration` | one pass of a beat that calls a play per row ends | `beat`, `index`, `of`, `item`, `made` | console (beat box stepper) |
+| `jev_read` | Jev answers a Jev beat | `source`, `top`, `probability`, `next`, `options`, `levels` | console (log, beat box bars) |
 | `paused` / `resumed` | a hold before a beat | `beat` | console |
-| `decision` | a blend decides one input row and dimension | `beat`, `row`, `dimension`, `options`, `pick`, `probability` | console (decisions panel) |
+| `decision` | a blend decides one input row and dimension | `beat`, `row`, `dimension`, `options`, `pick`, `probability` | console (log, beat box bars) |
 | `run_finished` | the scene ends | `outcome` | command line, console |
 
 Delivery is synchronous, in order, one process. A log whose first line does not name its play (one written before plays) is shown as unreadable.

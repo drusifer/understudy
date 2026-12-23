@@ -177,3 +177,23 @@ Status: Complete. Sprint 28 closed and launched; nothing in progress.
 0. Fix the 46 failing tests above; then gate, real replay compare, UAT/Switch/Morpheus, commit "Phase 4: ...". Record in STORY_ARCH amendments: write pieces are the call beat's result (no `with: {placement: placed}` binding); under `each` written rows carry the row's fields.
 1. (old) Phase 4 (UND-107): read `src/play/stages_rows.py` unpair, `run.py` _run_each/_run_child, `cli.py` --source/--with, `reader.py` Sources.provide; design binding (CLI: file piece path from --with; call: with binds props/pieces; called play's written rows = the call beat's result; outputs: and pairs go).
 2. Then Phase 5 role names, Phase 6 console/events, Phase 7 docs, closeout.
+
+---
+## Checkpoint 2026-11-06 (after Sprint 32; the sections above are older)
+
+### Context
+- **Merged and pushed to `main` (origin/main = 1ebbe46):** Sprints 29 (whole-play diagram, held starts, step view), 30 (one diagram, short rack, desktop columns, width tests), 31 (big play folded to its flow, diagram details, informative run log), 32 (beat box: `src/play/profile.py`, `iteration` events, `src/dashboard/box.js`). Also decision 44 (no login) and decision 45 (beat box) in `docs/sprints/OWNER_DECISIONS_SPRINT22.md`; ADR-0062..0064 in `docs/DECISIONS.md`.
+- **Uncommitted on `main` (verified green: `bobp make check` 659 tests ~32 s, `bobp make test-browser` 52/52 ~100 s):** the PLAYS row (play buttons replace the `#sketch-pick` select; `controls.picked`, `pickPlay`, `.play-tab`), pass-row numbers rounded in `box.js`, browser tests updated, and Oracle's groom of `docs/` (ARCH API list, DOMAIN events and glossary, TEST_STRATEGY counts, USER_GUIDE, BACKLOG status, ADR-0063/0064). The owner said "much better" to the play buttons; no one has asked to commit or push these yet.
+- **The console** runs on port 4180 (`bobp make dashboard ARGS="--port 4180 --plays examples"`, restart after Python changes; static files are read from disk). Kill it by pid from `ss -ltnp`, never `pkill -f` with a pattern that matches the command line (it killed my shell twice).
+- **Proofs:** real household replay compare against `build/baseline-sprint28/full` (all 11 outputs byte-identical through Sprint 32); `events.jsonl` for it is 3.49 MB (iteration events).
+- **Owner rules (still true):** Edit/Write only, no sed or scripts for edits (I slipped several times; Sprint retros say so); ask one question at a time; American spelling; commit and push only when asked, via `bobp make push MSG=...`; tests first; no back-compat.
+- **Queued by the owner, not planned:** "a way to change the play" (ask what is meant: edit the file, change a beat's `with`, other). In `docs/BACKLOG.md`.
+
+### Current Task
+Status: Complete. Nothing in progress; waiting for the owner's direction.
+
+### Next Steps
+1. After `/clear`: `/init` (`*resume`), read the last 10 messages of `agents/CHAT.md` and this section; `git status` (expect the uncommitted files above on `main`).
+2. Ask the owner: commit and push the play buttons, the rounding fix and the groomed docs (`bobp make push MSG="..."`, ending with the Co-Authored-By line from the system reminder)?
+3. Then ask what next, with these candidates: (a) "change the play" (needs the clarifying question first); (b) list the called plays (review_score, seating, categorize_merchant, link_refund) so they can be run on their own; (c) trim the `iteration` events (log is 3x larger); (d) step into passes (hold between passes of a repeated beat); (e) the rest of `docs/BACKLOG.md` sprint 29 to 32 retro items.
+4. Any new sprint: `/sprint <n> go`, branch `sprint-<n>` from `main`, Tier 2 story+arch doc in `docs/sprints/`, `task.md` per phase, commit per reviewed phase, closeout (Tank check, Oracle groom, Smith test, retro, launch), merge and push only when asked.

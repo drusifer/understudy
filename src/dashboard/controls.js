@@ -23,7 +23,7 @@ async function post(path, body) {
 }
 
 function currentSketch() {
-  return controls.sketches.find((each) => each.file === $('sketch-pick').value);
+  return controls.sketches.find((each) => each.file === controls.picked);
 }
 
 // Play and Stop say why they are off, so the next step is clear.
@@ -175,7 +175,7 @@ function fieldHint(sketch, name) {
 
 function drawFields() {
   const sketch = currentSketch();
-  $('sketch-about').textContent = sketch ? (sketch.ok ? sketch.description : `cannot be read as a play: ${sketch.problem}`) : '';
+  $('sketch-about').textContent = sketch ? (sketch.ok ? `${sketch.name}: ${sketch.description}` : `cannot be read as a play: ${sketch.problem}`) : '';
   $('fields').replaceChildren(
     ...(sketch?.inputs ?? []).map(typedField),
     ...(sketch?.with ?? []).map((name) => make('div', { class: 'start-field' },
@@ -224,14 +224,30 @@ function paintPlan() {
   drawBox({ chart: plan, steps: {}, state: 'plan' });
 }
 
-function drawSketches() {
-  $('sketch-pick').replaceChildren(...controls.sketches.map((each) => {
-    const option = make('option', { value: each.file }, each.ok ? `${each.name} (${each.file})` : `${each.file} - unreadable`);
-    if (!each.ok) option.title = each.problem;
-    return option;
+// The plays you can start, as buttons under the header: the picked one is pressed. Picking one opens START A RUN for it and
+// shows its plan in the diagram.
+function drawPlays() {
+  $('plays').replaceChildren(...controls.sketches.map((each) => {
+    const button = make('button', { type: 'button', class: 'play-tab', 'data-file': each.file, 'aria-pressed': String(each.file === controls.picked),
+      title: each.ok ? `${each.file}: ${each.description}` : `${each.file} cannot be read as a play: ${each.problem}` },
+    make('span', { class: 'name' }, each.name));
+    button.disabled = !each.ok;
+    button.addEventListener('click', () => pickPlay(each.file));
+    return button;
   }));
-  const first = controls.sketches.find((each) => each.ok) ?? controls.sketches[0];
-  if (first) $('sketch-pick').value = first.file;
+}
+
+function pickPlay(file) {
+  controls.picked = file;
+  $('controls').open = true;
+  drawPlays();
+  drawFields();
+  showPlan();
+}
+
+function drawSketches() {
+  controls.picked = (controls.sketches.find((each) => each.ok) ?? controls.sketches[0])?.file ?? null;
+  drawPlays();
   drawFields();
 }
 
@@ -271,7 +287,7 @@ async function play(held = false) {
   $('play-held').disabled = true;
   say('checking the play and starting it...');
   const holding = held ? { hold: true } : controls.holdAt ? { hold_at: controls.holdAt } : {};
-  const { status, body } = await post('api/start', { sketch: $('sketch-pick').value, with: values, ...(replay ? { replay } : {}), ...holding });
+  const { status, body } = await post('api/start', { sketch: controls.picked, with: values, ...(replay ? { replay } : {}), ...holding });
   drawButtons();
   if (status === 200) {
     controls.holdAt = null;
@@ -310,7 +326,6 @@ function afterStatus(run) {
   }
 }
 
-$('sketch-pick').addEventListener('change', () => { drawFields(); showPlan(); });
 $('show-plan').addEventListener('click', showPlan);
 $('diagram-view').addEventListener('click', switchView);
 $('play').addEventListener('click', () => play(false));
