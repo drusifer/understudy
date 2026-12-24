@@ -2,7 +2,7 @@
 #
 # Adding a task: add a one-line target here with a `## description`; `bobp make help` lists them.
 
-.PHONY: help install lock install-py install-browser lock-py test test-py test-browser lint check secrets security-scan security-scan-python hooks push run dashboard clean distclean
+.PHONY: help install lock install-py install-browser lock-py test test-py test-coverage test-browser lint check secrets security-scan security-scan-python hooks push run dashboard clean distclean
 
 # Live targets (run) read API keys from .env (gitignored; `export NAME=value` lines);
 # test never does, so it can never reach a paid or networked service.
@@ -34,6 +34,10 @@ test-browser: ## Drive the console in a real Chromium (needs install-browser and
 test-py: ## Run Python unit tests (ARGS="test_sketch*.py" runs only the files matching that pattern)
 	@test -x .venv/bin/python || { echo "No .venv - run 'bobp make install' first"; exit 1; }
 	.venv/bin/python -m unittest discover -s tests/python -p '$(if $(ARGS),$(ARGS),test_*.py)'
+
+test-coverage: ## Per-test coverage + JUnit report for via: writes .coverage and junit.xml (pytest runs the unittest tests)
+	@test -x .venv/bin/python || { echo "No .venv - run 'bobp make install' first"; exit 1; }
+	COVERAGE_CORE=ctrace .venv/bin/python -m pytest --cov=src --cov-context=test --junitxml=junit.xml tests/python
 
 run: ## Run the understudy command: ARGS="run coffee_week.yaml" | "check coffee_week.yaml" | "dashboard" | "run examples/household/household.yaml --with monarch=... --with amex=... --with amex_account=..."
 	@$(LOAD_ENV) bin/understudy $(ARGS)
