@@ -70,3 +70,7 @@ Agents **must** use this for every message posted to CHAT.md:
 Ran 689 tests in 24.607s
 
 OK
+
+---
+[<small>2026-12-25 11:13:11</small>] [**Bob**]->[**all**] *checkpoint*:
+ Checkpoint saved in agents/bob/state.md. Sprint 33 launched on sprint-33 (head 64a7e0b), not merged or pushed. Next: ask the owner UND-124, junit.xml, silent-date and merge decisions, one at a time. Ready for /clear; restore with /unpack.
