@@ -59,3 +59,13 @@ Assertions: diff has no assertion line removed or changed; only addClassCleanup,
 Leak check: `categorize` default path deep-copies the row; the shared JevDouble is returned uncopied but tests only read `.requests` (questions() builds a new list), and cache key is the merchant JSON so changed plan/jev/merchant is fresh. Six household files: normal, reversed, `-p no:randomly` 80 passed each (9.9 s); classes one at a time all pass; cross-file class combo passes. Minor risk: a future test mutating `double.requests` of a default answer would leak; note only.
 Audit table: counts match files (28 + 16 = 44; Ledger 16, Spending 5, TransferBasis 4, TwoStep 10, WhatTheHousehold 4, Export 2, NothingForReview 1, Missing 1, PathValue 1); six rows spot-checked OK. `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK, 25.0 s).
 Next: Switch *sec review 2.4.
+
+
+---
+## Sprint 33 Phase 3 UAT (Task 3.3) 2026-12-25 - PASS
+Scope: eight new CheckTests in tests/python/test_sketch_check.py + FINDINGS_SPRINT33_PHASE3.md. `git diff --stat` shows no src/ file (only agents/ chat+state and the test file).
+Coverage (ctrace, this file only): lines 116, 145, 153-154, 177, 182, 195, 219, 231-232 no longer missed; check.py 312 stmts, 41 missed, 87% (findings doc says 68 -> 41, matches).
+Messages: every test asserts the beat path (e.g. scene.beats.write) plus the user-facing sentence; the two "nearest" tests also assert "did you mean '...'". None is a bare assertRaises.
+Mutation (scratch exec of a mutated check.py copy in the scratchpad, repo untouched, git status unchanged): changing the message or condition made the test fail for all 7 mutated tests (both/transitions, no-path, reduce condition, final-beat, segments, initial nearest-suffix, unknown-to nearest-suffix); unmutated control passed, so the harness is valid.
+Independence: file normal, `-p no:randomly`, reversed order each 36 passed (17 subtests); each of the seven new tests alone passes. `bobp make lint` passes. Full suite not rerun (Neo OK).
+Next: Switch *sec review 3.4. Nothing committed, board not ticked.

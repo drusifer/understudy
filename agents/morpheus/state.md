@@ -57,3 +57,11 @@ Task 1.5 PASS. LANGUAGES in dates.py (dates imports neither conditions nor play 
 ---
 ## Sprint 33 each-load design 2026-12-25
 Profiled the per-row `load` in `_run_each`: 36 ms (YAML 27, shape 4, Jinja 2). In the 28 household tests it is 7 loads, 214 ms of 3.78 s (~5%). No simple fix: link_refund loops, review_score/seating put values inside strings/defaults, so parse-once+substitute fails; row-as-piece is a Tier 1 language change (~33 ms/row). Recommended NO to Neo. Doc: docs/sprints/DESIGN_SPRINT33_EACH_LOAD.md. Next: owner decides; otherwise continue Phase 2 review.
+
+---
+## Sprint 33 check.py seams design 2026-12-25
+Probed every missed line: 12 of 14 groups reached by a one-line coffee edit (no extraction). 311 on_empty is dead (schema enum refuses first): delete with ON_EMPTY. 289-290 self-call: _Checker finds it, then loader.unused_variables recurses to RecursionError (real bug; guard with seen set, own commit). Doc: docs/sprints/DESIGN_SPRINT33_CHECK_SEAMS.md. Next: Neo writes nine tests, deletes dead branch, fixes loader guard; I review.
+
+---
+## Sprint 33 Phase 3 review 2026-12-25
+Task 3.5 PASS. Eight new CheckTests are one behavior each, assert path plus message (plus suggestion where relevant), no duplication with existing tests; subTest only in the segments test (shared shape). Findings doc accurate. 36 passed. Next: Neo Phase 4.

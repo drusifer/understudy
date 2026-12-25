@@ -1,5 +1,12 @@
 # Neo State
 
+## Sprint 33 Phase 3 (2026-12-25) — current
+- 3.1/3.2 done, uncommitted, board not ticked: 8 small tests in CheckTests (tests/python/test_sketch_check.py) cover check.py lines 116, 145, 153-154, 177, 182, 195, 219, 231-232. Missed 68 -> 41. No unreachable lines, no bugs, src/ untouched. Lint green, full suite OK.
+- Notes: docs/sprints/FINDINGS_SPRINT33_PHASE3.md. Next: Trin `*qa uat 3.3`.
+
+---
+## (older) Sprint 33 Phase 2
+
 ## Sprint 33 Phase 2 (2026-12-25) — current
 - 2.1/2.2 (UND-123) done, uncommitted, board not ticked. Profiled 6 slow runs with cProfile: shared hotspots are ruamel YAML parse in src/play/loader.py (35-40%) and load_mcc() rebuilt per `mcc` stage call in src/play/stages_rows.py:447 (13-20%); both in src/ so REPORTED not changed (owner decision).
 - Test-side change: household_fragment.categorize caches the default-script answer per merchant (`_default_answer`, deepcopy of row); LedgerTests uses addClassCleanup; SpendingTests dead assignment removed. All read-only runs were already setUpClass. Full suite 659 OK 25.0 s (was 27.9); three household files 9.07 -> 6.77 s. Lint green.

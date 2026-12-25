@@ -108,6 +108,44 @@ class CheckTests(unittest.TestCase):
         problems = self.workspace().edit("    done:\n      final: true\n", "    done:\n      to: weather\n").problems()
         self.assert_problem(problems, "no beat is final")
 
+    def test_a_reduce_on_a_beat_read_by_others_without_each_is_refused(self):
+        folded = "    done:\n      final: true\n    folded:\n      do: { map: { action: recipes } }\n" \
+                 "      reduce: { action: concat, into: x }\n"
+        problems = self.workspace().edit("    done:\n      final: true\n", folded).problems()
+        self.assert_problem(problems, "scene.beats.folded.reduce",
+                            "`reduce` folds the iterations of an `each`, and this beat has none")
+
+    def test_segments_that_are_not_named_numeric_shares_are_refused(self):
+        for label, old, new in (("a string share", "share: 0.30", "share: lots"),
+                                ("a bool share", "share: 0.30", "share: true"),
+                                ("a missing share", "{ name: students,      share: 0.30,", "{ name: students,")):
+            with self.subTest(label):
+                problems = self.workspace().edit(old, new).problems()
+                self.assert_problem(problems, "data.segments", "every segment needs a name and a numeric share")
+
+    def test_an_initial_beat_that_is_not_in_the_flow_suggests_the_nearest(self):
+        problems = self.workspace().edit("initial: weather", "initial: wether").problems()
+        self.assert_problem(problems, "scene.initial", "beat 'wether' is not in the scene's flow", "did you mean 'weather'")
+
+    def test_a_beat_with_both_to_and_transitions_is_refused(self):
+        both = "      to: match_orders\n      transitions: [{ to: done }]\n\n    match_orders"
+        problems = self.workspace().edit("      to: match_orders\n\n    match_orders", both).problems()
+        self.assert_problem(problems, "scene.beats.split_trade", "a beat has `to:` or `transitions:`, not both")
+
+    def test_a_beat_that_goes_to_an_unknown_beat_suggests_the_nearest(self):
+        problems = self.workspace().edit("      to: split_trade\n", "      to: split_trad\n").problems()
+        self.assert_problem(problems, "scene.beats.weather.to", "beat 'split_trad' is not in the scene's flow",
+                            "did you mean 'split_trade'")
+
+    def test_a_final_beat_that_does_something_is_refused(self):
+        problems = self.workspace().edit("    done:\n      final: true\n",
+                                         "    done:\n      final: true\n      do: { write: ingredients }\n").problems()
+        self.assert_problem(problems, "scene.beats.done", "a final beat does nothing and goes nowhere")
+
+    def test_a_beat_with_no_path_to_a_final_beat_is_named(self):
+        problems = self.workspace().edit("      to: done\n", "      to: weather\n").problems()
+        self.assert_problem(problems, "scene.beats.write", "no path from here reaches a final beat")
+
     def test_a_decider_that_is_not_a_beat_performing_a_play_is_refused(self):
         problems = self.workspace().edit("from: weather", "from: write").problems()
         self.assert_problem(problems, "entries[1].from", "not a beat that performs a play")
