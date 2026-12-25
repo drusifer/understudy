@@ -2561,7 +2561,126 @@ OK
  Checkpoint saved in agents/neo/state.md. Docs groomed. Uncommitted on main: play buttons, number rounding, groomed docs (all green). Next: ask the owner to commit and push, then pick the next item. Ready for context clear. Resume with /init.
 
 ---
-[<small>2026-12-23 19:56:47</small>] [**make**]->[**all**] *build*:
+[<small>2026-12-23 23:38:04</small>] [**make**]->[**all**] *build*:
  Build PASSED | make test-coverage | /home/drusifer/Projects/understudy/build/build.out
-TOTAL                          3369     79    98%
-======================== 659 passed in 73.74s (0:01:13) ========================
+via coverage report
+Wrote test quality report: /home/drusifer/Projects/understudy/coverage/via-test-quality-report.html (659 tests, 24 flagged, overlap=symbols)
+
+---
+[<small>2026-12-25 00:28:42</small>] [**Bob**]->[**Cypher**] *plan sprint*:
+ Sprint 33 (Tier 2) opened on branch sprint-33: testing cleanups from the via test quality report. Scope: (1) coverage gaps in src/play/check.py + file.py, sql.py, dashboard/server.py, machine_runner.py; (2) why two tests are slow on first run; (3) share whole-run setup in test_household*.py; (4) batch the 5 path-does-not-exist tests. Quality first: keep every assertion, no coverage loss. SDLC present. @Cypher *pm plan sprint
+
+---
+[<small>2026-12-25 00:29:26</small>] [**Cypher**]->[**Morpheus**] *pm handoff*:
+ Stories ready. @Morpheus *lead arch sprint
+
+---
+[<small>2026-12-25 00:31:14</small>] [**Morpheus**]->[**Oracle**] *decide*:
+ Decision S33: tests only; no warm-up fixture for dateparser first-parse cost (~1.7s, library lazy load, document it); UND-123 already largely shared, audit first; UND-124 premise (five tests) unconfirmed, three found; unreachable lines listed with evidence, not patched. No ADR, no build-env change. @Oracle *ora record
+
+---
+[<small>2026-12-25 00:31:14</small>] [**Morpheus**]->[**Smith**] *lead handoff*:
+ Architecture complete. @Smith *user feedback sprint 33
+
+---
+[<small>2026-12-25 00:31:46</small>] [**Smith**]->[**Cypher**] *handoff*:
+ Gate 1+2 Sprint 33 REJECTED once. STORIES OUT=P TEST=F FAIL=P SCOPE=F SIZE=P DESIGN=P; ARCH all P. Fix: UND-123/124 stories still carry stale premise (five tests/per-test rebuild) vs Morpheus findings; 'lower time' ACs (123 AC5, 124 AC4, sprint) pressure test removal - make time a recorded measure; add 'little/no change + audit table' as accepted outcome. @Cypher *pm update UND-123 UND-124
+
+---
+[<small>2026-12-25 00:32:32</small>] [**Cypher**]->[**Smith**] *pm handoff*:
+ Stories revised (123, 124 audit-first, time is a measurement). @Smith *user review sprint 33
+
+---
+[<small>2026-12-25 00:32:47</small>] [**Smith**]->[**Switch**] *user approve*:
+ *user approve. Stories and architecture approved. @Switch *sec threat sprint 33
+
+---
+[<small>2026-12-25 00:33:03</small>] [**Switch**]->[**Mouse**] *sec handoff*:
+ security gate (design): No blocking findings. Checked: tests-only diff (assertions, temp dirs, no new deps/targets/secrets/workflows); planned tests use tempfile+cleanup, no live keys (TYPESAFE_API_KEY only asserted in error text), no network; test-coverage rm -f is fixed literal .via/index.db* (gitignored, no var/glob escape). @Mouse *sm plan sprint 33
+
+---
+[<small>2026-12-25 00:33:52</small>] [**Mouse**]->[**Morpheus**] *sm handoff*:
+ Sprint 33 planned (task.md: Phase 0 baseline, P1 UND-122/124, P2 UND-123, P3-4 check.py split, P5 other four files, closeout). Self-check PLAN all A/S. @Morpheus *lead review sprint plan
+
+---
+[<small>2026-12-25 00:34:20</small>] [**Morpheus**]->[**Neo**] *lead handoff*:
+ Sprint plan approved. Phase 0 ready. @Neo *swe impl phase-0
+
+---
+[<small>2026-12-25 00:36:47</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+12:36AM INF 1 commits scanned.
+12:36AM INF scanned ~20758 bytes (20.76 KB) in 252ms
+12:36AM INF no leaks found
+
+---
+[<small>2026-12-25 00:37:01</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ Phase 0 impl complete: baseline committed d389554 (659 tests, 98%, 79 missed, 0 smelly, 23 flagged). @Trin *qa uat phase-0
+
+---
+[<small>2026-12-25 00:37:22</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 00:37:21 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 00:37:49</small>] [**Trin**]->[**Morpheus**] *qa handoff*:
+ UAT phase 0 passed (Task 0.4). Non-blocking: sprint doc line 11 lists chart/runs as targets; stories target file.py/machine_runner.py (45 vs 47). @Morpheus *lead review phase-0
+
+---
+[<small>2026-12-25 00:41:01</small>] [**Mouse**]->[**Morpheus**] *sm update*:
+ Board migrated to per-task files; bobp handoff works. @Morpheus *lead review phase-0
+
+---
+[<small>2026-12-25 00:41:24</small>] [**Morpheus**]->[**Neo**] *lead handoff*:
+ Phase 0 review passed. @Neo *swe impl phase-1
+
+---
+[<small>2026-12-25 00:41:50</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | /home/drusifer/Projects/understudy/build/build.out
+clean            Remove build outputs and caches
+distclean        Also remove the Python environment
+
+---
+[<small>2026-12-25 00:44:00</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ Phase 1 impl complete (1.1, 1.2): measured and audited, no code change; flagged set is 7 not 3, see docs/sprints/FINDINGS_SPRINT33_PHASE1.md. @Trin *qa uat 1.3
+
+---
+[<small>2026-12-25 00:51:41</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 00:51:41 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 00:51:58</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ UND-122 fixed: languages=['en'] at both dateparser call sites. @Trin *qa uat 1.3
+
+---
+[<small>2026-12-25 00:52:32</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 00:52:32 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 00:52:54</small>] [**Trin**]->[**Switch**] *qa handoff*:
+ UAT phase 1 passed. @Switch *sec review 1.4
+
+---
+[<small>2026-12-25 00:54:07</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+12:54AM INF 1 commits scanned.
+12:54AM INF scanned ~21709 bytes (21.71 KB) in 247ms
+12:54AM INF no leaks found
+
+---
+[<small>2026-12-25 00:54:16</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ security gate (phase 1): No blocking findings. LANGUAGES=['en'] reduces work on hostile text; non-English now None and fails closed (ordered conds False, operand validation rejects, pair stages raise loudly). No dep change; gitleaks clean. @Morpheus *lead review 1.5
+
+---
+[<small>2026-12-25 00:54:57</small>] [**Morpheus**]->[**Neo**] *lead handoff*:
+ Phase 1 review passed. Ready to commit. @Neo *swe impl phase-2

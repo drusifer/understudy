@@ -32,3 +32,11 @@ Baseline review agents/switch/reviews/2026-11-01-console-and-run-pipeline.md: SE
 ---
 ## Sprint 22 close 2026-11-01
 SEC-001..009 handled; open: SEC-002 (expires 2026-12-01) and SEC-005 (2027-01-30), both accepted by the owner. Next: re-review when Sprint 23 changes the event stream (SEC-004 closed).
+
+---
+## Sprint 33 design gate 2026-12-25
+No blocking findings (tests-only; temp dirs, no live keys/network; Makefile rm -f fixed .via/index.db*). Next: Mouse plans sprint 33; re-review only if production code/deps change.
+
+---
+## Sprint 33 Phase 1 security gate (1.4) 2026-12-25
+No blocking findings. LANGUAGES=["en"] only narrows dateparser locales: less work on hostile text (DoS reduced), no new input surface. Non-English text now None; fails closed: ordered conditions return False on None, operand validation rejects non-dates, stages_pair to_date(None) raises TypeError loudly (pre-existing for any unparseable date; Info, availability only). No pyproject/uv.lock change, security-scan skipped; gitleaks clean. Next: Morpheus *lead review 1.5.

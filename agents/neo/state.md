@@ -1,4 +1,13 @@
-# Neo State — Sprint 17
+# Neo State
+
+## Sprint 33 Phase 1 (2026-12-25) — current
+- 1.1 (UND-122) done: measured, no change. Cause: dateparser lazy load per distinct settings (~1.6-1.7 s first call, 0.01 s after); import only 0.3 s. Numbers in docs/sprints/FINDINGS_SPRINT33_PHASE1.md.
+- 1.2 (UND-124) audit table written, NO code change. Flagged set in the two files is 7 tests, not the expected 3 (the 3 missing-path tests are in it, contained/100% overlap, not shareable: load_checked is the behavior under test). Needs Smith/Cypher via Mouse (conductor) to accept "no change".
+- No test or production file edited; no commit; board not ticked.
+- Next: Trin `*qa uat 1.3`; conductor relays the 7-vs-3 question.
+
+---
+# (older) Sprint 17
 
 ## Context
 - Resumed Phase 5 after the previous provider stopped mid-controller implementation. The old state was Sprint 16; current scope is in task.md and docs/sprints/ARCH_SPRINT17.md.
@@ -197,3 +206,12 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 2. Ask the owner: commit and push the play buttons, the rounding fix and the groomed docs (`bobp make push MSG="..."`, ending with the Co-Authored-By line from the system reminder)?
 3. Then ask what next, with these candidates: (a) "change the play" (needs the clarifying question first); (b) list the called plays (review_score, seating, categorize_merchant, link_refund) so they can be run on their own; (c) trim the `iteration` events (log is 3x larger); (d) step into passes (hold between passes of a repeated beat); (e) the rest of `docs/BACKLOG.md` sprint 29 to 32 retro items.
 4. Any new sprint: `/sprint <n> go`, branch `sprint-<n>` from `main`, Tier 2 story+arch doc in `docs/sprints/`, `task.md` per phase, commit per reviewed phase, closeout (Tank check, Oracle groom, Smith test, retro, launch), merge and push only when asked.
+
+---
+## Checkpoint 2026-12-25 (Sprint 33 Phase 0 done)
+- Task 0.3 committed d389554 on sprint-33 (Makefile test-coverage + six test files + sprint doc Baseline section). Baseline: 659 tests, 3369 stmts, 79 missed, 98%, 0 smelly, 23 flagged, 27 slow (38.2 s of 65.8 s). Five files missed: check 24, server 10, runs 7, chart 3, sql 3.
+- Next: Trin `*qa uat phase-0`, then Phase 1 (check.py tests, Tasks 1.x). Not pushed. After each coverage run: `git checkout -- junit.xml`.
+
+## Checkpoint 2026-12-25 (UND-122 fixed, task 1.1)
+- Real cause: unparseable text makes dateparser try every language (~1.7 s first time). Fix (owner decision): `languages=["en"]` at `src/play/dates.py` (`LANGUAGES` constant) and `src/play/conditions.py` (imports it). No new test (owner). Slow tests 1.8 s -> 0.02 s; full suite 659 OK 27.9 s; lint clean. Findings doc corrected. Not committed, board not ticked.
+- UND-124 still needs an explicit yes/no from the owner (audit: no change, with table). Next: Trin `*qa uat 1.3`.

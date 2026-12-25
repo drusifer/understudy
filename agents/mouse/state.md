@@ -46,3 +46,20 @@ Status: planning complete; execution not started.
 1. Trin Task 1.1: save the `main` baseline (fixtures with the Jev double; replay of the newest sample run, or ask the owner before a live sample run) to `build/baseline-sprint28/`.
 2. Neo Phase 1 Task 1.2: package rename `src/sketch` to `src/play`.
 3. No open owner questions. 2026-11-05: decision 42 (the stage is the play's interface: props, pieces read, pieces written; running a play = providing its stage; `outputs:`, pairs and `unpair` go) revised UND-107 and Phase 4 (now L3); Smith, Switch and Morpheus re-approved.
+
+---
+## Sprint 33 planned 2026-12-25
+### Context
+- Tier 2 test-quality sprint on `sprint-33`; plan `docs/sprints/STORY_ARCH_SPRINT33.md` (UND-121..124). Legacy board `task.md` replaced in place (Sprint 32 in git history, `73d0706`). Phases 0-5 + closeout; each coding phase Neo -> Trin -> Switch -> Morpheus, one commit per phase.
+- Switch's evidence request (loopback/temp-dir only for new server tests) is Task 5.3. UND-124 stops and asks Smith/Cypher if flagged tests differ from the expected three.
+### Current Task
+Status: plan posted for Morpheus review; no code run.
+### Next Steps
+1. Morpheus reviews plan; then Neo Task 0.3 (baseline commit from a fresh `bobp make test-coverage`).
+2. Use `bobp handoff neo <Task IDs>` for briefs.
+
+### Board migrated 2026-12-25
+- Sprint 33 board moved from legacy `task.md` to folder mode: `agents/tasks/sprint-33/` (sprint.md, `phase-0-baseline` to `phase-6-closeout`, one file per task). Root `task.md` is now the index with the `bobp-board` fence. Legacy copy archived byte-identical at `docs/sprints/TASK_sprint-33.md`.
+- `bobp handoff` needs one owner per task, so the multi-owner gate tasks were split by persona. Mapping: old 0.4 (Trin, Morpheus) -> 0.5 Trin (done) and 0.4 Morpheus (open); each phase gate N.3 (Trin, Switch, Morpheus) -> N.3 Trin, N.4 Switch, N.5 Morpheus for phases 1-5 (phase 5 gate: 5.3 Trin, 5.4 Switch evidence, 5.5 Morpheus); C.2 (Neo, Trin) -> C.2 Neo and C.2a Trin. Closeout phase folder is `phase-6-closeout`.
+- Fixed `docs/sprints/STORY_ARCH_SPRINT33.md` baseline line to the 45 targeted lines (check 24, server 10, sql 3, file 4, machine_runner 4).
+- Open: Morpheus plan review and Task 0.4 review. Use `bobp tasks` for status; `bobp handoff neo 1.1`, `bobp handoff morpheus 0.4`.

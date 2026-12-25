@@ -39,3 +39,7 @@ Phases: 1 clean list (UND-96) | 2 Jev categorizes every merchant (UND-97) | 3 ki
 
 ## Sprint 28 — plays (branch sprint-28, from main 9be83be, started 2026-11-04)
 Phases: 1 baseline + package rename | 2 play file shape (UND-105, 106) | 3 Jev is a beat (UND-106 AC2) | 4 calls pass pieces and props (UND-107) | 5 role names, identical outputs (UND-108) | 6 console and events (UND-109) | 7 docs (UND-110) | close. Board: task.md. Plan: docs/sprints/STORY_ARCH_SPRINT28.md.
+
+## Sprint 33 — test quality (branch sprint-33, started 2026-12-25)
+Phases: 0 baseline commit | 1 measure and audit (UND-122, 124) | 2 household runs audit (UND-123) | 3 check.py first half (UND-121a) | 4 check.py second half (UND-121b) | 5 machine_runner, sql, file source, server (UND-121c) | close. Board: task.md. Plan: docs/sprints/STORY_ARCH_SPRINT33.md. Self-check: rubric PLAN: SIZE=A GATE=S VERIF=A ALIGN=S OWNER=S.
+2026-12-25: board migrated to folder mode (`agents/tasks/sprint-33/`, phases 0-6, gate tasks split one owner each so `bobp handoff` works); legacy copy at `docs/sprints/TASK_sprint-33.md`.

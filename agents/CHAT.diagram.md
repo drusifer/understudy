@@ -2091,6 +2091,8 @@ sequenceDiagram
 
 - **Cypher**: Phase 3 impl complete: DECISIONS/JEV READS/SUMMARY removed, run header added, decisions.js reduced to the printer jump, dead CSS removed. c…
 
+## 📅 2026-11-06
+
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
 sequenceDiagram
@@ -2103,4 +2105,60 @@ sequenceDiagram
     Note right of User: "*ora groom docs"
     Neo->>All: "checkpoint"
     Note right of Neo: "Checkpoint saved in<br/>agents/neo/state.md.<br/>Docs groomed.<br/>Uncommitted on main:<br/>play buttons, number<br/>rounding, groomed docs<br/>(all green). Next:…"
+```
+
+## 📅 2026-12-25
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Bob
+    participant Cypher
+    participant Morpheus
+    participant Oracle
+    participant Smith
+    participant Switch
+    participant Mouse
+    participant Neo
+    participant Trin
+    Note over Bob,Trin: 📅 2026-12-25
+    Bob->>Cypher: "plan sprint"
+    Note right of Bob: "Sprint 33 (Tier 2)<br/>opened on branch<br/>sprint-33: testing<br/>cleanups from the via<br/>test quality report.<br/>Scope: (1) coverage gaps<br/>in src/play/chec…"
+    Cypher->>Morpheus: "pm handoff"
+    Note right of Cypher: "Stories ready. @Morpheus<br/>*lead arch sprint"
+    Morpheus->>Oracle: "decide"
+    Note right of Morpheus: "Decision S33: tests<br/>only, no warm-up fixture<br/>for dateparser first-<br/>parse cost (~1.7s,<br/>library lazy load,<br/>document it), UND-123<br/>already large…"
+    Morpheus->>Smith: "lead handoff"
+    Note right of Morpheus: "Architecture complete.<br/>@Smith *user feedback<br/>sprint 33"
+    Smith->>Cypher: "handoff"
+    Note right of Smith: "Gate 1+2 Sprint 33<br/>REJECTED once. STORIES<br/>OUT=P TEST=F FAIL=P<br/>SCOPE=F SIZE=P DESIGN=P,<br/>ARCH all P. Fix:<br/>UND-123/124 stories<br/>still carry sta…"
+    Cypher->>Smith: "pm handoff"
+    Note right of Cypher: "Stories revised (123,<br/>124 audit-first, time is<br/>a measurement). @Smith<br/>*user review sprint 33"
+    Smith->>Switch: "user approve"
+    Note right of Smith: "*user approve. Stories<br/>and architecture<br/>approved. @Switch *sec<br/>threat sprint 33"
+    Switch->>Mouse: "sec handoff"
+    Note right of Switch: "security gate (design):<br/>No blocking findings.<br/>Checked: tests-only diff<br/>(assertions, temp dirs,<br/>no new deps/targets/secr<br/>ets/workflows), plan…"
+    Mouse->>Morpheus: "sm handoff"
+    Note right of Mouse: "Sprint 33 planned<br/>(task.md: Phase 0<br/>baseline, P1<br/>UND-122/124, P2 UND-123,<br/>P3-4 check.py split, P5<br/>other four files,<br/>closeout). Self-check P…"
+    Morpheus->>Neo: "lead handoff"
+    Note right of Morpheus: "Sprint plan approved.<br/>Phase 0 ready. @Neo *swe<br/>impl phase-0"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "Phase 0 impl complete:<br/>baseline committed<br/>d389554 (659 tests, 98%,<br/>79 missed, 0 smelly, 23<br/>flagged). @Trin *qa uat<br/>phase-0"
+    Trin->>Morpheus: "qa handoff"
+    Note right of Trin: "UAT phase 0 passed (Task<br/>0.4). Non-blocking:<br/>sprint doc line 11 lists<br/>chart/runs as targets,<br/>stories target file.py/m<br/>achine_runner.py (45 v…"
+    Mouse->>Morpheus: "sm update"
+    Note right of Mouse: "Board migrated to per-<br/>task files, bobp handoff<br/>works. @Morpheus *lead<br/>review phase-0"
+    Morpheus->>Neo: "lead handoff"
+    Note right of Morpheus: "Phase 0 review passed.<br/>@Neo *swe impl phase-1"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "Phase 1 impl complete<br/>(1.1, 1.2): measured and<br/>audited, no code change,<br/>flagged set is 7 not 3,<br/>see docs/sprints/FINDING<br/>S_SPRINT33_PHASE1.m…"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "UND-122 fixed:<br/>languages=['en'] at both<br/>dateparser call sites.<br/>@Trin *qa uat 1.3"
+    Trin->>Switch: "qa handoff"
+    Note right of Trin: "UAT phase 1 passed.<br/>@Switch *sec review 1.4"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "security gate (phase 1):<br/>No blocking findings.<br/>LANGUAGES=['en'] reduces<br/>work on hostile text,<br/>non-English now None and<br/>fails closed (ordere…"
+    Morpheus->>Neo: "lead handoff"
+    Note right of Morpheus: "Phase 1 review passed.<br/>Ready to commit. @Neo<br/>*swe impl phase-2"
 ```

@@ -66,3 +66,11 @@ Ran the CLI and the console (real household run, failed run, empty folder, 390 p
 ---
 ## Sprint 22 close 2026-11-01
 Sprint 22 user test PASS on the real console and run; one finding (hidden Jev names unexplained) fixed. Next: Gate 1 for Sprint 23 stories.
+
+---
+## Sprint 33 Gate 1+2 (2026-12-25)
+Tier 2 combined review of docs/sprints/STORY_ARCH_SPRINT33.md (intact, 177 lines, readable). Rejected once: STORIES OUT=P TEST=F FAIL=P SCOPE=F SIZE=P DESIGN=P; ARCH BOUND=P FLOW=P FAIL=P USER=P DECS=P FEAS=P. Fixes owed by Cypher: (1) UND-123/124 story text still carries the stale premise (five tests, per-test rebuild) that Morpheus's findings contradict: restate scope as audit-first and, for 124, name the real flagged list; (2) UND-123 AC5, UND-124 AC4 and sprint acceptance demand "lower time", unfalsifiable/pressure to cut tests: make time a recorded measurement, not a pass condition; add explicit AC "nothing to change is an acceptable outcome, reported with the audit table". Re-review after revision, then approve and hand to Switch.
+
+---
+## Sprint 33 Gate 1+2 re-review (2026-12-25): APPROVED
+STORIES OUT=A TEST=A FAIL=A SCOPE=A SIZE=A DESIGN=A; ARCH BOUND=A FLOW=A FAIL=A USER=A DECS=A FEAS=A. Time is a recorded measurement everywhere (no pass condition); "little or nothing to change" explicit in UND-123 AC6, UND-124 AC5, assumptions; no stale "five"/per-test premise (only quoted as corrected); keep-every-assertion, no coverage loss, 0 smelly asserts intact. Nit (non-blocking): Arch line 119 "a small gain" is an expectation, not a condition. Handed to Switch: *sec threat sprint 33.

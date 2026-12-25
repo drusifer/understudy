@@ -9,13 +9,14 @@ import dateparser
 import holidays
 
 MONTH_FIRST = {"DATE_ORDER": "MDY", "STRICT_PARSING": True}  # 01/02/2026 is January 2, as in the exports
+LANGUAGES = ["en"]  # text that is not a date otherwise gets tried in every language (~1.7s the first time)
 
 
 def to_date(text) -> date | None:
     """The date `dateparser` reads from `text` (ISO or month-first), or None when there is none."""
     if not isinstance(text, str) or not text.strip():
         return None
-    found = dateparser.parse(text.strip(), settings=MONTH_FIRST)
+    found = dateparser.parse(text.strip(), languages=LANGUAGES, settings=MONTH_FIRST)
     return found.date() if found else None
 
 

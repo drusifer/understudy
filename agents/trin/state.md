@@ -32,3 +32,21 @@ Wrote docs/TEST_STRATEGY.md (233 tests, 13 s, gates via bobp make check, known g
 ---
 ## Sprint 22 close 2026-11-01
 Sprint 22 UAT plan done (docs/sprints/UAT_PLAN_SPRINT22.md); browser check is test-browser. Next: UAT plan for Sprint 21 after the fact; probe SEC-002/005 expiries.
+
+---
+## Sprint 33 Phase 0 UAT (Task 0.4) 2026-12-25 - PASS
+Commit d389554 scope: Makefile, six test files, STORY_ARCH_SPRINT33.md only; no src/, no junit.xml change (junit.xml is tracked since ccfd9ab, untouched), no secrets.
+Assertions: all seven hardenings strengthen (no weakening or removal). `checked == 60` is sound (4x4x4 grid minus 4 zero-weight points; comment explains); `len(wrong)==10`, `len(cases)==13` and `drawn == range(6)` are loop-ran guards, mildly brittle to table growth but intended. New `{"none": 1.0}` assertion and teens `assertIn` are real behaviour checks.
+Run: the six files pass (31, 10, 4, 15, 18, 17 tests) and `bobp make lint` passes. Full suite and coverage not rerun (Neo's 659 / 98% / 79 missed matches the existing .coverage: per-file misses sum to 79).
+Makefile test-coverage: rm index, via index, pytest cov, import-contexts, report; sane.
+Finding (doc, minor): STORY_ARCH_SPRINT33.md line 11 says the five target files are check 24, server 10, runs 7, chart 3, sql 3 = 47. The story tasks (lines 45-49) target check 24, file.py 4, sql 3, server 10, machine_runner 4 = 45. chart.py 3 and runs.py 7 are missed but not targeted; file.py and machine_runner.py are targeted but omitted from line 11. Real list: chart 3, runs 7, server 10, spending 2, jev 2, machine_runner 4, paths 1, blend 1, check 24, cli 5, conditions 1, control 1, inputs 2, loader 1, run 2, file 4, reader 3, sql 3, stages 3 = 79. Fix line 11 to the targeted set (Neo or Oracle, not blocking).
+
+
+---
+## Sprint 33 Phase 1 UAT (Task 1.3) 2026-12-25 - PASS
+Diff: src/play/dates.py (new `LANGUAGES = ["en"]` with explanatory comment, used in `to_date`) and src/play/conditions.py (imports it, used in `when`); no tests/ change (git status clean for tests/); nothing removed. Rest is docs/board/state/CHAT.
+Behaviour (venv python): ISO, `01/02/2026` (month-first, 2026-01-02), `January 2, 2026` parse; condition reader parses `17:00` (2000-01-01 17:00), `2026-01-02`, `2026-01-02 19:30`. `"not a date"` returns None in 0.001 s (both paths, warm; findings measure 1.7 s before, 0.02 s test call after).
+What stops parsing: non-English date text. `janvier 2, 2026`, `2 janvier 2026`, `2 Januar 2026` return None with languages=["en"] and 2026-01-02 without it. Accepted by owner decision.
+Run: test_sketch_dates + test_sketch_check, both orders: 33 passed each (about 1.9 s). `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK).
+Findings doc: no leftover "no production file changed" claim; the line "nothing is changed" refers to the UND-124 audit and line 32 says it no longer applies to UND-122. UND-124 audit: the seven flagged tests, files and times (0.564-0.951) match the report; overlap labels are slow-overlap. Minor (non-blocking): the "Symbols covered" column (50,125,72,111,62,52,69) differs from the report's `cov` (52,134,80,120,69,52,69 for the same tests); pins 0.572/taxonomy 0.575 rows OK. Fix the numbers or label the column. No judgement on UND-124 approval (owner pending).
+Next: Switch *sec review 1.4, then Morpheus. Board not ticked, nothing committed.

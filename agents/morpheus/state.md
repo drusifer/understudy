@@ -37,3 +37,19 @@ Wrote docs/ARCH.md (system-wide, from the code). Debt listed: thin event stream,
 ---
 ## Sprint 22 close 2026-11-01
 ARCH_SPRINT22 built as designed; ADR-0049. Revisit: launcher lock during check. Next: Sprint 23 architecture (events v2) when asked.
+
+---
+## Sprint 33 architecture 2026-12-25
+Tier 2 test-quality sprint; Architecture written in docs/sprints/STORY_ARCH_SPRINT33.md. Findings: UND-123 mostly already shared (setUpClass exists; audit first); UND-124 premise off (three path tests, not five; find the five from the report); slow tests are dateparser's first-parse load (~1.7 s), outside tests. Unreachable candidates: server.py 338-339 only, others need evidence. No build-env change. Next: Smith Gate 2, then Mouse plan, then Morpheus plan review.
+
+---
+## Sprint 33 plan review 2026-12-25
+PLAN verdict: APPROVE (two wording fixes in task.md: junit.xml handling in 0.3, SDLC test-coverage note in C.1). Handoff posted to Neo for Phase 0. Next: review Phase 0 baseline (Task 0.4), then per-phase code reviews; agree any unreachable-line list.
+
+---
+## Sprint 33 Phase 0 review 2026-12-25
+Task 0.4 code review of d389554: PASS. Guards (checked==60, len(cases)==13, len(wrong)==10) are acceptable: they stop a loop going vacuous, and 60 = 64 grid points less 4 both-zero is commented. Makefile test-coverage recipe sound (clean index, coverage, import-contexts, report); trailing shell comments harmless. Baseline numbers consistent (24+10+3+4+4=45). Nits: sprint doc status still says Draft, line 11 target list (Trin). Next: Neo Phase 1; Mouse/conductor tick 0.4.
+
+---
+## Sprint 33 Phase 1 review 2026-12-25
+Task 1.5 PASS. LANGUAGES in dates.py (dates imports neither conditions nor play modules; no cycle), comment accurate, minimal. Findings doc: added cProfile evidence, fixed time/symbol columns from report, UND-124 recorded as pending owner. Backlog candidate: stages_pair.py TypeError on None date. dateparser cache: no further action. Next: Neo Phase 2.
