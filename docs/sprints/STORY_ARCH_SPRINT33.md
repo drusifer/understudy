@@ -2,7 +2,7 @@
 
 * **Branch**: `sprint-33` (already cut). **Source**: owner, 2026-12-25, priority QUALITY, from the via test quality report (`coverage/via-test-quality-report.html`, regenerate with `bobp make test-coverage`, about 75 s).
 * **Owner rules**: no back-compat, Edit/Write only, American spelling, pyramid tests (unit first).
-* **Mechanism approval**: none (no dependency, route or make target). **Status**: Draft, awaiting Smith Gate 1. **Size**: about 12 points, four phases.
+* **Mechanism approval**: none (no dependency, route or make target). **Status**: Complete, launched 2026-12-25 (Cypher `*pm launch`). Branch `sprint-33` committed (phases 0-5), NOT merged or pushed; the closeout's last uncommitted change is the Makefile `test-coverage` recipe. Result: 688 tests, 79 to 41 missed statements, three production changes. See `docs/sprints/CLOSEOUT_SPRINT33.md` and `docs/sprints/RETRO_SPRINT33.md`. **Size**: about 12 points, four phases.
 * **Baseline** (measured before the sprint): 659 tests, 98% statement coverage, 79 missed statements.
 
 ## Baseline (Task 0.3, measured 2026-12-25 on the Phase 0 commit; `bobp make test-coverage`)

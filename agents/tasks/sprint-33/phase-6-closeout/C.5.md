@@ -1,4 +1,4 @@
-- [ ] **C.5:** Retro. **L1**.
+- [x] **C.5:** Retro. **L1**.
   (*Owner: Mouse | Level: L1 | Trace: Closeout retrospective (no story) | Verification: retro entry in `agents/mouse/sprint_log.md`*)
 
 ```bobp-handoff

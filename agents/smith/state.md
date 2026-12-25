@@ -74,3 +74,7 @@ Tier 2 combined review of docs/sprints/STORY_ARCH_SPRINT33.md (intact, 177 lines
 ---
 ## Sprint 33 Gate 1+2 re-review (2026-12-25): APPROVED
 STORIES OUT=A TEST=A FAIL=A SCOPE=A SIZE=A DESIGN=A; ARCH BOUND=A FLOW=A FAIL=A USER=A DECS=A FEAS=A. Time is a recorded measurement everywhere (no pass condition); "little or nothing to change" explicit in UND-123 AC6, UND-124 AC5, assumptions; no stale "five"/per-test premise (only quoted as corrected); keep-every-assertion, no coverage loss, 0 smelly asserts intact. Nit (non-blocking): Arch line 119 "a small gain" is an expectation, not a condition. Handed to Switch: *sec threat sprint 33.
+
+---
+## Sprint 33 C.4 user test (2026-12-25): APPROVED
+No UAT_PLAN_SPRINT33 exists (not invented). Tested: (1) 7 checker messages on a coffee_week copy: all name path, problem, and a working "did you mean"; (2) self-calling play: "play t_g.yaml calls itself" at scene.beats.weather.do.play, no traceback; (3) French date: exit 0, silent, row kept day=None kind=invalid, no summary count: low bug filed to Trin; (4) test-coverage recipe read only: clear, report is JS-rendered (not read as text), recipe prints no "report at" line itself. Verdict posted: user approve. Next: sprint retro.

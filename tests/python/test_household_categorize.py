@@ -18,6 +18,7 @@ ISO = load_mcc()
 HOUSEHOLD = ("Rent", "Mortgage", "Tuition", "Income", "Transfer", "Loan repayment")
 TAXONOMY = {f"{group}: {name}" for group, names in ISO.items() for name in names} | {f"Household: {name}" for name in HOUSEHOLD}
 MERCHANTS = {merchant["payee"]: merchant for merchant in merchants_of()}
+ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))  # the child sketch's answers, written out
 
 
 def questions(double):
@@ -72,14 +73,17 @@ class TwoStepTests(unittest.TestCase):
         venmo = self.answers["Venmo"][0]
         self.assertEqual((venmo["level"], venmo["status"]), ("none_of_these", "review"))
 
+    def test_the_written_out_answers_still_say_what_the_real_sketch_says(self):
+        written = {row["payee"]: row for row in ANSWERS}
+        for payee, (row, _) in self.answers.items():
+            with self.subTest(payee=payee):
+                got = {name: row[name] for name in ("level", "probability", "status")}
+                self.assertEqual(got, {name: written[payee][name] for name in got})
+
     def test_every_category_chosen_is_in_the_clean_list(self):
         chosen = {row["level"] for row, _ in self.answers.values() if row["status"] == "placed"}
         self.assertTrue(chosen)
         self.assertLessEqual(chosen, TAXONOMY)
-
-
-# The child sketch's answers, written out; TwoStepTests tests the real sketch.
-ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))
 
 
 class WhatTheHouseholdMakesOfThemTests(unittest.TestCase):

@@ -26,3 +26,9 @@
 ---
 ## Sprint 22 close 2026-11-01
 4 lessons added; PRD/ARCH/USER_GUIDE/CHANGELOG/ADR-0049 groomed. Chat archive not run (owner's call).
+
+---
+## Sprint 33 groom (C.3) 2026-12-25
+Done: CHANGELOG Sprint 33 entry; BACKLOG section (closeout s4 + two open owner questions); ADR-0065 (English dates), 0066 (no serve_forever seam), 0067 (decided.json); 3 lessons in agents/oracle/lessons.md. No stale `decided()`/`import-contexts` mentions in docs/README (SDLC.md already current; Tank's).
+Not done: `bobp chat-report --moniker SPRINT33` deliberately NOT run: Smith's sprint test, launch and the 2.4/2.5 reviews are still ahead, and the report resets CHAT.md. Run it after launch.
+Next: after Smith *user test and Cypher launch, run chat-report SPRINT33; mark C.3 done via Mouse.

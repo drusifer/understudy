@@ -3,6 +3,7 @@
 - **Goal**: The suite tells the owner more: the 45 missed statements in five named files get tests that assert the message a person would see; the two slowest tests are explained; the household and taxonomy/pins tests are audited and share setup only where safe. Time is recorded, not chased. No production change.
 - **Tier**: Tier 2. **Points**: about 12.
 - **Branch**: `sprint-33`
+- **Status**: Complete, launched 2026-12-25; branch committed (phases 0-5), not merged or pushed. See `docs/sprints/CLOSEOUT_SPRINT33.md` and `docs/sprints/RETRO_SPRINT33.md`.
 - **Plan**: `docs/sprints/STORY_ARCH_SPRINT33.md` (approved; UND-121..124).
 
 ## Rules binding every task

@@ -277,6 +277,15 @@ Everything above this heading about the old player (watch page, dashboard, proce
 - The console API keys `sketch`/`stage`, the `/api/sketches` route and the controls' `sketch-*` names still use the old word; rename with the engine's internals. (Neo, Morpheus)
 - Run a small test of hold-at-beat on the household play itself with the Jev double (only the scratch play and coffee were exercised live). (Trin)
 
+## Found and not fixed in Sprint 33 (2026-12-25; source `docs/sprints/CLOSEOUT_SPRINT33.md` section 4)
+- `stages_pair` date stages raise `TypeError` on a `None` date. (Neo)
+- `categorize_merchant.yaml` checked alone, without values, crashes with a StrictUndefined JSON `TypeError` instead of a message. (Neo)
+- An each-row child load re-parses its YAML (about 36 ms a row; about 5% of household test time). `DESIGN_SPRINT33_EACH_LOAD.md` says leave it. (Morpheus)
+- `household.yaml` is parsed 5 times (830 ms) in the 28 household tests, from `load_checked` and others; the cause is not traced. (Neo)
+- via keeps symbols of deleted files; the Makefile deletes `.via/index.db*` first. Re-check on via 0.3.0; no via request is recorded in the repo. (Tank)
+- Low bug (Smith, 2026-12-25): a date the play cannot read (for example non-English text after the English-only change) is silently skipped with exit 0 and no summary line, though the play comment promises "to be reported". Suggested fix: a summary line "N rows had an unreadable date". Owner decision pending. (Neo)
+- Owner questions still open: UND-124 (no further change to the remaining path-does-not-exist tests: YES or NO), whether to untrack `junit.xml`, and the silent-date decision above.
+
 ## Console UX pass (owner, 2026-11-06, on seeing the console; Smith to lead, Neo to build; decision 44)
 **Status 2026-11-06: all of the items below are done** (Sprints 30 to 32 and the fixes after them): no login; file boxes say whether they may be left empty; Replay lists only the picked play's captured runs; one diagram that follows the last choice; a one-row rack; three columns on a desktop with browser tests at six widths; a big play folded to its flow; the plays as buttons under the header; the beat tube replaced by the beat box. They stay here as the record of what was asked. What is still open is in the later sections ("From the sprint 29 retro", the Sprint 32 retro) and the queued request at the end of this section. The list as asked, in the owner's order:
 - **One diagram, not two.** The picked play's plan (start panel) and the chosen run's diagram (run view) are the same picture. Keep one, in the run view, that follows the last choice: a run tab shows that run (current beat lit); picking a play in the start panel shows its plan, where clicking a beat sets the hold. The start panel keeps only controls, full width. (Owner asked "why two diagrams?")

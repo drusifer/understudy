@@ -91,3 +91,8 @@ Server tests: temp project dirs, cache in temp `.understudy` (not the repo's), p
 Mutation (scratch copy tree in scratchpad `m/`, repo untouched): 6 of 6 killed: no-stage message, publish failed_beat, decimal->str, None-drop removed, blank-line skip removed, stop guard disabled.
 Independence: each file alone, new-files order and reverse (56 passed), each of the 11 new tests alone pass. `bobp make lint` passes. Full suite not rerun (Neo: 688 OK).
 Next: Switch *sec review 5.4. Nothing committed, board not ticked.
+
+
+---
+## Sprint 33 Closeout verify (C.2a) 2026-12-25 - PASS after 8 corrections
+Verified CLOSEOUT_SPRINT33.md against report JSON (688 tests, 49.845 s, 15 flagged, slow 17 / 18.1 s / 36.3%, no smells) and coverage (3369 stmts, 41 missed, per-file table sums right, 34 other). src diff = dates, conditions, loader, check, vocabulary; Makefile diff matches; all six hashes exist. Corrected: baseline flagged (23, not 30), time 65.8, wall 75.8, slow 27/38.2 s (no source for 65.4, 30, 25-28), each-load 36 ms (not 26-36), household.yaml 5 parses is within the 28 household tests, via-request claim unsupported (reworded), Phase 2 process note (Switch ran late 02:27; Morpheus 2.5 not run), "three" production changes across five files. UND-124 pending and junit.xml notes present. Next: Tank *devops sdlc-check.

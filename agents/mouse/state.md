@@ -1,6 +1,9 @@
 # Mouse State
 
-## Latest (2026-12-25, Sprint 33 Phase 4 update; supersedes older sections below)
+## Latest (2026-12-25, Sprint 33 retro done; supersedes older sections below)
+- C.5 done: `docs/sprints/RETRO_SPRINT33.md` written; silent-unreadable-date bug added to `docs/BACKLOG.md` (Sprint 33 section). Open owner questions: UND-124 yes/no, `junit.xml` untrack, silent-date decision. Tasks 2.4/2.5 (Phase 2 Switch/Morpheus) still unticked. Next: Cypher launches Sprint 33 closeout; Makefile `test-coverage` change still uncommitted.
+
+## Earlier (2026-12-25, Sprint 33 Phase 4 update)
 - Phase 4 (`agents/tasks/sprint-33/phase-4-check-second-half/`) updated per `docs/sprints/DESIGN_SPRINT33_CHECK_SEAMS.md`: 4.1 (lines 271, 274, 282, 284) and 4.2 (331-332, 340-341, 347-348, 360-361, 374) are small `Workspace.edit` tests; new 4.6 (self-call RecursionError fix in `loader.unused_variables`, test first) and 4.7 (delete dead `on_empty` branch and `ON_EMPTY`), both Neo. Chain: 4.1, 4.2, 4.6, 4.7, then gates 4.3 Trin, 4.4 Switch (reviews the two src changes), 4.5 Morpheus (one `Phase 4:` commit listing both src changes). Nothing ticked.
 - Next: Neo runs `bobp handoff neo 4.1 4.2 4.6 4.7`; Mouse ticks tasks as gates report.
 

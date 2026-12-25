@@ -241,3 +241,6 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 ## Checkpoint 2026-12-25 (Sprint 33 Phase 4 impl: 4.1, 4.2, 4.6, 4.7)
 - 12 small CheckTests added in tests/python/test_sketch_check.py (9 line-group tests, self-call, on_empty schema refusal). Self-call bug fixed with a `seen` guard in `loader.unused_variables` (test failed with RecursionError first). Dead `on_empty` branch and `ON_EMPTY` removed. check.py missed 41 -> 26 lines. Lint clean, 677 tests OK. Notes: docs/sprints/FINDINGS_SPRINT33_PHASE4.md. Not committed, board not ticked.
 - Next: Trin `*qa uat 4.3`.
+
+## Checkpoint 2026-12-25 (Sprint 33 C.2)
+- Wrote docs/sprints/CLOSEOUT_SPRINT33.md (before/after, stories, production changes, not-fixed list, process notes). 688 tests, 41 missed (99%), 15 flagged, 49.8 s, 17 slow. Uncommitted, board not ticked. Next: Trin `*qa uat C.2a`.

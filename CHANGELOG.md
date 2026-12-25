@@ -1,5 +1,15 @@
 # Changelog
 
+## Sprint 33 — a suite that tells the owner more (2026-12-25, branch `sprint-33`, not yet merged)
+
+- **A tests-quality sprint:** 29 new small tests (659 to 688); missed statements 79 down to 41 (`check.py`, `sources/file.py`, `sql.py` and `machine_runner.py` now at zero; `dashboard/server.py` 10 down to 7, the rest is `serve_forever`, which has no seam by decision). The slowest tests fell from 1.8 s to 0.02 s; slow tests (over 0.5 s) 27 down to 17. `docs/sprints/CLOSEOUT_SPRINT33.md` has the before and after.
+- **Dates: English only (owner decision).** Unparseable date text made dateparser compile regexes for all 205 locales (about 1.7 s the first time). Both call sites (`src/play/dates.py`, `src/play/conditions.py`) now pass `languages=["en"]`, so date text in another language no longer parses. ADR-0065.
+- **The checker no longer crashes on a play that calls itself:** it raised `RecursionError`; `loader.unused_variables` now carries a `seen` guard (found by a new test).
+- **Dead code removed:** the unreachable `on_empty` branch and `ON_EMPTY` in the checker.
+- **Household tests** use six written-out answers in `tests/fixtures/household/decided.json` instead of running the categorizer six times (ADR-0067); the `decided()` helper is gone. Test servers bind 127.0.0.1.
+- **`bobp make test-coverage` is one step:** it deletes `.via/index.db*`, runs pytest with `--cov-context=test`, then `via coverage report` (via 0.3.0 has no `import-contexts`; `report` re-indexes and imports). Report: `coverage/via-test-quality-report.html`.
+- **Found, not fixed:** see the Sprint 33 section of `docs/BACKLOG.md`.
+
 ## Sprint 32 — the beat box (2026-11-06, branch `sprint-32`, not yet merged)
 
 - **The beat tube is the beat box** (owner decision 45): for the beat the run is on (or the one clicked on the diagram) it draws what goes IN and what comes OUT as small charts: a gauge for a number column, a donut or bars for a text column; a beat that runs once per row shows one pass's own row and what it made, with a pass stepper over the latest 40; Jev's answers and a blend's decisions are bars. The step view, the DECISIONS and JEV READS expanders and the summary list are gone; a one-line run header replaces the summary. `src/dashboard/box.js`.

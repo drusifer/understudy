@@ -107,3 +107,16 @@ Status: Revised stories handed back to Smith for re-review (Gate 1).
 
 ### Next Steps
 1. Smith re-reviews; then Mouse plans UND-121..124 (audit tables are closeout deliverables).
+
+---
+## Sprint 33 launch 2026-12-25
+
+### Context
+- Launched (C.6). CHANGELOG entry and BACKLOG section verified against the closeout (no edits needed). Status lines set to Complete in STORY_ARCH_SPRINT33.md and agents/tasks/sprint-33/sprint.md. Branch sprint-33 not merged, not pushed.
+- Owner decisions open: UND-124 yes/no; untrack junit.xml; silent unreadable-date fix; merge to main and push (`bobp make push MSG="..."`).
+
+### Current Task
+Status: Completed (Sprint 33 launched).
+
+### Next Steps
+1. Ask the owner the open decisions one at a time. 2. Sprint 34 proposals are in RETRO_SPRINT33.md.

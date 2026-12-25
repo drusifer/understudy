@@ -1,4 +1,4 @@
-- [ ] **C.3:** Docs groom (CHANGELOG, lesson, SDLC untouched), chat report with the report moniker. **L2**.
+- [x] **C.3:** Docs groom (CHANGELOG, lesson, SDLC untouched), chat report with the report moniker. **L2**.
   (*Owner: Oracle | Level: L2 | Trace: Closeout documentation (no story) | Verification: CHANGELOG and lesson updated, `docs/SDLC.md` unchanged by this task, chat report generated*)
 
 ```bobp-handoff

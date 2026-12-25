@@ -73,3 +73,7 @@ Task 4.5 PASS. Loader guard: per-path stack (seen is passed down, not shared, so
 ---
 ## Sprint 33 Phase 5 review 2026-12-25
 Task 5.5 PASS. New tests one behaviour each, meaningful assertions, no duplication (stop tests new in HttpTest; follow existing call/serve helpers). host="127.0.0.1" is a one-argument change at 10 serve( sites. SEAM DECISION: none. serve_forever (server.py ~334-340) is already thin: serve() and announce() are the extracted, tested seams; the rest is thread start, join, KeyboardInterrupt->shutdown, and `bobp make dashboard` / cli._dashboard call it as the one process-blocking entry. Injecting a join would only test a mock. Leave the 7 lines as the documented unreachable remainder. Next: Tank sdlc-check, then commit `Phase 5:`.
+
+---
+## Sprint 33 Phase 2 late review 2026-12-25
+Task 2.5 PASS (run after commit 7c1274e). (1) Three json.loads one-liners kept: a shared constant would load at import for every household_fragment user; KISS. (2) Both edited-fixture tests still prove their names: 0.45 Store row gives below_0.7; all-placed 0.95 rows give empty review. (3) Drift gap closed: added TwoStepTests test comparing real categorize() level/probability/status to decided.json for all six merchants (reuses cls.answers, no extra Jev run); ANSWERS moved up in test_household_categorize.py. 53 tests OK, lint clean. Next: Smith *user test.

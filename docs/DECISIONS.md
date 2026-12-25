@@ -10,6 +10,108 @@ ADR-0011 say "adapter" and "part"; since ADR-0011 those are `hooks.mjs` and `ske
 
 ---
 
+# ADR-0067: Test answers are a written-out JSON fixture, not a cache
+
+*   **Status**: Accepted
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-25
+*   **Related**: `docs/sprints/STORY_ARCH_SPRINT33.md`, UND-123, `tests/fixtures/household/decided.json`
+
+## 1. Context and Problem Statement
+
+Household tests ran the categorizer six times to get answers the tests then used. The owner's rule: no caches or production changes to make tests fast; profile, remove repeated work, small fixtures.
+
+## 2. Decision Drivers
+
+* A cache hides a problem and can serve a stale answer.
+* A test should say what it expects in plain sight.
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| A cache of categorizer runs | Fewer runs | Hides cost; stale answers | Rejected |
+| Run the categorizer in every test (the `decided()` helper) | No fixture | Six slow runs | Rejected |
+| Six written-out answers in `decided.json` | Readable, fast; the categorizer is still tested once for real | The answers can drift from what `categorize_merchant` writes | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** **the JSON fixture**; the `decided()` helper is removed.
+
+### Consequences
+- **Expected benefit:** household tests do not run the categorizer six times.
+- **Costs or risks:** drift is possible; a test that the stand-ins still match the real output stays in the backlog (Sprint 28 retro item).
+
+---
+
+# ADR-0066: `serve_forever` gets no test seam
+
+*   **Status**: Accepted
+*   **Deciders**: Morpheus
+*   **Date**: 2026-12-25
+*   **Related**: `docs/sprints/STORY_ARCH_SPRINT33.md`, `docs/sprints/DESIGN_SPRINT33_CHECK_SEAMS.md`, UND-121
+
+## 1. Context and Problem Statement
+
+Lines 332 to 339 of `src/dashboard/server.py` (`serve_forever` and its Ctrl-C path) are the last uncovered lines of the dashboard. Covering them would need a production change made for the test.
+
+## 2. Decision Drivers
+
+* Production is not changed for test speed or coverage (seams only where evidence justifies one).
+* Two stop tests already cover what can be reached.
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Add a seam (injectable loop or signal) | 7 more lines covered | Production code shaped by a test for about 7 lines | Rejected |
+| Patch `KeyboardInterrupt` in a test | No production change | A brittle patch of the interpreter's behavior | Rejected |
+| Leave the lines uncovered, listed with the reason | Honest number | 7 missed statements stay | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** **no seam**; the 7 lines stay in the closeout list.
+
+### Consequences
+- **Expected benefit:** the code stays as it is.
+- **Costs or risks:** `server.py` stays at 7 missed statements.
+
+---
+
+# ADR-0065: Dates parse English only
+
+*   **Status**: Accepted
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-25
+*   **Related**: `docs/sprints/STORY_ARCH_SPRINT33.md`, UND-122, `src/play/dates.py`, `src/play/conditions.py`
+
+## 1. Context and Problem Statement
+
+Profiling (cProfile) showed that date text dateparser could not parse made it compile regexes for all 205 locales, about 1.7 s the first time, in the slowest tests.
+
+## 2. Decision Drivers
+
+* Fix the cause, not the test (no cache, no warm-up fixture).
+* The owner's data and plays are English.
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| A warm-up fixture or cache for dateparser | No behavior change | Hides the cost; each run still pays it | Rejected |
+| Reduce the tests only | None to production | The 1.7 s stays for every real run | Rejected |
+| `languages=["en"]` at both call sites | Slowest tests 1.8 s to 0.02 s | Non-English date text no longer parses | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** **English only**, set once as `LANGUAGES` in `dates.py` and passed in `conditions.py`.
+
+### Consequences
+- **Expected benefit:** unparseable text fails fast.
+- **Costs or risks:** a play that reads dates in another language must change this decision first.
+
+---
+
 # ADR-0064: The beat box draws a beat's data from small summaries in the log, one pass at a time
 
 *   **Status**: Accepted
