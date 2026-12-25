@@ -127,7 +127,7 @@ class RouteTest(ReadsCase):
     def test_the_jev_route_answers_for_a_run_and_refuses_a_bad_id(self):
         self.make_run()
         self.store.write(RUN, "a", rows(x=0.9, y=0.1), "h", instructions="q")
-        server = serve(self.runs, port=0, cache=self.cache, project=self.root)
+        server = serve(self.runs, host="127.0.0.1", port=0, cache=self.cache, project=self.root)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)

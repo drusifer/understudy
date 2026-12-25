@@ -115,9 +115,9 @@ class CoffeeRunTests(CoffeeCase):
 
     def test_teens_never_get_caffeine(self):
         _, lines, _ = self.go(jev=double())
-        for segment, shares in self.summary(lines)["shares_per_segment"].items():
-            if segment == "teens":
-                self.assertNotIn("high", shares.get("caffeine", {}))
+        segments = self.summary(lines)["shares_per_segment"]
+        self.assertIn("teens", segments)
+        self.assertNotIn("high", segments["teens"].get("caffeine", {}))
 
     def test_packs_round_up_to_whole_packs(self):
         text = self.sketch.read_text(encoding="utf-8").replace("coffee_beans: 1000", "coffee_beans: 5000")

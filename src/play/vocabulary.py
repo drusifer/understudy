@@ -2,8 +2,6 @@
 
 OPERATORS = ("eq", "ne", "lt", "le", "gt", "ge", "in", "not_in", "has", "ends")
 COMBINATORS = ("and", "or", "not")
-ON_EMPTY = ("fail", "fallback", "skip")  # `walk_away` arrives with the evening example (slice B)
-
 
 NOTHING = "none"  # the outcome of a subsketch that found nothing: its caller gets no rows
 

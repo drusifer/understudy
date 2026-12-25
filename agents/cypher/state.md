@@ -94,3 +94,29 @@ Status: Completed (Sprint 24 closed).
 3. Owner questions, one at a time: relabel the few purchases under card-side labels in Monarch (Depop, Soho Deli, Levy Restaurants); the negative `Refund` category and oddly grouped categories in the spending list.
 4. Next sprint: Sprint 25 from `docs/sprints/OLD_VERSION_PARITY.md` (step, pause, resume, `run --watch`; replay of a log; decision detail; YAML editor). Read `agents/templates/_template_USER_STORIES.md` and this skill first; work any target figure out on the real data before the gate.
 5. Owner rules in force: Edit/Write only for file edits, one question at a time, American spelling, record owner answers at once, push only on request.
+
+---
+## Sprint 33 stories 2026-12-25
+
+### Context
+- Sprint 33 (Tier 2, test quality, branch sprint-33): `docs/sprints/STORY_ARCH_SPRINT33.md` story half done; UND-121 (coverage gaps, 6), UND-122 (two slow tests, 2), UND-123 (shared household runs, 3), UND-124 (batch path-missing, 1). Baseline 659 tests, 98%, 79 missed; named-file targets 0 missed.
+- Architecture done by Morpheus. Smith rejected once (TEST=F, SCOPE=F). Revised: UND-123 and UND-124 are audit-first (audit table in closeout; what changes follows from the audit; UND-124 targets the report's flagged tests, not "five"); time is a recorded before/after measurement, not a pass condition; "little or nothing to change, with the audit table" is an accepted outcome (matches UND-122).
+
+### Current Task
+Status: Revised stories handed back to Smith for re-review (Gate 1).
+
+### Next Steps
+1. Smith re-reviews; then Mouse plans UND-121..124 (audit tables are closeout deliverables).
+
+---
+## Sprint 33 launch 2026-12-25
+
+### Context
+- Launched (C.6). CHANGELOG entry and BACKLOG section verified against the closeout (no edits needed). Status lines set to Complete in STORY_ARCH_SPRINT33.md and agents/tasks/sprint-33/sprint.md. Branch sprint-33 not merged, not pushed.
+- Owner decisions open: UND-124 yes/no; untrack junit.xml; silent unreadable-date fix; merge to main and push (`bobp make push MSG="..."`).
+
+### Current Task
+Status: Completed (Sprint 33 launched).
+
+### Next Steps
+1. Ask the owner the open decisions one at a time. 2. Sprint 34 proposals are in RETRO_SPRINT33.md.

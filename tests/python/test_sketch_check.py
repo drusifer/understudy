@@ -72,6 +72,11 @@ class CheckTests(unittest.TestCase):
         (space.dir / "last_week_sales.jsonl").unlink()
         self.assert_problem(space.problems(), "stage.sales", "does not exist")
 
+    def test_a_relative_path_that_does_not_exist_is_named_as_typed_and_as_looked_for(self):
+        space = self.workspace()
+        problems = check(load(space.sketch, variables={"sales": "data/nowhere.jsonl"}))
+        self.assert_problem(problems, "stage.sales", "file data/nowhere.jsonl does not exist (looked for ")
+
     def test_an_unknown_operator_suggests_the_nearest(self):
         problems = self.workspace().edit("segment: { eq: students }", "segment: { eqq: students }").problems()
         self.assert_problem(problems, "unknown operator 'eqq'", "did you mean 'eq'")
@@ -103,6 +108,44 @@ class CheckTests(unittest.TestCase):
         problems = self.workspace().edit("    done:\n      final: true\n", "    done:\n      to: weather\n").problems()
         self.assert_problem(problems, "no beat is final")
 
+    def test_a_reduce_on_a_beat_read_by_others_without_each_is_refused(self):
+        folded = "    done:\n      final: true\n    folded:\n      do: { map: { action: recipes } }\n" \
+                 "      reduce: { action: concat, into: x }\n"
+        problems = self.workspace().edit("    done:\n      final: true\n", folded).problems()
+        self.assert_problem(problems, "scene.beats.folded.reduce",
+                            "`reduce` folds the iterations of an `each`, and this beat has none")
+
+    def test_segments_that_are_not_named_numeric_shares_are_refused(self):
+        for label, old, new in (("a string share", "share: 0.30", "share: lots"),
+                                ("a bool share", "share: 0.30", "share: true"),
+                                ("a missing share", "{ name: students,      share: 0.30,", "{ name: students,")):
+            with self.subTest(label):
+                problems = self.workspace().edit(old, new).problems()
+                self.assert_problem(problems, "data.segments", "every segment needs a name and a numeric share")
+
+    def test_an_initial_beat_that_is_not_in_the_flow_suggests_the_nearest(self):
+        problems = self.workspace().edit("initial: weather", "initial: wether").problems()
+        self.assert_problem(problems, "scene.initial", "beat 'wether' is not in the scene's flow", "did you mean 'weather'")
+
+    def test_a_beat_with_both_to_and_transitions_is_refused(self):
+        both = "      to: match_orders\n      transitions: [{ to: done }]\n\n    match_orders"
+        problems = self.workspace().edit("      to: match_orders\n\n    match_orders", both).problems()
+        self.assert_problem(problems, "scene.beats.split_trade", "a beat has `to:` or `transitions:`, not both")
+
+    def test_a_beat_that_goes_to_an_unknown_beat_suggests_the_nearest(self):
+        problems = self.workspace().edit("      to: split_trade\n", "      to: split_trad\n").problems()
+        self.assert_problem(problems, "scene.beats.weather.to", "beat 'split_trad' is not in the scene's flow",
+                            "did you mean 'split_trade'")
+
+    def test_a_final_beat_that_does_something_is_refused(self):
+        problems = self.workspace().edit("    done:\n      final: true\n",
+                                         "    done:\n      final: true\n      do: { write: ingredients }\n").problems()
+        self.assert_problem(problems, "scene.beats.done", "a final beat does nothing and goes nowhere")
+
+    def test_a_beat_with_no_path_to_a_final_beat_is_named(self):
+        problems = self.workspace().edit("      to: done\n", "      to: weather\n").problems()
+        self.assert_problem(problems, "scene.beats.write", "no path from here reaches a final beat")
+
     def test_a_decider_that_is_not_a_beat_performing_a_play_is_refused(self):
         problems = self.workspace().edit("from: weather", "from: write").problems()
         self.assert_problem(problems, "entries[1].from", "not a beat that performs a play")
@@ -124,6 +167,58 @@ class CheckTests(unittest.TestCase):
         space = self.workspace()
         (space.dir / "weather_change.yaml").unlink()
         self.assert_problem(space.problems(), "scene.beats.weather.do.play", "no play file weather_change.yaml")
+
+    def test_a_play_that_calls_itself_is_named_and_does_not_crash(self):
+        problems = self.workspace().edit("play: weather_change.yaml", "play: coffee_week.yaml").problems()
+        self.assert_problem(problems, "scene.beats.weather.do.play", "play coffee_week.yaml calls itself")
+
+    def test_a_blend_on_empty_that_is_not_a_policy_is_refused_when_the_play_loads(self):
+        space = self.workspace().edit("        forbid:\n", "        on_empty: bogus\n        forbid:\n")
+        with self.assertRaises(PlayError) as caught:
+            space.problems()
+        self.assertIn("'bogus' is not one of ['fail', 'fallback', 'skip']", "\n".join(caught.exception.problems))
+
+    def test_a_stage_missing_a_required_with_key_names_it(self):
+        problems = self.workspace().edit("field: drinks, ", "").problems()
+        self.assert_problem(problems, "scene.beats.split_trade.with", "map.split_by_share needs 'field'")
+
+    def test_a_stage_with_an_unknown_with_key_suggests_the_nearest(self):
+        problems = self.workspace().edit("field: drinks,", "feild: drinks, field: drinks,").problems()
+        self.assert_problem(problems, "scene.beats.split_trade.with.feild",
+                            "map.split_by_share has no 'feild' (did you mean 'field'?)")
+
+    def test_a_data_name_that_is_not_under_data_suggests_the_nearest(self):
+        problems = self.workspace().edit("segments: segments", "segments: segmentz").problems()
+        self.assert_problem(problems, "with.segments", "'segmentz' is not under data (did you mean 'segments'?)")
+
+    def test_a_with_value_of_the_wrong_type_is_refused(self):
+        problems = self.workspace().edit("field: drinks,", "field: 5,").problems()
+        self.assert_problem(problems, "scene.beats.split_trade.with.field", "5 must be a str")
+
+    def test_a_decision_node_without_if_and_then_is_refused(self):
+        problems = self.workspace().edit("if:\n                segment: { eq: students }\n              then:",
+                                         "foo:\n                segment: { eq: students }\n              bar:").problems()
+        self.assert_problem(problems, "match_orders.with.entries[0].decide",
+                            "a decision node is `if` / `then` / `else`, or a leaf with `drink`")
+
+    def test_an_empty_leaf_is_refused(self):
+        problems = self.workspace().edit("drink:\n                  - { temp: iced, size: large,  weight: 0.5 }\n"
+                                         "                  - { temp: iced, size: medium, weight: 0.2 }\n"
+                                         "                  - { temp: hot,  size: medium, weight: 0.3 }",
+                                         "drink: []").problems()
+        self.assert_problem(problems, "entries[0].decide.then.drink", "a leaf is a list of weighted rows")
+
+    def test_a_leaf_row_without_a_weight_is_refused(self):
+        problems = self.workspace().edit("{ temp: iced, size: large,  weight: 0.5 }", "{ temp: iced, size: large }").problems()
+        self.assert_problem(problems, "entries[0].decide.then.drink[0]", "a row needs a weight that is a number, 0 or more")
+
+    def test_a_leaf_row_key_that_is_not_an_outcome_suggests_the_nearest(self):
+        problems = self.workspace().edit("temp: iced, size: large,", "tempp: iced, size: large,").problems()
+        self.assert_problem(problems, "drink[0].tempp", "'tempp' is not a declared outcome (did you mean 'temp'?)")
+
+    def test_a_forbid_on_an_outcome_that_is_not_declared_is_refused(self):
+        problems = self.workspace().edit("caffeine: { ne: none }", "caffeinee: { ne: none }").problems()
+        self.assert_problem(problems, "forbid[0].drop.caffeinee", "'caffeinee' is not a declared outcome")
 
 
 class ShapeTests(unittest.TestCase):

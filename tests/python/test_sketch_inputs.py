@@ -44,6 +44,7 @@ class RulesTests(unittest.TestCase):
             "a switch default that is not on or off": ({"kind": "switch", "default": "maybe"}, "default must be on or off"),
             "no default": ({"kind": "switch"}, "needs a default"),
         }
+        self.assertEqual(len(wrong), 10)
         for what, (spec, message) in wrong.items():
             found = problems("thing", spec)
             self.assertEqual(len(found), 1, what)
@@ -63,6 +64,7 @@ class RulesTests(unittest.TestCase):
             (TICKETS, "10", None), (TICKETS, "0", "0 is outside 1 to 10"), (TICKETS, "2.5", "2.5 is not a whole number"),
             (EVENINGS, "off", None), (EVENINGS, "yes", "yes is not on or off"),
         )
+        self.assertEqual(len(cases), 13)
         for spec, text, expected in cases:
             found = value_problem("thing", spec, text)
             self.assertEqual(found, None if expected is None else f"prop 'thing': {expected}", (spec["kind"], text))

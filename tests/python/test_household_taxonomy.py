@@ -69,11 +69,6 @@ class OwnersFileTests(PinCase):
             self.sketch_with(str(missing))
         self.assertIn(str(missing), str(refused.exception.problems))
 
-    def test_a_relative_path_that_does_not_exist_is_named_as_typed_and_as_looked_for(self):
-        with self.assertRaises(PlayError) as refused:
-            self.sketch_with("data/nowhere.jsonl")
-        self.assertIn("file data/nowhere.jsonl does not exist (looked for ", str(refused.exception.problems))
-
     def test_a_line_without_a_group_or_a_name_is_named_by_the_check(self):
         for row, field in (({"group": "Pets", "name": ""}, "name"), ({"name": "Vet bills"}, "group")):
             with self.assertRaises(ValueError) as refused:
@@ -101,7 +96,9 @@ class OwnersFileTests(PinCase):
 class PinsAgainstTheListTests(unittest.TestCase):
     def test_a_pin_names_a_category_in_the_clean_list_an_iso_one_or_an_addition(self):
         for category in (FAMILY, "Household: Rent"):
-            run_state("pin_category_checker", pinned=[{"payee": "Shoe Shop", "category": category}])  # does not raise
+            with self.subTest(category=category):
+                pins = [{"payee": "Shoe Shop", "category": category}]
+                self.assertEqual(run_state("pin_category_checker", pinned=pins), pins)
 
     def test_a_category_that_is_only_in_the_export_is_refused_naming_the_line_and_the_category(self):
         with self.assertRaises(ValueError) as refused:

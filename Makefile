@@ -35,9 +35,11 @@ test-py: ## Run Python unit tests (ARGS="test_sketch*.py" runs only the files ma
 	@test -x .venv/bin/python || { echo "No .venv - run 'bobp make install' first"; exit 1; }
 	.venv/bin/python -m unittest discover -s tests/python -p '$(if $(ARGS),$(ARGS),test_*.py)'
 
-test-coverage: ## Per-test coverage + JUnit report for via: writes .coverage and junit.xml (pytest runs the unittest tests)
+test-coverage: ## Run per-test coverage, then via re-indexes and writes coverage/via-test-quality-report.html (also .coverage and junit.xml; pytest runs the unittest tests)
 	@test -x .venv/bin/python || { echo "No .venv - run 'bobp make install' first"; exit 1; }
+	rm -f .via/index.db .via/index.db-shm .via/index.db-wal  # via kept symbols of deleted files; rebuild from scratch
 	COVERAGE_CORE=ctrace .venv/bin/python -m pytest --cov=src --cov-context=test --junitxml=junit.xml tests/python
+	via coverage report  # the project runs the tests (above); via re-indexes and reads the coverage files they wrote
 
 run: ## Run the understudy command: ARGS="run coffee_week.yaml" | "check coffee_week.yaml" | "dashboard" | "run examples/household/household.yaml --with monarch=... --with amex=... --with amex_account=..."
 	@$(LOAD_ENV) bin/understudy $(ARGS)

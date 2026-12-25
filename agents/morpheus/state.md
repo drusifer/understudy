@@ -37,3 +37,43 @@ Wrote docs/ARCH.md (system-wide, from the code). Debt listed: thin event stream,
 ---
 ## Sprint 22 close 2026-11-01
 ARCH_SPRINT22 built as designed; ADR-0049. Revisit: launcher lock during check. Next: Sprint 23 architecture (events v2) when asked.
+
+---
+## Sprint 33 architecture 2026-12-25
+Tier 2 test-quality sprint; Architecture written in docs/sprints/STORY_ARCH_SPRINT33.md. Findings: UND-123 mostly already shared (setUpClass exists; audit first); UND-124 premise off (three path tests, not five; find the five from the report); slow tests are dateparser's first-parse load (~1.7 s), outside tests. Unreachable candidates: server.py 338-339 only, others need evidence. No build-env change. Next: Smith Gate 2, then Mouse plan, then Morpheus plan review.
+
+---
+## Sprint 33 plan review 2026-12-25
+PLAN verdict: APPROVE (two wording fixes in task.md: junit.xml handling in 0.3, SDLC test-coverage note in C.1). Handoff posted to Neo for Phase 0. Next: review Phase 0 baseline (Task 0.4), then per-phase code reviews; agree any unreachable-line list.
+
+---
+## Sprint 33 Phase 0 review 2026-12-25
+Task 0.4 code review of d389554: PASS. Guards (checked==60, len(cases)==13, len(wrong)==10) are acceptable: they stop a loop going vacuous, and 60 = 64 grid points less 4 both-zero is commented. Makefile test-coverage recipe sound (clean index, coverage, import-contexts, report); trailing shell comments harmless. Baseline numbers consistent (24+10+3+4+4=45). Nits: sprint doc status still says Draft, line 11 target list (Trin). Next: Neo Phase 1; Mouse/conductor tick 0.4.
+
+---
+## Sprint 33 Phase 1 review 2026-12-25
+Task 1.5 PASS. LANGUAGES in dates.py (dates imports neither conditions nor play modules; no cycle), comment accurate, minimal. Findings doc: added cProfile evidence, fixed time/symbol columns from report, UND-124 recorded as pending owner. Backlog candidate: stages_pair.py TypeError on None date. dateparser cache: no further action. Next: Neo Phase 2.
+
+---
+## Sprint 33 each-load design 2026-12-25
+Profiled the per-row `load` in `_run_each`: 36 ms (YAML 27, shape 4, Jinja 2). In the 28 household tests it is 7 loads, 214 ms of 3.78 s (~5%). No simple fix: link_refund loops, review_score/seating put values inside strings/defaults, so parse-once+substitute fails; row-as-piece is a Tier 1 language change (~33 ms/row). Recommended NO to Neo. Doc: docs/sprints/DESIGN_SPRINT33_EACH_LOAD.md. Next: owner decides; otherwise continue Phase 2 review.
+
+---
+## Sprint 33 check.py seams design 2026-12-25
+Probed every missed line: 12 of 14 groups reached by a one-line coffee edit (no extraction). 311 on_empty is dead (schema enum refuses first): delete with ON_EMPTY. 289-290 self-call: _Checker finds it, then loader.unused_variables recurses to RecursionError (real bug; guard with seen set, own commit). Doc: docs/sprints/DESIGN_SPRINT33_CHECK_SEAMS.md. Next: Neo writes nine tests, deletes dead branch, fixes loader guard; I review.
+
+---
+## Sprint 33 Phase 3 review 2026-12-25
+Task 3.5 PASS. Eight new CheckTests are one behavior each, assert path plus message (plus suggestion where relevant), no duplication with existing tests; subTest only in the segments test (shared shape). Findings doc accurate. 36 passed. Next: Neo Phase 4.
+
+---
+## Sprint 33 Phase 4 review 2026-12-25
+Task 4.5 PASS. Loader guard: per-path stack (seen is passed down, not shared, so diamonds still report), compares resolved paths, minimal. ON_EMPTY fully gone from src/tests (only design/findings prose). Fixed the unknown-with-key test to use a near-miss key and assert 'did you mean'. 47 passed, lint clean. Backlog: categorize_merchant.yaml checked alone (StrictUndefined JSON TypeError) deserves a docs/BACKLOG.md item (same area as stages_pair None-date). Next: Neo Phase 5.
+
+---
+## Sprint 33 Phase 5 review 2026-12-25
+Task 5.5 PASS. New tests one behaviour each, meaningful assertions, no duplication (stop tests new in HttpTest; follow existing call/serve helpers). host="127.0.0.1" is a one-argument change at 10 serve( sites. SEAM DECISION: none. serve_forever (server.py ~334-340) is already thin: serve() and announce() are the extracted, tested seams; the rest is thread start, join, KeyboardInterrupt->shutdown, and `bobp make dashboard` / cli._dashboard call it as the one process-blocking entry. Injecting a join would only test a mock. Leave the 7 lines as the documented unreachable remainder. Next: Tank sdlc-check, then commit `Phase 5:`.
+
+---
+## Sprint 33 Phase 2 late review 2026-12-25
+Task 2.5 PASS (run after commit 7c1274e). (1) Three json.loads one-liners kept: a shared constant would load at import for every household_fragment user; KISS. (2) Both edited-fixture tests still prove their names: 0.45 Store row gives below_0.7; all-placed 0.95 rows give empty review. (3) Drift gap closed: added TwoStepTests test comparing real categorize() level/probability/status to decided.json for all six merchants (reuses cls.answers, no extra Jev run); ANSWERS moved up in test_household_categorize.py. 53 tests OK, lint clean. Next: Smith *user test.

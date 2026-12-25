@@ -224,7 +224,7 @@ class ReplayHttpTests(ReplayCase):
     def setUp(self):
         super().setUp()
         self.folder = write(self.root, FINISHED, COMPLETE)
-        self.server = serve(self.root, port=0)
+        self.server = serve(self.root, host="127.0.0.1", port=0)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -320,7 +320,7 @@ class DecisionsTests(ReplayCase):
 class DecisionsHttpTests(ReplayCase):
     def test_the_list_is_served_for_a_run_and_a_bad_log_is_422(self):
         folder = write(self.root, [STORY, decision(), {"event": "run_finished", "outcome": "complete"}], COMPLETE)
-        server = serve(self.root, port=0)
+        server = serve(self.root, host="127.0.0.1", port=0)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)

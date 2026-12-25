@@ -16,6 +16,7 @@ from operator import ge, gt, le, lt
 
 import dateparser
 
+from src.play.dates import LANGUAGES
 from src.play.vocabulary import COMBINATORS, OPERATORS
 
 SLICE = re.compile(r"^-?\d+(\.\d+)?:-?\d+(\.\d+)?$")
@@ -26,7 +27,7 @@ TODAY = datetime(2000, 1, 1)  # a fixed day, so "19:30" and "17:00" are compared
 @lru_cache(maxsize=1024)
 def when(value) -> datetime | None:
     """The date, time or datetime `dateparser` reads from a string (a bare time lands on a fixed day); None otherwise."""
-    return dateparser.parse(value, settings={"RELATIVE_BASE": TODAY}) if isinstance(value, str) else None
+    return dateparser.parse(value, languages=LANGUAGES, settings={"RELATIVE_BASE": TODAY}) if isinstance(value, str) else None
 
 
 def is_slice(value) -> bool:

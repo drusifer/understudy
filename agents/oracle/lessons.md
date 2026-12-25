@@ -881,3 +881,54 @@ A test that photographs or measures a part of the page must tolerate a redraw: f
 ### Evidence and Scope
 - **References:** `tests/browser/test_console.py` (`contrast_problems`), Sprint 32 Phase 3
 - **Applies when:** any browser test that measures pixels or positions of something the page redraws.
+
+## [2026-12-25] Profile with a tool before explaining slowness: a reasoned explanation was wrong
+
+> **Tags:** #testing #performance #Neo
+
+### Context
+Sprint 33 UND-122: two tests took about 1.8 s each. The first explanation, reasoned from reading the code, named the wrong cause.
+
+### Observation and Cause
+Confirmed by cProfile: unparseable date text made dateparser compile regexes for all 205 locales (about 1.7 s the first time). Setting `languages=["en"]` at both call sites brought the slowest tests from 1.8 s to 0.02 s. A cache or warm-up fixture would have hidden the cost and left every real run paying it.
+
+### Rule
+Before explaining or fixing a slow test, run a profiler (`cProfile`) and read the numbers. Fix the cause (or remove the repeated work); never add a cache or change production just to make a test fast, except for a bug, dead code or a seam the evidence justifies.
+
+### Evidence and Scope
+- **References:** `docs/sprints/FINDINGS_SPRINT33_PHASE1.md`, `docs/sprints/CLOSEOUT_SPRINT33.md` section 2, ADR-0065, commit 5a68c1f
+- **Applies when:** a test or step is slow and someone proposes a cause or a cache.
+
+## [2026-12-25] Many small unit tests with tiny fixtures; a fake is fine when the real object is tested once
+
+> **Tags:** #testing #Neo #Trin
+
+### Context
+Sprint 33 raised coverage by adding 29 tests (check.py, file.py, sql.py, machine_runner.py to zero missed) and removed six categorizer runs from the household tests.
+
+### Observation and Cause
+Small tests with a tiny input (one per message a user sees) found a real crash (a play that calls itself) and one dead branch; long scenario tests had left them uncovered and were slow. Written-out answers (`decided.json`) replaced repeated runs of the real categorizer, which is still tested once for real.
+
+### Rule
+Prefer one small unit test per behavior, with the smallest fixture that shows it; a fake or written-out answer is fine when the real object has its own test. Treat a test that fails first on new code as a finding to report, not to patch silently.
+
+### Evidence and Scope
+- **References:** `docs/sprints/CLOSEOUT_SPRINT33.md` sections 1 to 3, ADR-0067, commits 7c1274e, 88cc5f9, 066740a
+- **Applies when:** adding coverage or speeding up a suite.
+
+## [2026-12-25] A failing tool is fixed or asked about, never worked around; a report's flags are prompts to look, not defects
+
+> **Tags:** #process #tooling #Neo #Oracle
+
+### Context
+Sprint 33 used the via test-quality report (23 flagged tests) and a Makefile `test-coverage` recipe built for via 0.2.x; `via coverage import-contexts` no longer exists in 0.3.0.
+
+### Observation and Cause
+The old recipe failed on the new tool; the fix was to read what 0.3.0 does (`via coverage report` re-indexes, imports and writes the report) and shorten the recipe to one step. Of the flagged tests, some were real (smelly asserts, slow dateparser), others (UND-124's path-does-not-exist) were an audit that ended with an owner question, not a change.
+
+### Rule
+When a tool or command fails, find the cause or ask the owner; do not route around it. Read a report's flags as a list of places to look; decide per item whether it is a defect.
+
+### Evidence and Scope
+- **References:** `Makefile` (`test-coverage`), `docs/sprints/CLOSEOUT_SPRINT33.md` sections 2 to 3, `docs/SDLC.md` section 3
+- **Applies when:** a build tool errors, or a quality report lists flagged items.

@@ -96,13 +96,6 @@ def categorize(merchant: dict, plan=None, jev=None):
     return row, double
 
 
-def decided(plan=None, *, monarch: str | None = None, jev=None) -> list[dict]:
-    """What the household's `decided` source holds when Jev has placed every merchant per `plan` (or per the choice
-    function `jev`) in the export `monarch`: each merchant's row, the child's answer and `source: jev`, as the `placements`
-    stage and `jev_placed` would make them."""
-    return [{**merchant, **categorize(merchant, plan, jev)[0], "source": "jev"} for merchant in merchants_of(monarch=monarch)]
-
-
 def placed_all(monarch: str | None = None, *, transfers: tuple[str, ...] = ("Ridgewood Savings Bank",)) -> list[dict]:
     """A `decided` for the export `monarch` written by hand, in the shape the child's answers have: every merchant placed in
     some category, the merchants in `transfers` in Household: Transfer. For tests of what the household does with a

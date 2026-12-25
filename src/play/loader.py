@@ -242,16 +242,18 @@ def child_path(sketch: Play, file: str) -> Path:
     return sketch.path.parent / f"{file}.yaml"
 
 
-def unused_variables(sketch: Play, how: str = "--with") -> list[tuple[Play, str, list[str]]]:
+def unused_variables(sketch: Play, how: str = "--with", seen: frozenset[Path] = frozenset()) -> list[tuple[Play, str, list[str]]]:
     """Per file of the sketch and the sketches it calls: the names given to it (`--with` or a call's `with`)
-    that the file does not use, as (sketch, how it was given, names)."""
+    that the file does not use, as (sketch, how it was given, names). A play already on the way down is not entered again."""
+    seen |= {sketch.path.resolve()}
     found = []
     files = {name for name, source in sketch.sources.items() if source.kind == "file"}
     unused = sorted(set(sketch.variables) - sketch.uses - files)
     if unused:
         found.append((sketch, how, unused))
     for child in children(sketch).values():
-        found += unused_variables(child, "with")
+        if child.path.resolve() not in seen:
+            found += unused_variables(child, "with", seen)
     return found
 
 

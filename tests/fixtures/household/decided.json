@@ -1,0 +1,14 @@
+[
+  {"key": "store", "payee": "Store", "count": 3, "amounts": [-50.0, -45.0, 45.0], "statements": ["STORE"], "descriptions": ["STORE"],
+   "level": "Retail outlets: Bakeries", "probability": 0.9, "least_sure": 0.9, "status": "placed", "source": "jev"},
+  {"key": "shoe shop", "payee": "Shoe Shop", "count": 2, "amounts": [-30.0, 30.0], "statements": ["SHOE SHOP"], "descriptions": ["SHOE SHOP"],
+   "level": "Clothing outlets: Family clothing shops", "probability": 0.35, "least_sure": 0.35, "status": "review", "source": "jev"},
+  {"key": "dunkin'", "payee": "Dunkin'", "count": 2, "amounts": [-4.5, -6.7], "statements": ["DUNKIN'"], "descriptions": ["DUNKIN'"],
+   "level": "Retail outlets: Bakeries", "probability": 0.5, "least_sure": 0.5, "status": "placed", "source": "jev"},
+  {"key": "venmo", "payee": "Venmo", "count": 1, "amounts": [-600.0], "statements": ["VENMO"], "descriptions": [],
+   "level": "none_of_these", "probability": 0.9, "status": "review", "source": "jev"},
+  {"key": "ridgewood savings bank", "payee": "Ridgewood Savings Bank", "count": 1, "amounts": [-70.0], "statements": ["RIDGEWOOD SAVINGS BANK"], "descriptions": [],
+   "level": "Household: Transfer", "probability": 0.95, "least_sure": 0.95, "status": "placed", "source": "jev"},
+  {"key": "employer", "payee": "Employer", "count": 1, "amounts": [2000.0], "statements": ["EMPLOYER"], "descriptions": [],
+   "level": "Household: Income", "probability": 0.99, "least_sure": 0.99, "status": "placed", "source": "jev"}
+]

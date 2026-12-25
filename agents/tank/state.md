@@ -24,3 +24,7 @@
 ---
 ## Sprint 22 close 2026-11-01
 SDLC verified on a fresh clone; browser group and security-scan recorded in docs/SDLC.md. Open: clean target would delete build/runs (owner to decide).
+
+---
+## Sprint 33 close 2026-12-25 (C.1)
+sdlc-check PASSED: distclean/install/check from clean exit 0 (689 tests); reinstall left manifest/lock unchanged; no dep change so no security-scan. test-coverage documented in docs/SDLC.md (pytest, pytest-cov already in dev group + uv.lock; via and gitleaks external). Open owner question: keep junit.xml tracked or untrack/ignore. Next: Oracle groom.

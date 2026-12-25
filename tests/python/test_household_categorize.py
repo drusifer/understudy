@@ -9,7 +9,7 @@ its own stages with `decided` written from those answers. No whole run is needed
 import json
 import unittest
 
-from household_fragment import ORACLE, categorize, decided, fragment, merchants_of
+from household_fragment import ORACLE, categorize, fragment, merchants_of
 from household_jev import PLAN
 
 from src.play.mcc import load_mcc
@@ -18,6 +18,7 @@ ISO = load_mcc()
 HOUSEHOLD = ("Rent", "Mortgage", "Tuition", "Income", "Transfer", "Loan repayment")
 TAXONOMY = {f"{group}: {name}" for group, names in ISO.items() for name in names} | {f"Household: {name}" for name in HOUSEHOLD}
 MERCHANTS = {merchant["payee"]: merchant for merchant in merchants_of()}
+ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))  # the child sketch's answers, written out
 
 
 def questions(double):
@@ -72,6 +73,13 @@ class TwoStepTests(unittest.TestCase):
         venmo = self.answers["Venmo"][0]
         self.assertEqual((venmo["level"], venmo["status"]), ("none_of_these", "review"))
 
+    def test_the_written_out_answers_still_say_what_the_real_sketch_says(self):
+        written = {row["payee"]: row for row in ANSWERS}
+        for payee, (row, _) in self.answers.items():
+            with self.subTest(payee=payee):
+                got = {name: row[name] for name in ("level", "probability", "status")}
+                self.assertEqual(got, {name: written[payee][name] for name in got})
+
     def test_every_category_chosen_is_in_the_clean_list(self):
         chosen = {row["level"] for row, _ in self.answers.values() if row["status"] == "placed"}
         self.assertTrue(chosen)
@@ -81,7 +89,7 @@ class TwoStepTests(unittest.TestCase):
 class WhatTheHouseholdMakesOfThemTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = decided()
+        cls.rows = ANSWERS
         cls.records, _ = fragment("finished", decided=cls.rows)
         cls.review, _ = fragment("review_list", decided=cls.rows)
 
@@ -106,8 +114,9 @@ class WhatTheHouseholdMakesOfThemTests(unittest.TestCase):
         self.assertEqual((by["Venmo"]["top"], by["Venmo"]["reason"]), ("none_of_these", "none_of_these"))
 
     def test_close_answers_are_in_the_review_list_with_the_top_probability(self):
-        plan = {**PLAN, "Store": ("Retail outlets", 0.45, "Bakeries", 0.9, ("Utilities", 0.43))}
-        review, _ = fragment("review_list", decided=decided(plan))
+        close = [{**row, "probability": 0.45, "least_sure": 0.45, "status": "review"} if row["payee"] == "Store" else row
+                 for row in ANSWERS]
+        review, _ = fragment("review_list", decided=close)
         (store,) = (line for line in review if line["payee"] == "Store")
         self.assertEqual((store["top_probability"], store["reason"]), (0.45, "below_0.7"))
 

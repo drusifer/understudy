@@ -115,7 +115,7 @@ class ServerTest(unittest.TestCase):
         self.addCleanup(self.folder.cleanup)
         self.root = Path(self.folder.name)
         make_run(self.root)
-        self.server = serve(self.root, port=0)
+        self.server = serve(self.root, host="127.0.0.1", port=0)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -299,7 +299,7 @@ class StreamLimitTest(unittest.TestCase):
         stream.close()
 
     def test_watchers_beyond_the_cap_are_refused_with_503_and_a_freed_place_is_reused(self):
-        server = serve(self.root, port=0, max_streams=2)
+        server = serve(self.root, host="127.0.0.1", port=0, max_streams=2)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -335,7 +335,7 @@ class SecurityHeadersTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             make_run(root)
-            server = serve(root, port=0)
+            server = serve(root, host="127.0.0.1", port=0)
             threading.Thread(target=server.serve_forever, daemon=True).start()
             self.addCleanup(server.server_close)
             self.addCleanup(server.shutdown)
@@ -361,7 +361,7 @@ class ShutdownTest(unittest.TestCase):
     def test_a_server_stops_at_once_not_after_the_half_second_a_default_poll_would_wait(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        server = serve(Path(directory.name), port=0)
+        server = serve(Path(directory.name), host="127.0.0.1", port=0)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         time.sleep(0.05)  # the loop is running

@@ -1,4 +1,35 @@
-# Neo State — Sprint 17
+# Neo State
+
+## Sprint 33 Phase 5 (2026-12-25) — current
+- 5.1/5.2 done, uncommitted, board not ticked: new tests in tests/python/test_machine_runner.py, test_play_sql.py (new), test_sketch_file_source.py, test_launcher.py (HttpTest stop). machine_runner/sql/file targets all covered; server.py misses 11 -> 8 (serve_forever 332-339 left: needs 0.0.0.0 bind + patched join; contrived). Lint green, full suite 688 OK. src/ untouched.
+- Notes: docs/sprints/FINDINGS_SPRINT33_PHASE5.md. Next: Trin `*qa uat 5.3`.
+
+---
+
+## Sprint 33 Phase 3 (2026-12-25) — current
+- 3.1/3.2 done, uncommitted, board not ticked: 8 small tests in CheckTests (tests/python/test_sketch_check.py) cover check.py lines 116, 145, 153-154, 177, 182, 195, 219, 231-232. Missed 68 -> 41. No unreachable lines, no bugs, src/ untouched. Lint green, full suite OK.
+- Notes: docs/sprints/FINDINGS_SPRINT33_PHASE3.md. Next: Trin `*qa uat 3.3`.
+
+---
+## (older) Sprint 33 Phase 2
+
+## Sprint 33 Phase 2 (2026-12-25) — current
+- 2.1/2.2 (UND-123) done, uncommitted, board not ticked. Profiled 6 slow runs with cProfile: shared hotspots are ruamel YAML parse in src/play/loader.py (35-40%) and load_mcc() rebuilt per `mcc` stage call in src/play/stages_rows.py:447 (13-20%); both in src/ so REPORTED not changed (owner decision).
+- Test-side change: household_fragment.categorize caches the default-script answer per merchant (`_default_answer`, deepcopy of row); LedgerTests uses addClassCleanup; SpendingTests dead assignment removed. All read-only runs were already setUpClass. Full suite 659 OK 25.0 s (was 27.9); three household files 9.07 -> 6.77 s. Lint green.
+- Evidence and 44-test audit table: docs/sprints/FINDINGS_SPRINT33_PHASE2.md.
+- Next: Trin `*qa uat 2.3`; owner decides on the two src/ hotspots.
+
+---
+## (older) Sprint 33 Phase 1
+
+## Sprint 33 Phase 1 (2026-12-25) — current
+- 1.1 (UND-122) done: measured, no change. Cause: dateparser lazy load per distinct settings (~1.6-1.7 s first call, 0.01 s after); import only 0.3 s. Numbers in docs/sprints/FINDINGS_SPRINT33_PHASE1.md.
+- 1.2 (UND-124) audit table written, NO code change. Flagged set in the two files is 7 tests, not the expected 3 (the 3 missing-path tests are in it, contained/100% overlap, not shareable: load_checked is the behavior under test). Needs Smith/Cypher via Mouse (conductor) to accept "no change".
+- No test or production file edited; no commit; board not ticked.
+- Next: Trin `*qa uat 1.3`; conductor relays the 7-vs-3 question.
+
+---
+# (older) Sprint 17
 
 ## Context
 - Resumed Phase 5 after the previous provider stopped mid-controller implementation. The old state was Sprint 16; current scope is in task.md and docs/sprints/ARCH_SPRINT17.md.
@@ -197,3 +228,19 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 2. Ask the owner: commit and push the play buttons, the rounding fix and the groomed docs (`bobp make push MSG="..."`, ending with the Co-Authored-By line from the system reminder)?
 3. Then ask what next, with these candidates: (a) "change the play" (needs the clarifying question first); (b) list the called plays (review_score, seating, categorize_merchant, link_refund) so they can be run on their own; (c) trim the `iteration` events (log is 3x larger); (d) step into passes (hold between passes of a repeated beat); (e) the rest of `docs/BACKLOG.md` sprint 29 to 32 retro items.
 4. Any new sprint: `/sprint <n> go`, branch `sprint-<n>` from `main`, Tier 2 story+arch doc in `docs/sprints/`, `task.md` per phase, commit per reviewed phase, closeout (Tank check, Oracle groom, Smith test, retro, launch), merge and push only when asked.
+
+---
+## Checkpoint 2026-12-25 (Sprint 33 Phase 0 done)
+- Task 0.3 committed d389554 on sprint-33 (Makefile test-coverage + six test files + sprint doc Baseline section). Baseline: 659 tests, 3369 stmts, 79 missed, 98%, 0 smelly, 23 flagged, 27 slow (38.2 s of 65.8 s). Five files missed: check 24, server 10, runs 7, chart 3, sql 3.
+- Next: Trin `*qa uat phase-0`, then Phase 1 (check.py tests, Tasks 1.x). Not pushed. After each coverage run: `git checkout -- junit.xml`.
+
+## Checkpoint 2026-12-25 (UND-122 fixed, task 1.1)
+- Real cause: unparseable text makes dateparser try every language (~1.7 s first time). Fix (owner decision): `languages=["en"]` at `src/play/dates.py` (`LANGUAGES` constant) and `src/play/conditions.py` (imports it). No new test (owner). Slow tests 1.8 s -> 0.02 s; full suite 659 OK 27.9 s; lint clean. Findings doc corrected. Not committed, board not ticked.
+- UND-124 still needs an explicit yes/no from the owner (audit: no change, with table). Next: Trin `*qa uat 1.3`.
+
+## Checkpoint 2026-12-25 (Sprint 33 Phase 4 impl: 4.1, 4.2, 4.6, 4.7)
+- 12 small CheckTests added in tests/python/test_sketch_check.py (9 line-group tests, self-call, on_empty schema refusal). Self-call bug fixed with a `seen` guard in `loader.unused_variables` (test failed with RecursionError first). Dead `on_empty` branch and `ON_EMPTY` removed. check.py missed 41 -> 26 lines. Lint clean, 677 tests OK. Notes: docs/sprints/FINDINGS_SPRINT33_PHASE4.md. Not committed, board not ticked.
+- Next: Trin `*qa uat 4.3`.
+
+## Checkpoint 2026-12-25 (Sprint 33 C.2)
+- Wrote docs/sprints/CLOSEOUT_SPRINT33.md (before/after, stories, production changes, not-fixed list, process notes). 688 tests, 41 missed (99%), 15 flagged, 49.8 s, 17 slow. Uncommitted, board not ticked. Next: Trin `*qa uat C.2a`.
