@@ -12,10 +12,10 @@ class DestinationPolicyTests(unittest.TestCase):
                 check_writable(refused)
 
     def test_ignored_and_outside_folders_pass(self):
-        check_writable(ROOT / "build" / "runs")
-        check_writable(ROOT / ".understudy" / "cache")
+        self.assertIsNone(check_writable(ROOT / "build" / "runs"))
+        self.assertIsNone(check_writable(ROOT / ".understudy" / "cache"))
         with tempfile.TemporaryDirectory() as directory:
-            check_writable(Path(directory) / "outside")
+            self.assertIsNone(check_writable(Path(directory) / "outside"))
 
     def test_a_symlink_into_a_tracked_folder_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -101,7 +101,9 @@ class OwnersFileTests(PinCase):
 class PinsAgainstTheListTests(unittest.TestCase):
     def test_a_pin_names_a_category_in_the_clean_list_an_iso_one_or_an_addition(self):
         for category in (FAMILY, "Household: Rent"):
-            run_state("pin_category_checker", pinned=[{"payee": "Shoe Shop", "category": category}])  # does not raise
+            with self.subTest(category=category):
+                pins = [{"payee": "Shoe Shop", "category": category}]
+                self.assertEqual(run_state("pin_category_checker", pinned=pins), pins)
 
     def test_a_category_that_is_only_in_the_export_is_refused_naming_the_line_and_the_category(self):
         with self.assertRaises(ValueError) as refused:

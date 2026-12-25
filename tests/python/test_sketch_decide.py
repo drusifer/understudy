@@ -169,9 +169,11 @@ class DecideInputTests(unittest.TestCase):
 
     def test_teens_are_never_given_caffeine_whatever_the_deciders_say(self):
         grid = [0.0, 0.2, 0.5, 1.0]
+        checked = 0
         for caffeine_weight, none_weight, decider_weight in itertools.product(grid, grid, grid):
             if caffeine_weight + none_weight == 0:
                 continue
+            checked += 1
             tree = {"drink": [{"caffeine": "high", "weight": caffeine_weight}, {"caffeine": "none", "weight": none_weight}]}
             state = {"blend": [{"decide": tree, "weight": decider_weight}, {"decide": tree}], "forbid": UNDER_18,
                      "on_empty": "skip"}
@@ -179,6 +181,9 @@ class DecideInputTests(unittest.TestCase):
             self.assertNotIn("high", result.get("caffeine", {}))
             for options in result.values():
                 self.assertAlmostEqual(sum(options.values()), 1.0)
+            if none_weight > 0:  # some allowed option exists, so the answer cannot be empty
+                self.assertEqual(result["caffeine"], {"none": 1.0}, (caffeine_weight, none_weight, decider_weight))
+        self.assertEqual(checked, 60)  # 64 grid points less the 4 where both weights are zero
 
 
 if __name__ == "__main__":

@@ -168,6 +168,7 @@ class LabelTests(unittest.TestCase):
 
 class ScaleTests(unittest.TestCase):
     def test_a_machine_of_forty_states_is_drawn_without_overlaps(self):
+        drawn = []
         for seed in range(6):
             rng = random.Random(seed)
             names = [f"state_{n}" for n in range(40)]
@@ -178,6 +179,8 @@ class ScaleTests(unittest.TestCase):
             chart = lay(machine(names, moves, final={names[-1]}))
             self.assertEqual(len(chart["nodes"]), 40)
             assert_clean(self, chart)
+            drawn.append(seed)
+        self.assertEqual(drawn, list(range(6)))
 
     def test_a_wide_fan_wraps_into_rows_instead_of_running_off_the_page(self):
         names = ["root", *[f"child_{n}" for n in range(20)]]
@@ -187,6 +190,8 @@ class ScaleTests(unittest.TestCase):
 
     def test_the_drawing_is_as_big_as_its_contents(self):
         chart = lay(machine(["a", "b", "c", "d"], [("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("d", "a")]))
+        self.assertEqual(len(chart["nodes"]), 4)
+        self.assertEqual(len(chart["edges"]), 5)
         for each in chart["nodes"]:
             self.assertGreaterEqual(each["x"], 0)
             self.assertLessEqual(each["x"] + each["w"], chart["width"])
@@ -241,6 +246,7 @@ class PlanLayoutTests(unittest.TestCase):
             {"id": "f", "kind": "piece", "write": False, "flow": False, "final": False, "waits": False, "action": None,
              "path": "a_long_file_name_for_a_piece_of_the_stage.jsonl"}], "edges": [{"from": "f", "to": "a", "kind": "reads"}]}
         chart = plan_layout(found, "all")
+        self.assertEqual({each["id"] for each in chart["nodes"]}, {"a", "f"})
         for each in chart["nodes"]:
             self.assertGreaterEqual(each["w"], DETAIL_CHAR * len(each["action"] or each["path"]) + 24, each["id"])
 
