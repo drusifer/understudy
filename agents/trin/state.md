@@ -50,3 +50,12 @@ What stops parsing: non-English date text. `janvier 2, 2026`, `2 janvier 2026`, 
 Run: test_sketch_dates + test_sketch_check, both orders: 33 passed each (about 1.9 s). `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK).
 Findings doc: no leftover "no production file changed" claim; the line "nothing is changed" refers to the UND-124 audit and line 32 says it no longer applies to UND-122. UND-124 audit: the seven flagged tests, files and times (0.564-0.951) match the report; overlap labels are slow-overlap. Minor (non-blocking): the "Symbols covered" column (50,125,72,111,62,52,69) differs from the report's `cov` (52,134,80,120,69,52,69 for the same tests); pins 0.572/taxonomy 0.575 rows OK. Fix the numbers or label the column. No judgement on UND-124 approval (owner pending).
 Next: Switch *sec review 1.4, then Morpheus. Board not ticked, nothing committed.
+
+
+---
+## Sprint 33 Phase 2 UAT (Task 2.3) 2026-12-25 - PASS
+Scope: tests/python/household_fragment.py, test_household.py, FINDINGS_SPRINT33_PHASE2.md; `git diff --stat -- src` empty (no production change; the two hotspots only reported, owner wants fast unit tests for them next).
+Assertions: diff has no assertion line removed or changed; only addClassCleanup, dead duplicate `cls.summary` removed (final `cls.summary` is still spend_total's, same value), and the cache.
+Leak check: `categorize` default path deep-copies the row; the shared JevDouble is returned uncopied but tests only read `.requests` (questions() builds a new list), and cache key is the merchant JSON so changed plan/jev/merchant is fresh. Six household files: normal, reversed, `-p no:randomly` 80 passed each (9.9 s); classes one at a time all pass; cross-file class combo passes. Minor risk: a future test mutating `double.requests` of a default answer would leak; note only.
+Audit table: counts match files (28 + 16 = 44; Ledger 16, Spending 5, TransferBasis 4, TwoStep 10, WhatTheHousehold 4, Export 2, NothingForReview 1, Missing 1, PathValue 1); six rows spot-checked OK. `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK, 25.0 s).
+Next: Switch *sec review 2.4.

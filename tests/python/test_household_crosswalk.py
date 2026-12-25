@@ -4,17 +4,19 @@ money moving.
 These test the household's `crosswalk` stage with Jev's placements written in (`decided`); no whole run is needed.
 """
 
+import json
 import unittest
 
-from household_fragment import ORACLE, decided, fragment, placed_all, without_lines
+from household_fragment import ORACLE, fragment, placed_all, without_lines
 
 ORIGINAL = (ORACLE / "monarch.csv").read_text(encoding="utf-8")
+ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))  # the child sketch's answers, written out
 
 
 def crosswalk(monarch: str | None = None):
-    """The crosswalk lines, by payee, and the summary the stage noted. The fixture's export gets the child sketch's real
-    answers; a changed export gets written placements (which category a merchant is in does not matter to these tests)."""
-    placements = decided() if monarch is None else placed_all(monarch)
+    """The crosswalk lines, by payee, and the summary the stage noted. The fixture's export gets the child sketch's
+    answers written out; a changed export gets written placements (which category a merchant is in does not matter here)."""
+    placements = ANSWERS if monarch is None else placed_all(monarch)
     rows, summary = fragment("crosswalk", monarch=monarch, decided=placements)
     return rows, {row["payee"]: row for row in rows}, summary
 

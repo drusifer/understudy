@@ -1,5 +1,14 @@
 # Neo State
 
+## Sprint 33 Phase 2 (2026-12-25) — current
+- 2.1/2.2 (UND-123) done, uncommitted, board not ticked. Profiled 6 slow runs with cProfile: shared hotspots are ruamel YAML parse in src/play/loader.py (35-40%) and load_mcc() rebuilt per `mcc` stage call in src/play/stages_rows.py:447 (13-20%); both in src/ so REPORTED not changed (owner decision).
+- Test-side change: household_fragment.categorize caches the default-script answer per merchant (`_default_answer`, deepcopy of row); LedgerTests uses addClassCleanup; SpendingTests dead assignment removed. All read-only runs were already setUpClass. Full suite 659 OK 25.0 s (was 27.9); three household files 9.07 -> 6.77 s. Lint green.
+- Evidence and 44-test audit table: docs/sprints/FINDINGS_SPRINT33_PHASE2.md.
+- Next: Trin `*qa uat 2.3`; owner decides on the two src/ hotspots.
+
+---
+## (older) Sprint 33 Phase 1
+
 ## Sprint 33 Phase 1 (2026-12-25) — current
 - 1.1 (UND-122) done: measured, no change. Cause: dateparser lazy load per distinct settings (~1.6-1.7 s first call, 0.01 s after); import only 0.3 s. Numbers in docs/sprints/FINDINGS_SPRINT33_PHASE1.md.
 - 1.2 (UND-124) audit table written, NO code change. Flagged set in the two files is 7 tests, not the expected 3 (the 3 missing-path tests are in it, contained/100% overlap, not shareable: load_checked is the behavior under test). Needs Smith/Cypher via Mouse (conductor) to accept "no change".

@@ -69,11 +69,6 @@ class OwnersFileTests(PinCase):
             self.sketch_with(str(missing))
         self.assertIn(str(missing), str(refused.exception.problems))
 
-    def test_a_relative_path_that_does_not_exist_is_named_as_typed_and_as_looked_for(self):
-        with self.assertRaises(PlayError) as refused:
-            self.sketch_with("data/nowhere.jsonl")
-        self.assertIn("file data/nowhere.jsonl does not exist (looked for ", str(refused.exception.problems))
-
     def test_a_line_without_a_group_or_a_name_is_named_by_the_check(self):
         for row, field in (({"group": "Pets", "name": ""}, "name"), ({"name": "Vet bills"}, "group")):
             with self.assertRaises(ValueError) as refused:

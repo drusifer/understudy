@@ -2161,4 +2161,10 @@ sequenceDiagram
     Note right of Switch: "security gate (phase 1):<br/>No blocking findings.<br/>LANGUAGES=['en'] reduces<br/>work on hostile text,<br/>non-English now None and<br/>fails closed (ordere…"
     Morpheus->>Neo: "lead handoff"
     Note right of Morpheus: "Phase 1 review passed.<br/>Ready to commit. @Neo<br/>*swe impl phase-2"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "Phase 2 impl complete.<br/>@Trin *qa uat 2.3"
+    Trin->>Switch: "qa handoff"
+    Note right of Trin: "UAT phase 2 passed.<br/>@Switch *sec review 2.4"
+    Morpheus->>Oracle: "lead decide"
+    Note right of Morpheus: "Decision (lead decide):<br/>per-row load in each is<br/>inherent to Jinja-<br/>template plays, 3 of 4<br/>each-children<br/>loop/default/inline<br/>values so parse-…"
 ```

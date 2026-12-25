@@ -53,3 +53,7 @@ Task 0.4 code review of d389554: PASS. Guards (checked==60, len(cases)==13, len(
 ---
 ## Sprint 33 Phase 1 review 2026-12-25
 Task 1.5 PASS. LANGUAGES in dates.py (dates imports neither conditions nor play modules; no cycle), comment accurate, minimal. Findings doc: added cProfile evidence, fixed time/symbol columns from report, UND-124 recorded as pending owner. Backlog candidate: stages_pair.py TypeError on None date. dateparser cache: no further action. Next: Neo Phase 2.
+
+---
+## Sprint 33 each-load design 2026-12-25
+Profiled the per-row `load` in `_run_each`: 36 ms (YAML 27, shape 4, Jinja 2). In the 28 household tests it is 7 loads, 214 ms of 3.78 s (~5%). No simple fix: link_refund loops, review_score/seating put values inside strings/defaults, so parse-once+substitute fails; row-as-piece is a Tier 1 language change (~33 ms/row). Recommended NO to Neo. Doc: docs/sprints/DESIGN_SPRINT33_EACH_LOAD.md. Next: owner decides; otherwise continue Phase 2 review.

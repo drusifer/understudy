@@ -8,17 +8,17 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from household_fragment import decided, fragment, placed_all
+from household_fragment import fragment, placed_all
 from household_jev import choose, first_choice
 from jev_double import JevDouble
 
-from src.jev import Chosen
 from src.paths import ROOT
 from src.play.cli import main
 from src.play.sources.capture import CaptureStore
 
 LEDGER = ROOT / "examples" / "household" / "household.yaml"
 ORACLE = ROOT / "tests" / "fixtures" / "household"
+ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))  # the child sketch's answers, written out
 def no_pins(directory: Path) -> list[str]:
     """`--with` arguments naming an empty pin file, so a run never reads the owner's real pins."""
     pins = directory / "pins.jsonl"
@@ -35,8 +35,9 @@ class LedgerTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.temporary = tempfile.TemporaryDirectory()
-        directory = Path(cls.temporary.name)
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        directory = Path(temporary.name)
 
         stderr = io.StringIO()
         cls.code = main(
@@ -52,10 +53,6 @@ class LedgerTests(unittest.TestCase):
         cls.folder = folder
         cls.totals = lines(folder / "totals.jsonl")
         cls.summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temporary.cleanup()
 
     def test_it_runs(self):
         self.assertEqual((self.code, self.stderr), (0, ""))
@@ -210,11 +207,9 @@ class TransferBasisTests(unittest.TestCase):
 class SpendingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        placements = decided()
-        cls.records, _ = fragment("finished", decided=placements)
-        cls.spending, cls.summary = fragment("spend_list", decided=placements)
-        _, totals = fragment("spend_total", decided=placements)
-        cls.summary = totals
+        cls.records, _ = fragment("finished", decided=ANSWERS)
+        cls.spending, _ = fragment("spend_list", decided=ANSWERS)
+        _, cls.summary = fragment("spend_total", decided=ANSWERS)
 
     def expected(self):
         """What the list should say, worked out from the records alone: money out of purchases and refunds by category."""
@@ -254,11 +249,8 @@ class SpendingTests(unittest.TestCase):
 
 class NothingForReviewTests(unittest.TestCase):
     def test_when_jev_is_sure_of_every_merchant_the_review_list_is_empty(self):
-        def sure(state, instructions, options):
-            top = next(iter(options))
-            return Chosen(top, 0.95, {name: 0.95 if name == top else 0.05 for name in options})
-
-        review, _ = fragment("review_list", decided=decided(jev=sure))
+        sure = [{**row, "status": "placed", "level": "Household: Income", "probability": 0.95} for row in ANSWERS]
+        review, _ = fragment("review_list", decided=sure)
         self.assertEqual(review, [])
 
 

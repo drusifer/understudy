@@ -9,7 +9,7 @@ its own stages with `decided` written from those answers. No whole run is needed
 import json
 import unittest
 
-from household_fragment import ORACLE, categorize, decided, fragment, merchants_of
+from household_fragment import ORACLE, categorize, fragment, merchants_of
 from household_jev import PLAN
 
 from src.play.mcc import load_mcc
@@ -78,10 +78,14 @@ class TwoStepTests(unittest.TestCase):
         self.assertLessEqual(chosen, TAXONOMY)
 
 
+# The child sketch's answers, written out; TwoStepTests tests the real sketch.
+ANSWERS = json.loads((ORACLE / "decided.json").read_text(encoding="utf-8"))
+
+
 class WhatTheHouseholdMakesOfThemTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = decided()
+        cls.rows = ANSWERS
         cls.records, _ = fragment("finished", decided=cls.rows)
         cls.review, _ = fragment("review_list", decided=cls.rows)
 
@@ -106,8 +110,9 @@ class WhatTheHouseholdMakesOfThemTests(unittest.TestCase):
         self.assertEqual((by["Venmo"]["top"], by["Venmo"]["reason"]), ("none_of_these", "none_of_these"))
 
     def test_close_answers_are_in_the_review_list_with_the_top_probability(self):
-        plan = {**PLAN, "Store": ("Retail outlets", 0.45, "Bakeries", 0.9, ("Utilities", 0.43))}
-        review, _ = fragment("review_list", decided=decided(plan))
+        close = [{**row, "probability": 0.45, "least_sure": 0.45, "status": "review"} if row["payee"] == "Store" else row
+                 for row in ANSWERS]
+        review, _ = fragment("review_list", decided=close)
         (store,) = (line for line in review if line["payee"] == "Store")
         self.assertEqual((store["top_probability"], store["reason"]), (0.45, "below_0.7"))
 

@@ -72,6 +72,11 @@ class CheckTests(unittest.TestCase):
         (space.dir / "last_week_sales.jsonl").unlink()
         self.assert_problem(space.problems(), "stage.sales", "does not exist")
 
+    def test_a_relative_path_that_does_not_exist_is_named_as_typed_and_as_looked_for(self):
+        space = self.workspace()
+        problems = check(load(space.sketch, variables={"sales": "data/nowhere.jsonl"}))
+        self.assert_problem(problems, "stage.sales", "file data/nowhere.jsonl does not exist (looked for ")
+
     def test_an_unknown_operator_suggests_the_nearest(self):
         problems = self.workspace().edit("segment: { eq: students }", "segment: { eqq: students }").problems()
         self.assert_problem(problems, "unknown operator 'eqq'", "did you mean 'eq'")
