@@ -2122,7 +2122,8 @@ sequenceDiagram
     participant Mouse
     participant Neo
     participant Trin
-    Note over Bob,Trin: 📅 2026-12-25
+    participant Tank
+    Note over Bob,Tank: 📅 2026-12-25
     Bob->>Cypher: "plan sprint"
     Note right of Bob: "Sprint 33 (Tier 2)<br/>opened on branch<br/>sprint-33: testing<br/>cleanups from the via<br/>test quality report.<br/>Scope: (1) coverage gaps<br/>in src/play/chec…"
     Cypher->>Morpheus: "pm handoff"
@@ -2187,4 +2188,12 @@ sequenceDiagram
     Note right of Switch: "security gate (phase 4):<br/>No blocking findings.<br/>seen-guard uses<br/>resolve(), A->B->A,<br/>self, symlink alias<br/>probed, all terminate,<br/>on_empty enum…"
     Morpheus->>Neo: "lead handoff"
     Note right of Morpheus: "Phase 4 review passed.<br/>Ready to commit. @Neo<br/>*swe impl phase-5"
+    Neo->>Trin: "swe handoff"
+    Note right of Neo: "Phase 5 impl complete.<br/>@Trin *qa uat 5.3"
+    Trin->>Switch: "qa handoff"
+    Note right of Trin: "UAT phase 5 passed.<br/>@Switch *sec review 5.4"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "security gate (phase 5):<br/>No blocking findings.<br/>Trin confirmed: serve()<br/>defaults host=0.0.0.0<br/>(probed: bound<br/>('0.0.0.0', port)), so<br/>all 10 t…"
+    Morpheus->>Tank: "lead handoff"
+    Note right of Morpheus: "Phase 5 review passed<br/>(task 5.5). Tests small,<br/>one behaviour each, no<br/>duplication. Seam<br/>decision: none,<br/>serve_forever's 7 lines<br/>stay as doc…"
 ```

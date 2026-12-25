@@ -1,5 +1,11 @@
 # Neo State
 
+## Sprint 33 Phase 5 (2026-12-25) — current
+- 5.1/5.2 done, uncommitted, board not ticked: new tests in tests/python/test_machine_runner.py, test_play_sql.py (new), test_sketch_file_source.py, test_launcher.py (HttpTest stop). machine_runner/sql/file targets all covered; server.py misses 11 -> 8 (serve_forever 332-339 left: needs 0.0.0.0 bind + patched join; contrived). Lint green, full suite 688 OK. src/ untouched.
+- Notes: docs/sprints/FINDINGS_SPRINT33_PHASE5.md. Next: Trin `*qa uat 5.3`.
+
+---
+
 ## Sprint 33 Phase 3 (2026-12-25) — current
 - 3.1/3.2 done, uncommitted, board not ticked: 8 small tests in CheckTests (tests/python/test_sketch_check.py) cover check.py lines 116, 145, 153-154, 177, 182, 195, 219, 231-232. Missed 68 -> 41. No unreachable lines, no bugs, src/ untouched. Lint green, full suite OK.
 - Notes: docs/sprints/FINDINGS_SPRINT33_PHASE3.md. Next: Trin `*qa uat 3.3`.

@@ -48,3 +48,7 @@ No blocking findings. Only test_sketch_check.py (8 tests) plus docs/agents chang
 ---
 ## Sprint 33 Phase 4 security gate (4.4) 2026-12-25
 No blocking findings. unused_variables seen-guard compares Path.resolve(), probed A->B->A, self-call, symlinked alias (x->x_link->x), mutual d<->e: all terminate, no RecursionError. Schema also forbids "/" in play: names (^[^/]+\.yaml$). on_empty enum still enforced by schema/play.schema.json:200 (fail|fallback|skip), identical to removed ON_EMPTY, so nothing newly accepted. No deps change; bobp make secrets clean. Next: Morpheus *lead review 4.5.
+
+---
+## Sprint 33 Phase 5 security gate (5.4) 2026-12-25
+No blocking findings. Finding (Low, fixed): serve() default host 0.0.0.0, all 10 test call sites (test_launcher, test_dashboard, _hold, _replay, _reads) bound all interfaces; now host="127.0.0.1". src untouched; 140 tests, lint, secrets pass. Next: Morpheus *lead review 5.5. Consider (Neo/Morpheus) making serve() default loopback.

@@ -69,3 +69,7 @@ Task 3.5 PASS. Eight new CheckTests are one behavior each, assert path plus mess
 ---
 ## Sprint 33 Phase 4 review 2026-12-25
 Task 4.5 PASS. Loader guard: per-path stack (seen is passed down, not shared, so diamonds still report), compares resolved paths, minimal. ON_EMPTY fully gone from src/tests (only design/findings prose). Fixed the unknown-with-key test to use a near-miss key and assert 'did you mean'. 47 passed, lint clean. Backlog: categorize_merchant.yaml checked alone (StrictUndefined JSON TypeError) deserves a docs/BACKLOG.md item (same area as stages_pair None-date). Next: Neo Phase 5.
+
+---
+## Sprint 33 Phase 5 review 2026-12-25
+Task 5.5 PASS. New tests one behaviour each, meaningful assertions, no duplication (stop tests new in HttpTest; follow existing call/serve helpers). host="127.0.0.1" is a one-argument change at 10 serve( sites. SEAM DECISION: none. serve_forever (server.py ~334-340) is already thin: serve() and announce() are the extracted, tested seams; the rest is thread start, join, KeyboardInterrupt->shutdown, and `bobp make dashboard` / cli._dashboard call it as the one process-blocking entry. Injecting a join would only test a mock. Leave the 7 lines as the documented unreachable remainder. Next: Tank sdlc-check, then commit `Phase 5:`.

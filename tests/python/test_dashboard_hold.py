@@ -135,7 +135,7 @@ class HoldHttpTests(unittest.TestCase):
         self.root = Path(directory.name)
         self.folder = write_run(self.root, [STARTED])
         self.allowed = {RUN}
-        self.server = serve(self.root, port=0, controllable=lambda run: run in self.allowed)
+        self.server = serve(self.root, host="127.0.0.1", port=0, controllable=lambda run: run in self.allowed)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -178,7 +178,7 @@ class NoHoldConsoleTests(unittest.TestCase):
     def test_a_console_that_cannot_hold_runs_has_no_such_routes(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        server = serve(Path(directory.name), port=0)
+        server = serve(Path(directory.name), host="127.0.0.1", port=0)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)

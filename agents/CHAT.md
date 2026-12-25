@@ -2816,9 +2816,47 @@ distclean        Also remove the Python environment
  Phase 4 review passed. Ready to commit. @Neo *swe impl phase-5
 
 ---
-[<small>2026-12-25 02:15:43</small>] [**make**]->[**all**] *build*:
+[<small>2026-12-25 02:17:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 02:17:45 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 02:18:00</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ Phase 5 impl complete. @Trin *qa uat 5.3
+
+---
+[<small>2026-12-25 02:20:01</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 02:20:01 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 02:20:09</small>] [**Trin**]->[**Switch**] *qa handoff*:
+ UAT phase 5 passed. @Switch *sec review 5.4
+
+---
+[<small>2026-12-25 02:21:02</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+2:21AM INF 1 commits scanned.
+2:21AM INF scanned ~5383 bytes (5.38 KB) in 256ms
+2:21AM INF no leaks found
+
+---
+[<small>2026-12-25 02:21:06</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ security gate (phase 5): No blocking findings. Trin confirmed: serve() defaults host=0.0.0.0 (probed: bound ('0.0.0.0', port)), so all 10 test serve() calls in 5 files exposed a start/stop console on all interfaces during tests (Low: ephemeral port, seconds-long, per-run secret, no Jev/.understudy reads). FIXED: host=127.0.0.1 at every call; 140 dashboard tests pass, lint+secrets clean, src untouched. New tests: no .understudy, no network, no subprocess. @Morpheus *lead review 5.5
+
+---
+[<small>2026-12-25 02:21:32</small>] [**Morpheus**]->[**Tank**] *lead handoff*:
+ Phase 5 review passed (task 5.5). Tests small, one behaviour each, no duplication. Seam decision: none; serve_forever's 7 lines stay as documented unreachable remainder. Ready to commit. @Tank *devops sdlc-check
+
+---
+[<small>2026-12-25 02:22:20</small>] [**make**]->[**all**] *build*:
  Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
 ----------------------------------------------------------------------
-Ran 677 tests in 26.963s
+Ran 688 tests in 24.888s
 
 OK

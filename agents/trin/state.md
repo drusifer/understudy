@@ -81,3 +81,13 @@ Tests: 11 new (36 -> 47), not 12 as in the brief. No duplicates: missing-key / u
 Mutation (scratch): message/condition broken for 9 of 10 test-mutants, all failed; the one survivor is the note above.
 Independence: file normal, `-p no:randomly`, reversed ids, each of the 11 alone: 47 passed. `bobp make lint` passes. Full suite not rerun (Neo: 677 OK).
 Next: Switch *sec review 4.4. Nothing committed, board not ticked.
+
+
+---
+## Sprint 33 Phase 5 UAT (Task 5.3) 2026-12-25 - PASS
+`git diff --stat -- src` empty. Coverage (ctrace, 21 related test files, 328 passed): machine_runner 58 stmts 0 missed (was 4), sql 24/0 (was 3), file 24/0 (was 4), server 230 stmts, 7 missed = lines 332-339 `serve_forever` (was 11 lines incl. 276-278; matches Neo's 8 lines). The four new files alone leave other lines missed (covered by other test files); target lines 70, 89-91, 14/16/18, 12/18/28-29, 276-278 are all hit.
+Assertions: each asserts message/status+body/recorded manifest (publish failure: status, failed_beat, error; stop: 200 + body + launcher got the run id; no id: 400 + {"problem": ...} + launcher never called).
+Server tests: temp project dirs, cache in temp `.understudy` (not the repo's), port 0, cleanups close the server (shutdown then server_close, LIFO). Finding (minor, pre-existing HttpTest.setUp, not new): `serve(...)` is called without host so it binds the 0.0.0.0 default, not 127.0.0.1; Neo's new tests inherit it. Suggest `host="127.0.0.1"` in setUp (Neo, not blocking) and Switch to note.
+Mutation (scratch copy tree in scratchpad `m/`, repo untouched): 6 of 6 killed: no-stage message, publish failed_beat, decimal->str, None-drop removed, blank-line skip removed, stop guard disabled.
+Independence: each file alone, new-files order and reverse (56 passed), each of the 11 new tests alone pass. `bobp make lint` passes. Full suite not rerun (Neo: 688 OK).
+Next: Switch *sec review 5.4. Nothing committed, board not ticked.

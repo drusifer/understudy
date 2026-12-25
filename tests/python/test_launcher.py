@@ -385,9 +385,11 @@ class HttpTest(LauncherCase):
         self.started: list[tuple[str, dict]] = []
         launcher = self.launcher(spawn=lambda *a, **k: self.fail("not here"), check=lambda argv: [])
         self.hold_choices: list[tuple] = []
+        self.stopped: list[str] = []
+        launcher.stop = lambda run: self.stopped.append(run) or {"stopped": run}
         launcher.start = lambda sketch, values, replay=None, hold=False, hold_at=None: (
             self.started.append((sketch, values)) or self.hold_choices.append((hold, hold_at)) or {"started": True, "run": None})
-        self.server = serve(self.runs, port=0, cache=self.cache, project=self.project, launcher=launcher)
+        self.server = serve(self.runs, host="127.0.0.1", port=0, cache=self.cache, project=self.project, launcher=launcher)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -427,6 +429,15 @@ class HttpTest(LauncherCase):
         status, body = self.call("/api/plan?play=plain.yaml&view=flow")
         self.assertEqual((status, body["view"]), (200, "flow"))
         self.assertEqual(self.call("/api/plan?play=plain.yaml&view=everything")[0], 400)
+
+    def test_a_stop_names_the_run_to_the_launcher_and_returns_its_answer(self):
+        run = "run-20261101T100000-aaaaaaaa"
+        status, body = self.call("/api/stop", {"run": run})
+        self.assertEqual((status, body, self.stopped), (200, {"stopped": run}, [run]))
+
+    def test_a_stop_with_no_run_id_is_refused(self):
+        status, body = self.call("/api/stop", {})
+        self.assertEqual((status, body, self.stopped), (400, {"problem": "stop needs the id of a run"}, []))
 
     def test_the_hold_choice_in_a_start_request_reaches_the_launcher(self):
         self.call("/api/start", {"sketch": "plain.yaml", "with": {}, "hold": True})
