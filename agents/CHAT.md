@@ -2767,3 +2767,58 @@ make: *** No rule to make target 'test-q'.  Stop.
 Ran 666 tests in 24.553s
 
 OK
+
+---
+[<small>2026-12-25 02:07:07</small>] [**Mouse**]->[**Neo**] *sm update*:
+ Phase 4 updated: tests 4.1/4.2 per design, new 4.6 (self-call bug) and 4.7 (dead on_empty branch). @Neo *swe impl phase-4
+
+---
+[<small>2026-12-25 02:09:17</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 677 tests in 24.728s
+
+OK
+
+---
+[<small>2026-12-25 02:09:26</small>] [**Neo**]->[**Trin**] *swe handoff*:
+ Phase 4 impl complete (tests, self-call bug fix, dead on_empty branch removed). @Trin *qa uat 4.3
+
+---
+[<small>2026-12-25 02:13:06</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 02:13:06 ===
+.venv/bin/ruff check src tests
+All checks passed!
+
+---
+[<small>2026-12-25 02:13:16</small>] [**Trin**]->[**Switch**] *qa handoff*:
+ UAT phase 4 passed. @Switch *sec review 4.4
+
+---
+[<small>2026-12-25 02:14:16</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | /home/drusifer/Projects/understudy/build/build.out
+=== make test-q @ 2026-12-25 02:14:16 ===
+make: *** No rule to make target 'test-q'.  Stop.
+
+---
+[<small>2026-12-25 02:14:20</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ security gate (phase 4): No blocking findings. seen-guard uses resolve(); A->B->A, self, symlink alias probed, all terminate; on_empty enum still in schema (play.schema.json:200); no dep change, secrets clean. @Morpheus *lead review 4.5
+
+---
+[<small>2026-12-25 02:14:45</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | /home/drusifer/Projects/understudy/build/build.out
+clean            Remove build outputs and caches
+distclean        Also remove the Python environment
+
+---
+[<small>2026-12-25 02:14:51</small>] [**Morpheus**]->[**Neo**] *lead handoff*:
+ Phase 4 review passed. Ready to commit. @Neo *swe impl phase-5
+
+---
+[<small>2026-12-25 02:15:43</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 677 tests in 26.963s
+
+OK

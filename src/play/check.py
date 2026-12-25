@@ -14,7 +14,7 @@ from src.play import conditions
 from src.play.loader import PlayError, bound_pieces, call_values, load, unused_variables
 from src.play.model import Play
 from src.play.registry import STAGES, Data, Source
-from src.play.vocabulary import COMBINATORS, ON_EMPTY, STAGE_TYPES, stage_of
+from src.play.vocabulary import COMBINATORS, STAGE_TYPES, stage_of
 
 SHARE_TOLERANCE = 0.001
 OPTION_OPERATORS = ("eq", "ne", "in", "not_in")
@@ -305,10 +305,7 @@ class _Checker:
     # deciders ----------------------------------------------------------------
 
     def blend(self, at: str, given: dict) -> None:
-        """The `with:` of `reduce: { action: blend }`: its entries, `forbid` rules and `on_empty` policy."""
-        on_empty = given.get("on_empty")
-        if on_empty is not None and on_empty not in ON_EMPTY:
-            self.problem(f"{at}.on_empty", f"unknown value {on_empty!r}{_nearest(on_empty, ON_EMPTY)}")
+        """The `with:` of `reduce: { action: blend }`: its entries and `forbid` rules (the schema checks `on_empty`)."""
         for index, entry in enumerate(given.get("entries", [])):
             here = f"{at}.entries[{index}]"
             if "decide" in entry:

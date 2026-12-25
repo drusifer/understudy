@@ -1,5 +1,9 @@
 # Mouse State
 
+## Latest (2026-12-25, Sprint 33 Phase 4 update; supersedes older sections below)
+- Phase 4 (`agents/tasks/sprint-33/phase-4-check-second-half/`) updated per `docs/sprints/DESIGN_SPRINT33_CHECK_SEAMS.md`: 4.1 (lines 271, 274, 282, 284) and 4.2 (331-332, 340-341, 347-348, 360-361, 374) are small `Workspace.edit` tests; new 4.6 (self-call RecursionError fix in `loader.unused_variables`, test first) and 4.7 (delete dead `on_empty` branch and `ON_EMPTY`), both Neo. Chain: 4.1, 4.2, 4.6, 4.7, then gates 4.3 Trin, 4.4 Switch (reviews the two src changes), 4.5 Morpheus (one `Phase 4:` commit listing both src changes). Nothing ticked.
+- Next: Neo runs `bobp handoff neo 4.1 4.2 4.6 4.7`; Mouse ticks tasks as gates report.
+
 ## Context
 - Sprint 16 is a Tier 1 sprint on branch `sprint-16` for a local Monarch + Amex CSV workflow, approximately 4,700 reconciled transactions. Sheets/MCP is deferred; private transaction files must stay out of git and chat.
 - Approved stories: `docs/sprints/USER_STORIES_SPRINT16.md`. Approved architecture: `docs/sprints/ARCH_SPRINT16.md`. Decision proposal: ADR-0037 in `docs/DECISIONS.md`.

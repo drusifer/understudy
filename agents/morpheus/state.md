@@ -65,3 +65,7 @@ Probed every missed line: 12 of 14 groups reached by a one-line coffee edit (no 
 ---
 ## Sprint 33 Phase 3 review 2026-12-25
 Task 3.5 PASS. Eight new CheckTests are one behavior each, assert path plus message (plus suggestion where relevant), no duplication with existing tests; subTest only in the segments test (shared shape). Findings doc accurate. 36 passed. Next: Neo Phase 4.
+
+---
+## Sprint 33 Phase 4 review 2026-12-25
+Task 4.5 PASS. Loader guard: per-path stack (seen is passed down, not shared, so diamonds still report), compares resolved paths, minimal. ON_EMPTY fully gone from src/tests (only design/findings prose). Fixed the unknown-with-key test to use a near-miss key and assert 'did you mean'. 47 passed, lint clean. Backlog: categorize_merchant.yaml checked alone (StrictUndefined JSON TypeError) deserves a docs/BACKLOG.md item (same area as stages_pair None-date). Next: Neo Phase 5.

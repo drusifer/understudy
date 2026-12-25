@@ -231,3 +231,7 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 ## Checkpoint 2026-12-25 (UND-122 fixed, task 1.1)
 - Real cause: unparseable text makes dateparser try every language (~1.7 s first time). Fix (owner decision): `languages=["en"]` at `src/play/dates.py` (`LANGUAGES` constant) and `src/play/conditions.py` (imports it). No new test (owner). Slow tests 1.8 s -> 0.02 s; full suite 659 OK 27.9 s; lint clean. Findings doc corrected. Not committed, board not ticked.
 - UND-124 still needs an explicit yes/no from the owner (audit: no change, with table). Next: Trin `*qa uat 1.3`.
+
+## Checkpoint 2026-12-25 (Sprint 33 Phase 4 impl: 4.1, 4.2, 4.6, 4.7)
+- 12 small CheckTests added in tests/python/test_sketch_check.py (9 line-group tests, self-call, on_empty schema refusal). Self-call bug fixed with a `seen` guard in `loader.unused_variables` (test failed with RecursionError first). Dead `on_empty` branch and `ON_EMPTY` removed. check.py missed 41 -> 26 lines. Lint clean, 677 tests OK. Notes: docs/sprints/FINDINGS_SPRINT33_PHASE4.md. Not committed, board not ticked.
+- Next: Trin `*qa uat 4.3`.

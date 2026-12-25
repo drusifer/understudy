@@ -69,3 +69,15 @@ Messages: every test asserts the beat path (e.g. scene.beats.write) plus the use
 Mutation (scratch exec of a mutated check.py copy in the scratchpad, repo untouched, git status unchanged): changing the message or condition made the test fail for all 7 mutated tests (both/transitions, no-path, reduce condition, final-beat, segments, initial nearest-suffix, unknown-to nearest-suffix); unmutated control passed, so the harness is valid.
 Independence: file normal, `-p no:randomly`, reversed order each 36 passed (17 subtests); each of the seven new tests alone passes. `bobp make lint` passes. Full suite not rerun (Neo OK).
 Next: Switch *sec review 3.4. Nothing committed, board not ticked.
+
+
+---
+## Sprint 33 Phase 4 UAT (Task 4.3) 2026-12-25 - PASS
+Src diff is exactly three changes: loader.py `unused_variables(..., seen: frozenset[Path])` guard, check.py `blend` on_empty branch + ON_EMPTY import deleted, vocabulary.py ON_EMPTY deleted. `grep -rn ON_EMPTY src tests examples` is empty (only docs: design + findings prose).
+Guard (a): self-call test fails on HEAD loader (RecursionError, scratch copy in the scratchpad `pre/`), passes with the guard; disabling the guard condition in a scratch copy fails it again. `seen` is an immutable frozenset rebuilt per call (`seen |= {...}` rebinds), so it is a path-based recursion stack, not a global visited set: diamond a->b,c->d reports d twice (via b and via c); play calling d twice reports d twice; x->y->x gives "play x.yaml calls itself", no crash. Only the back-edge of a cycle is skipped.
+(b)/(c): `on_empty: bogus` refused by schema at load (new test). `on_empty: skip|fail|fallback` each checked ok on a scratch coffee_week. CLI: `bin/understudy check` ok for tests/fixtures/coffee/coffee_week.yaml, examples/evening/evening.yaml, seating.yaml, and household.yaml with --with amex_account/since/monarch/amex. Child files check alone fail for missing inputs (categorize_merchant: StrictUndefined JSON TypeError, same on HEAD src; pre-existing, not Phase 4).
+Coverage (ctrace, this file): check.py 309 stmts, 26 missed, 92% (was 41). Matches the findings doc.
+Tests: 11 new (36 -> 47), not 12 as in the brief. No duplicates: missing-key / unknown-key / wrong-type are three different messages; forbid and leaf-row-key both hit the "not a declared outcome" helper from two call sites with different paths. Minor: the unknown-`with`-key test asserts no "did you mean", so it survives removal of `_nearest` (mutant lived); not a defect.
+Mutation (scratch): message/condition broken for 9 of 10 test-mutants, all failed; the one survivor is the note above.
+Independence: file normal, `-p no:randomly`, reversed ids, each of the 11 alone: 47 passed. `bobp make lint` passes. Full suite not rerun (Neo: 677 OK).
+Next: Switch *sec review 4.4. Nothing committed, board not ticked.
