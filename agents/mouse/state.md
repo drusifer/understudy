@@ -1,5 +1,11 @@
 # Mouse State
 
+## Latest (2026-12-27, Sprint 34 planned; supersedes older sections below)
+- Sprint 34 (farm vulnerability play, Tier 1, 31 pts) registered: `agents/tasks/sprint-34/` phases 0-7 (SDLC, patches, threats-unpatchable, chain-controls, scoring, report, finish, closeout), IDs `S34-<phase>.<n>`, `S34-C.1..C.6`; root `task.md` index points at sprint-34. All 42 tasks validated with `bobp handoff`. Smith's six nits are acceptance lines (map in `sprint.md`). Nothing ticked. Handoff posted to Morpheus for plan review (PLAN rubric).
+- 2026-12-27 plan review APPROVED with 5 fixes applied to S34-2.1, 4.2, 4.5, 5.1, 6.2 (and phase.md of 2, 4, 6); P1 untouched. Mouse duties: (a) at close of Phase 5 flag to the owner that S34-6.2 needs TYPESAFE_API_KEY and a go-ahead for one live Jev read; (b) S34-1.3 stays one task: split it only if Neo needs a third round after validator tests pass.
+- 2026-12-27 owner ruling: declared-columns `pattern` removed (ReDoS hang). Task files S34-1.3, 1.6, phase-1/2 phase.md updated; S34-2.1 carries the map.sql vector-shape check. ARCH_SPRINT34 s3/s5 and STORY UND-126 AC5 still mention `pattern` (Morpheus/Cypher to fix). BACKLOG: Launcher.start ResourceWarning added.
+- (Answered) Open for Morpheus: reboot list as CSV (nit 3), `format:` default, FW-3 size (5 pts, one task), `--with` rejection scope, replay capture needs one live Jev read (key). Next after approval: `bobp handoff neo S34-1.1`.
+
 ## Latest (2026-12-25, Sprint 33 retro done; supersedes older sections below)
 - C.5 done: `docs/sprints/RETRO_SPRINT33.md` written; silent-unreadable-date bug added to `docs/BACKLOG.md` (Sprint 33 section). Open owner questions: UND-124 yes/no, `junit.xml` untrack, silent-date decision. Tasks 2.4/2.5 (Phase 2 Switch/Morpheus) still unticked. Next: Cypher launches Sprint 33 closeout; Makefile `test-coverage` change still uncommitted.
 

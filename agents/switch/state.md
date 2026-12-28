@@ -56,3 +56,15 @@ No blocking findings. Finding (Low, fixed): serve() default host 0.0.0.0, all 10
 ---
 ## Sprint 33 Phase 2 security gate (2.4, late) 2026-12-25
 No blocking findings. Process miss: phase committed as 7c1274e before this review. Tests plus JSON fixture only; src untouched (0 files). Fixture is six synthetic merchants, no account numbers; new test code uses a temp dir, no network, no live Jev, no .understudy reads; secrets clean. Next: Morpheus *lead review 2.5.
+
+---
+## Sprint 34 S34-1.2 deps fix 2026-12-27
+filelock 4.2.6 -> 4.7.0 (30 advisories, dev group via pip-audit). Added "filelock==4.7.0" to pyproject dev group (make lock-py cannot upgrade a pinned transitive; manifest pin is the documented path). uv.lock changed only filelock. security-scan: No known vulnerabilities found; lint green. Nothing committed. Next: Tank closes S34-1.2.
+
+---
+## Sprint 34 S34-1.6 Phase 1 security gate 2026-12-27
+Verdict: No blocking findings. Lockdown (enable_external_access=false + lock_configuration + threads=1) held against ATTACH, COPY, read_csv/json/text, glob, http, INSTALL/LOAD httpfs, SET/RESET/PRAGMA, EXPORT/IMPORT, CREATE SECRET; multi-statement runs but is harmless. Findings (to Neo): SEC-011 Med: sql.load interpolates piece name and columns keys unescaped before lockdown (repro: name `x*') UNION ALL SELECT content FROM read_text('secret.txt') --` read a file; pre-existing, quoting incomplete; map.sql docstring "cannot read any file" overstated until fixed). SEC-012 Low: deeply nested JSONL line -> RecursionError. SEC-013 Low: validate.nearest quadratic (25s, 2000x20000). SEC-014 Low: collect.sh ssh host from file can start with "-" (use `ssh ... -- "$host"`), awk -v host mangles quotes/backslash/&; a compromised Pi can spoof host lines (Info). Info: SQL errors show run-dir path; no memory/size caps (advisories.py, files). validate.py runs no play-supplied regex (only constant patterns). advisories.py: fixed https URL, json.dumps output, safe. Deps scan/secrets clean. Next: Morpheus S34-1.7; re-review SEC-011 fix when Neo lands it.
+
+---
+## S34-1.6 re-review 2026-12-27
+SEC-011 (names/columns limited to ^[A-Za-z_][A-Za-z0-9_]*$, counter-named stage file, path quote-escaped), SEC-012 ("is nested too deeply" sentence), SEC-013 (0.1s), SEC-014 (collect.sh host regex + `--`) all verified against original repros; lockdown probes unchanged. lint/secrets green. Verdict: No blocking findings; handed to Morpheus S34-1.7.

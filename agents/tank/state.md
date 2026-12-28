@@ -28,3 +28,7 @@ SDLC verified on a fresh clone; browser group and security-scan recorded in docs
 ---
 ## Sprint 33 close 2026-12-25 (C.1)
 sdlc-check PASSED: distclean/install/check from clean exit 0 (689 tests); reinstall left manifest/lock unchanged; no dep change so no security-scan. test-coverage documented in docs/SDLC.md (pytest, pytest-cov already in dev group + uv.lock; via and gitleaks external). Open owner question: keep junit.xml tracked or untrack/ignore. Next: Oracle groom.
+
+---
+## S34-1.2 2026-12-27
+python-debian 1.1.1: lock consistent (install-py = uv sync --locked, twice, exit 0, lock/manifest hashes unchanged); licence GPL-2.0-or-later (recorded in docs/SDLC.md section 1); no required transitive deps (charset-normalizer is an unlocked optional extra). security-scan FAILS: filelock 4.2.6 has 30 advisories (fix 4.3.0), dev-only via pip-audit[filecache] -> cachecontrol; NOT caused by python-debian (pre-existing). Not fixed, returned to conductor: needs owner decision (upgrade filelock via lock-py, Switch/Tank) or accept with expiry. Next: resolve scan, then S34-1.3.

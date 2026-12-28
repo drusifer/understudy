@@ -2,13 +2,92 @@
 
 Auto-generated from `agents/CHAT.md` by `bobp chat-diagram`. Do not edit by hand — regenerate with `bobp chat-diagram` (or it regenerates automatically on every `bobp chat`).
 
+## 📅 2026-12-25
+
 ```mermaid
 %%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
 sequenceDiagram
     autonumber
     participant Bob
     participant All
-    Note over Bob,All: 📅 2026-12-25
+    participant Tank
+    participant Mouse
+    Note over Bob,Mouse: 📅 2026-12-25
     Bob->>All: "checkpoint"
     Note right of Bob: "Checkpoint saved in<br/>agents/bob/state.md.<br/>Sprint 33 launched on<br/>sprint-33 (head<br/>64a7e0b), not merged or<br/>pushed. Next: ask the<br/>owner UND-124,…"
+    Tank->>Mouse: "handoff"
+    Note right of Tank: "Tank: ShellCheck 0.10.0<br/>(apt) added as lint-sh,<br/>run by lint (so<br/>check/push), collect.sh<br/>SC2016 fixed via quoted<br/>heredoc, SDLC.md<br/>updated. U…"
+```
+
+## 📅 2026-12-27
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant User
+    participant All
+    participant Cypher
+    participant Smith
+    participant Morpheus
+    participant Mouse
+    participant Neo
+    participant Tank
+    participant Switch
+    participant Trin
+    Note over User,Trin: 📅 2026-12-27
+    User->>All: "request"
+    Note right of User: "Build the farm<br/>vulnerability play<br/>(patch ranking,<br/>FAIR/ATT&CK) per docs/sp<br/>rints/OWNER_DECISIONS_FA<br/>RM_PLAY.md, use Bob<br/>Protocol. Owner appro…"
+    Cypher->>Smith: "handoff"
+    Note right of Cypher: "Sprint 34 story written:<br/>docs/sprints/STORY_SPRIN<br/>T34.md, UND-125..131<br/>(farm vuln play), 6<br/>slices, first = 125<br/>patch unit + 126 threat<br/>join.…"
+    Smith->>Cypher: "handoff"
+    Note right of Smith: "Gate 1 Sprint 34<br/>REJECTED, rubric STORIES<br/>OUT=P TEST=P FAIL=F<br/>SCOPE=F SIZE=P DESIGN=P.<br/>9 findings (notes place<br/>for defaults vs 'shape<br/>and n…"
+    Cypher->>Smith: "handoff"
+    Note right of Cypher: "Sprint 34 story revised<br/>for all 9 Smith findings<br/>(STORY_SPRINT34.md):<br/>report.csv/txt,<br/>notes.txt, Jev-no-answer<br/>stops, all errors<br/>collected,…"
+    Smith->>Morpheus: "handoff"
+    Note right of Smith: "Gate 1 Sprint 34<br/>APPROVED on re-review:<br/>all 9 findings resolved<br/>in text. rubric STORIES<br/>OUT=A TEST=A FAIL=A<br/>SCOPE=A SIZE=A DESIGN=A.<br/>Nits:…"
+    Morpheus->>Smith: "handoff"
+    Note right of Morpheus: "Sprint 34 arch done: doc<br/>s/sprints/ARCH_SPRINT34.<br/>md + ADR-0068..0071<br/>(Proposed). Play needs 4<br/>small general platform<br/>additions (map.sql+debi…"
+    Morpheus->>Cypher: "handoff"
+    Note right of Morpheus: "Sprint 34 arch revised<br/>for owner decisions<br/>16-20 (ARCH_SPRINT34.md,<br/>ADR-0068..0071<br/>Accepted). Story deltas<br/>for you are in ARCH<br/>section 12 (…"
+    Cypher->>Smith: "handoff"
+    Note right of Cypher: "Sprint 34 story updated<br/>to ARCH_SPRINT34 s12<br/>deltas (decisions<br/>16-20): declared<br/>columns, formats, Jev<br/>key needed, 126b split,<br/>31 pts/6 phas…"
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "Gate 2 Sprint 34<br/>APPROVED: ARCH BOUND=A<br/>FLOW=A FAIL=A USER=A<br/>DECS=A FEAS=A, stories<br/>re-check all A.<br/>Decisions 16-20 kept.<br/>Nits for tasks: v…"
+    Mouse->>Morpheus: "handoff"
+    Note right of Mouse: "Sprint 34 planned:<br/>agents/tasks/sprint-34/<br/>(42 tasks, phases 0-7,<br/>IDs S34-n.m, all pass<br/>bobp handoff). Smith's 6<br/>nits are acceptance<br/>lines.…"
+    Morpheus->>Mouse: "handoff"
+    Note right of Morpheus: "Plan review S34: APPROVE<br/>with 5 fixes. (1) Reboot<br/>list =<br/>reboot_packages.csv (in<br/>ARCH+story): declare in<br/>S34-4.2, drop decide<br/>step in 4.5.…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "Applied Morpheus's 5<br/>plan fixes: 4.2<br/>reboot_packages.csv<br/>(tenth file), 4.5<br/>simplified, 2.1<br/>--with/today per ruling,<br/>5.1 format rule, 6.2 ke…"
+    Neo->>Tank: "handoff"
+    Note right of Neo: "S34-1.1 done<br/>(uncommitted): map.sql +<br/>map.debian_rank<br/>(src/play/stages_sql.py,<br/>sql.py lockdown), 14<br/>tests 0.2s, lint green.<br/>pyproject.toml…"
+    Tank->>Switch: "handoff"
+    Note right of Tank: "S34-1.2: python-debian<br/>lock/install/licence OK<br/>(GPL-2.0-or-later, no<br/>transitive deps, SDLC<br/>updated). security-scan<br/>FAILS: 30 advisories on…"
+    Switch->>Tank: "handoff"
+    Note right of Switch: "S34-1.2 close: filelock<br/>4.2.6 -> 4.7.0 (dev pin<br/>added in pyproject,<br/>lock-only otherwise),<br/>security-scan clean (No<br/>known vulnerabilities<br/>fou…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-1.3 FW-3 done,<br/>uncommitted:<br/>validate.py, check/cli/r<br/>eader/schema/PLAYS.md,<br/>map.sql declared<br/>contract, 29 new tests<br/>pass, lint green, fu…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-1.3 follow-up<br/>(20-line cap + 'and N<br/>more') and S34-1.4<br/>(UND-125:<br/>examples/farm/farm.yaml<br/>patches, sample<br/>fixtures, advisories.py<br/>withou…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "S34-1.5 UAT: UND-125<br/>AC1-8 PASS, FW-1 PASS,<br/>gate green (745 tests,<br/>lint). FW-3 FAIL D1:<br/>pattern '(a+)+$' on a<br/>70-char 'aaa...!' value<br/>hangs…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-1.5 fixes: D1<br/>pattern key removed<br/>(check refuses it as<br/>unknown key), D2 bad<br/>JSON line no longer<br/>hides the file's other<br/>problems and nam…"
+    Mouse->>Morpheus: "handoff"
+    Note right of Mouse: "Owner ruling applied:<br/>pattern key removed from<br/>S34-1.3, 1.6 and phase<br/>1/2 phase.md, S34-2.1<br/>now checks CVSS vector<br/>shape in a map.sql<br/>beat.…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "S34-1.5 UAT PASS:<br/>UND-125 AC1-8, FW-1,<br/>FW-3 verified after<br/>Neo's D1-D3 fix, 746<br/>tests + lint green, farm<br/>check ok. Note: pattern<br/>removed, s…"
+    Cypher->>All: "update"
+    Note right of Cypher: "Story UND-126 AC5<br/>reworded: CVSS vector<br/>shape checked by a<br/>map.sql beat (fails run<br/>naming CVE and value),<br/>declared columns check<br/>epss 0-1 o…"
+    Switch->>Neo: "sec reject"
+    Note right of Switch: "S34-1.6 SEC-011 (Med,<br/>non-blocking): sql.load<br/>puts piece names and<br/>columns keys into<br/>SQL/paths unescaped<br/>BEFORE the lockdown.<br/>Repro: table…"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "Security gate phase 1<br/>(S34-1.6): No blocking<br/>findings. SAST:<br/>security-scan clean,<br/>secrets clean, ruff,<br/>lockdown held vs<br/>ATTACH/COPY/read_*/…"
+    Neo->>Switch: "handoff"
+    Note right of Neo: "SEC-011/012/013 fixed,<br/>tests first. SEC-011:<br/>names and declared<br/>column keys must be<br/>plain (^[A-Za-<br/>z_][A-Za-z0-9_]*$),<br/>refused in sql.py and…"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "Security gate phase 1<br/>(S34-1.6) re-review: No<br/>blocking findings,<br/>SEC-011/012/013/014<br/>verified fixed against<br/>repros (injected names<br/>rejected…"
+    Morpheus->>Mouse: "handoff"
+    Note right of Morpheus: "S34-1.7 Phase 1 review:<br/>APPROVE, no fixes. Code<br/>matches ARCH, 63 new<br/>tests pass in ~2s, no<br/>farm words in src/play.<br/>Fixed ARCH sec 7<br/>(patter…"
 ```

@@ -14,7 +14,7 @@ ask `@Tank *devops sdlc <what and why>` — the mechanism and this document chan
 | Package manager | uv 0.13.0 |
 | Local environment | `.venv/` (gitignored) |
 | Test runner | `unittest` (built in); `pytest` 9.2.0 + `pytest-cov` 7.1.0 (dev group) only run the same tests for `test-coverage` |
-| Linter | ruff 0.9.10 (dev group) |
+| Linter | ruff 0.9.10 (dev group); ShellCheck 0.10.0 (system binary, for the shell scripts) |
 | Dependency audit | pip-audit 2.10.1 (dev group) |
 | Browser check | Playwright for Python 1.64.1 (optional `browser` group; drives the system Chromium, downloads none) |
 
@@ -23,13 +23,14 @@ There is no Node: since Sprint 21 (ADR-0048) the repository has no `package.json
 Everything runs in the Python package `src/play` (ADR-0038, ADR-0045, ADR-0047, ADR-0061): `python-statemachine`, DuckDB 1.5.6 (the
 SQL an action may run), `dateparser` 1.2.1 and `holidays` 0.107 (dates and business days), `iso18245` (MCC names),
 `jinja2` 3.1.6 (plays are templates), `ruamel.yaml` 0.19.1 (plays are read as YAML 1.2, so `70:30` stays text),
-`jsonschema` 4.26.0 (the play JSON Schema) and `typesafe-sdk` 0.7.5 for Jev, all pinned in `pyproject.toml` and
+`jsonschema` 4.26.0 (the play JSON Schema), `python-debian` 1.1.1 (Sprint 34, Debian-style files; GPL-2.0-or-later, compatible with this GPL-3.0 repo; no required transitive packages, since `charset-normalizer` is only its optional `encodings` extra and is not locked) and `typesafe-sdk` 0.7.5 for Jev, all pinned in `pyproject.toml` and
 `uv.lock`; the capture cache lives in git-ignored `.understudy/`. SQLMesh and the MCP source servers were removed in
 Sprint 20 when the household ETL became a sketch (a play since Sprint 28). `bin/understudy` is a shell script that starts the Python CLI; the dashboard server is standard-library `http.server` (no dependency). The run database is
 opened by one process at a time. Private run output is refused under `data/` and any non-git-ignored
 project path (UND-54 AC4).
 Other required tools: `make`, `bobp` (agents run every target through `bobp make <target>`),
-`gitleaks` on `PATH` for `make secrets` / `make check` and the pre-commit hook.
+`gitleaks` on `PATH` for `make secrets` / `make check` and the pre-commit hook, and `shellcheck` (0.10.0, `sudo apt install shellcheck`)
+for `make lint` / `make lint-sh`.
 
 ## 2. Setup
 
@@ -56,7 +57,8 @@ The Makefile is the only entry point; its recipes hold the commands. `bobp make 
 | `test-py` | `python -m unittest discover -s tests/python` | `ARGS="test_sketch*.py"` runs only the files matching that pattern |
 | `run` | `bin/understudy $(ARGS)` (starts `python -m src.play.cli`) | e.g. `ARGS="run tests/fixtures/coffee/coffee_week.yaml --replay"`; a live run reads `TYPESAFE_API_KEY` from `.env` |
 | `dashboard` | `bin/understudy dashboard $(ARGS)` | serves the console over `.understudy/runs` on 0.0.0.0:4180 (all interfaces, no login) |
-| `lint` | `.venv/bin/ruff check src tests/python` | ruff 0.9.10 pinned in `pyproject.toml` (dev group); rule sets E, W, F, I, B, SIM, UP, N, C4, PERF, RUF, ERA, ARG, C90 (max complexity 12), PL, T20, RET, PTH, line length 135; test doubles and the CLI stdout are the only per-file ignores |
+| `lint` | `.venv/bin/ruff check src tests/python`, then `lint-sh` | ruff 0.9.10 pinned in `pyproject.toml` (dev group); rule sets E, W, F, I, B, SIM, UP, N, C4, PERF, RUF, ERA, ARG, C90 (max complexity 12), PL, T20, RET, PTH, line length 135; test doubles and the CLI stdout are the only per-file ignores |
+| `lint-sh` | `shellcheck` over every shell script git knows (tracked or new, not ignored), found by a `sh`/`bash` shebang on line 1, so a new script is covered without editing the Makefile | ShellCheck 0.10.0, default severity (info and up), no `.shellcheckrc`; fails with an install hint if `shellcheck` is missing; `lint` runs it after ruff, so `check` and `push` include it; a `# shellcheck disable=` needs a reason on the line above; scripts today: `bin/understudy`, `scripts/push.sh`, `.githooks/pre-commit`, `examples/farm/collect.sh` |
 | `test-coverage` | deletes `.via/index.db*`, then `COVERAGE_CORE=ctrace .venv/bin/python -m pytest --cov=src --cov-context=test --junitxml=junit.xml tests/python`, then `via coverage report` | per-test coverage (Sprint 33): pytest runs the same unittest tests; `via` (0.3.0) re-indexes, imports the per-test data and writes `coverage/via-test-quality-report.html`; also writes `.coverage` (git-ignored) and `junit.xml` (tracked, see section 9); about 60 s; offline; needs `pytest` and `pytest-cov` (both pinned in the dev group, so `install` provides them) and `via` on `PATH`; not part of `check` |
 | `secrets` | `gitleaks git` over history + uncommitted tracked changes | needs `gitleaks` installed |
 | `hooks` | `git config core.hooksPath .githooks` | installs the gitleaks pre-commit hook |
@@ -89,7 +91,7 @@ Standard targets deliberately absent:
 | Gate | Target | Required before |
 |---|---|---|
 | Tests | `bobp make test` | every handoff to Trin; sprint close |
-| Lint | `make lint` | every handoff to Trin; sprint close |
+| Lint | `make lint` (ruff, then `lint-sh`: ShellCheck over the shell scripts) | every handoff to Trin; sprint close |
 | Live Jev runs | `bobp make run ARGS="run <play>"` with `TYPESAFE_API_KEY` | UAT only, one run with the owner's go-ahead (Sprint 19). `make test` never calls Jev: tests use a Jev double or `--replay` captures. |
 | Secret scan | `make secrets` | every commit (pre-commit hook, if `make hooks` was run); sprint close |
 | Security scan | `make security-scan` | a release; any change to `pyproject.toml` or `uv.lock`; sprint close when dependencies changed. An advisory is fixed (upgrade, swap, remove) or accepted by the owner with an expiry (`agents/skills/security/SKILL.md` section 4); never ignored with a flag |
@@ -156,6 +158,8 @@ None — everything runs locally on the dev Pi. A CI job, if added, must run
 
 - `gitleaks` is a system binary (`~/.local/bin/gitleaks`), not a Python dependency.
   `make secrets` fails with an install hint if it is missing.
+- `shellcheck` (0.10.0, installed with apt) is likewise a system binary, not a Python dependency. `make lint-sh` fails with an
+  install hint if it is missing.
 - `via` (0.3.0, `~/.local/bin/via`) is likewise an external tool on `PATH`, not a project dependency. Only `make test-coverage`
   needs it; `make check` does not.
 - `junit.xml` is a tracked generated file that every `test-coverage` run rewrites, so the tree turns dirty. Owner decision pending:

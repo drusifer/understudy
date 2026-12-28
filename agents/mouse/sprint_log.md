@@ -43,3 +43,6 @@ Phases: 1 baseline + package rename | 2 play file shape (UND-105, 106) | 3 Jev i
 ## Sprint 33 — test quality (branch sprint-33, started 2026-12-25)
 Phases: 0 baseline commit | 1 measure and audit (UND-122, 124) | 2 household runs audit (UND-123) | 3 check.py first half (UND-121a) | 4 check.py second half (UND-121b) | 5 machine_runner, sql, file source, server (UND-121c) | close. Board: task.md. Plan: docs/sprints/STORY_ARCH_SPRINT33.md. Self-check: rubric PLAN: SIZE=A GATE=S VERIF=A ALIGN=S OWNER=S.
 2026-12-25: board migrated to folder mode (`agents/tasks/sprint-33/`, phases 0-6, gate tasks split one owner each so `bobp handoff` works); legacy copy at `docs/sprints/TASK_sprint-33.md`.
+
+## Sprint 34 — the farm vulnerability play (branch sprint-34, planned 2026-12-27)
+Phases: 0 SDLC | 1 patches (FW-1, FW-3, UND-125) | 2 threat join and unpatchable (UND-126a, UND-130) | 3 chain and controls (UND-127, two tasks) | 4 scoring (UND-128, two tasks) | 5 report (FW-2, FW-4, UND-129) | 6 fetch script and finish (UND-126b, UND-131) | 7 closeout. Board: task.md, `agents/tasks/sprint-34/`. Plan: docs/sprints/STORY_SPRINT34.md, ARCH_SPRINT34.md. Gates per phase: Trin, Switch, Morpheus (Smith in phase 5), commit `Phase N:`. Tank verifies the python-debian lock in S34-1.2.

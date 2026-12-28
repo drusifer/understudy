@@ -1,5 +1,29 @@
 # Neo State
 
+## Sprint 34 SEC-011/012/013 fixes (2026-12-27) — current
+- SEC-011: `sql.name_problem` (^[A-Za-z_][A-Za-z0-9_]*$) refuses piece names and column keys in `sql.load`/`table_columns`; staging files are `.stage-<n>.jsonl`, path quote-escaped; `check` refuses such names on a `map.sql` beat (`sql_names`); map.sql docstring corrected. SEC-012: RecursionError in a JSONL line is "is nested too deeply" (numbered_jsonl). SEC-013: `in:` "did you mean" only for the first 20 bad values and from the first 1000 valid ones (NEAREST_FOR/NEAREST_FROM in validate.py). Tests: +3 sql, +4 validate/check; lint green; full suite 752 OK.
+- Next: Switch re-review SEC-011; then Morpheus S34-1.7 / Trin as scheduled.
+
+## Sprint 34 S34-1.5 UAT fixes D1-D3 (2026-12-27) — current
+- D1: `pattern` removed from declared columns (validate.py, schema, PLAYS.md, ARCH, DECISIONS); check refuses it as unknown key. D2: `numbered_jsonl` returns (rows, bad lines); a bad line is its own problem and file name is the bare name. D3: "is required but missing" when key absent (CSV short rows have no key). Tests: 30 in test_play_validate.py, 12 farm. Lint green; full suite 746 OK.
+- ResourceWarnings are not ours: unclosed Popen pipes from `Launcher.start` (src/dashboard/runs.py:191) in tests/python/test_launcher.py (fake spawn); ruamel line is only where GC reported it. My tests emit none. Task files (S34-1.3, S34-2.1, phase.md) still mention `pattern`; Mouse's to edit.
+- Next: Trin `*qa uat S34-1.5`.
+
+## Sprint 34 S34-1.4 + FW-3 follow-up (2026-12-27) — current
+- FW-3 follow-up: a refused run prints the first 20 problems then `understudy: and N more` (`MOST_SHOWN` in cli.py; `validate.problems` still returns all); PLAYS.md updated; test in test_play_validate.py (29 tests).
+- S34-1.4 done, uncommitted, board not ticked: `examples/farm/farm.yaml` (hosts/advisories declared; beats versions -> ranked (map.debian_rank by source) -> due (map.sql); writer to interim patches.jsonl), `examples/farm/sample/{hosts,advisories}.jsonl` (invented), `advisories.py` no longer writes urgency. Tests `tests/python/test_farm_patches.py` (12, ~1 s). Lint green; full suite 745 OK. `understudy check examples/farm/farm.yaml` ok.
+- Next: phase-1 gate tasks (S34-1.5 on): Trin UAT, Switch, Morpheus, then commit `Phase 1: ...` by conductor.
+
+## Sprint 34 S34-1.3 (2026-12-27) — current
+- FW-3 done, uncommitted, board not ticked. New `src/play/validate.py` (`read`, `typed_rows`, `problems`, `declaration_problems`); `sources/file.py` gains `numbered_jsonl/numbered_csv/numbered_rows` (read_jsonl built on numbered_jsonl; read_csv untouched); `check.py` runs `declaration_problems` per file source; `sources/reader.py` reads declared files typed; `cli.py` `_ready` runs `validate.problems` for `run` only (exit 2, one line each); `stages_sql.py` takes a declared piece's types from `columns:`; schema `columns` object on file pieces; docs/PLAYS.md section "Declared columns". Tests: `tests/python/test_play_validate.py` (28, 0.17 s) + 1 in test_sketch_stages_sql.py. Lint green; full suite 732 OK (28 s).
+- Decisions I made (owner may change): absent column = problem for CSV always, JSONL only when required; `pattern` refuses a value over 1000 chars unmatched (bounds regex time); "capped list" = allowed-values list shows 5 then "and N more" (problem lines themselves are not capped); `columns:` on a written file is not yet refused (FW-2).
+- Next: Trin `*qa uat 1.4` (S34-1.4).
+
+## Sprint 34 S34-1.1 (2026-12-27)
+- FW-1 done, uncommitted, board not ticked. `src/play/stages_sql.py` (new: `map.sql` with `sources`/`sql`/`columns`, `map.debian_rank` with python-debian `Version`), `src/play/sql.py` (`query` now: threads=1, loads typed tables from `columns`, then `enable_external_access=false` + `lock_configuration=true` for every caller, `keep_nulls`), `stages.py` imports stages_sql. Tests: `tests/python/test_sketch_stages_sql.py` (14, 0.2 s); registry set updated in test_sketch_coffee.py. `pyproject.toml` +`python-debian==1.1.1`; `uv.lock` +1 package block (no chardet pulled). Lint green; sketch+play tests 389 OK.
+- `columns:` on map.sql is `{piece: [names] | {name: type}}`; an empty piece without it is a clear error. FW-3 later supplies declared-file columns.
+- Next: Tank S34-1.2 (verify lock, scan).
+
 ## Sprint 33 Phase 5 (2026-12-25) — current
 - 5.1/5.2 done, uncommitted, board not ticked: new tests in tests/python/test_machine_runner.py, test_play_sql.py (new), test_sketch_file_source.py, test_launcher.py (HttpTest stop). machine_runner/sql/file targets all covered; server.py misses 11 -> 8 (serve_forever 332-339 left: needs 0.0.0.0 bind + patched join; contrived). Lint green, full suite 688 OK. src/ untouched.
 - Notes: docs/sprints/FINDINGS_SPRINT33_PHASE5.md. Next: Trin `*qa uat 5.3`.

@@ -77,3 +77,19 @@ Task 5.5 PASS. New tests one behaviour each, meaningful assertions, no duplicati
 ---
 ## Sprint 33 Phase 2 late review 2026-12-25
 Task 2.5 PASS (run after commit 7c1274e). (1) Three json.loads one-liners kept: a shared constant would load at import for every household_fragment user; KISS. (2) Both edited-fixture tests still prove their names: 0.45 Store row gives below_0.7; all-placed 0.95 rows give empty review. (3) Drift gap closed: added TwoStepTests test comparing real categorize() level/probability/status to decided.json for all six merchants (reuses cls.answers, no extra Jev run); ANSWERS moved up in test_household_categorize.py. 53 tests OK, lint clean. Next: Smith *user test.
+
+---
+## Sprint 34 architecture 2026-12-27
+Wrote docs/sprints/ARCH_SPRINT34.md and ADR-0068..0071 (Proposed). Design: one general `map.sql` (DuckDB) + `map.debian_rank` (python-debian; DuckDB Python UDFs need numpy, so no UDF) carry all formulas in farm.yaml; FW-2 csv/txt writers by extension with `columns`; FW-3 `reduce.stop` + `reduce.say`; FW-4 `each` `unanswered: mark` + optional Jev key. Formulas in section 6 (P = 1 - prod(1 - L); redundancy D = sum share/(1+replicas)). Re-total 32 pts, 6 phases. Open: owner must approve platform additions (story said raise it). Next: Smith Gate 2; then Mouse plan; Morpheus PLAN review; Switch threat pass (SQL lock, Jev sees public CVE facts only, threats.py sends CVE ids).
+
+---
+## Sprint 34 arch revised 2026-12-27 (owner decisions 16-20)
+ARCH_SPRINT34.md rewritten, ADR-0068..0071 Accepted. FW-1 map.sql+debian_rank; FW-2 explicit `format:` on written files; FW-3 declared `columns:` validation on stage files (exit 2 before start, all problems, plus `values`/`pattern` extras); FW-4 `say` action kind; old FW-4 (unanswered:mark) dropped, Jev key stays required. 31 pts (story 19 + platform 12), 6 phases. Section 12 lists story deltas for Cypher. Next: Cypher story edits, Smith Gate 2, Mouse plan.
+
+---
+## Sprint 34 plan review 2026-12-27
+APPROVE with 5 fixes sent to Mouse (reboot_packages.csv; today = SQL CAST, no CLI change; format absent=jsonl; owner key+go before S34-6.2; S34-1.3 one task, split if third round). ARCH sec 5 and story input table updated. Next: Neo S34-1.1 after Mouse applies fixes.
+
+---
+## Sprint 34 Phase 1 review (S34-1.7) 2026-12-27
+APPROVE. FW-1 (stages_sql, sql.py), FW-3 (validate.py, check, cli, file/reader, schema, PLAYS.md), UND-125 (farm.yaml, sample, advisories.py) match ARCH; no farm words in src/play; new tests 63 in ~2 s. ARCH fixed: section 7 still said declared pattern (now SQL beat, run fails exit 1); recorded SEC-011 name rule, 20-problem cap, in: suggestion limits (20 values vs first 1000), CVSS-in-SQL; ADR-0068/0071 updated. Story delta for Cypher: UND-126 AC5 vector part = fails the run naming CVE and value (exit 1), not collected before start. Conductor commits Phase 1.

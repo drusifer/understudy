@@ -1,0 +1,74 @@
+name: farm
+description: >
+  Which patches does the farm owe? A patch is one source package on one node, upgraded to the highest fixed version
+  among the CVEs it fixes there. (Phase 1: the patches are written to patches.jsonl; scoring comes later.)
+
+  Props you can set: --with hosts=<jsonl>  advisories=<jsonl>   (collect.sh writes hosts, advisories.py writes advisories)
+
+stage:
+  hosts:                                # one line per installed package on each node (collect.sh)
+    kind: file
+    path: sample/hosts.jsonl
+    columns:
+      host: { required: true }
+      package: { required: true }
+      source: { required: true }
+      version: { required: true }
+  advisories:                           # one line per CVE and source package (advisories.py); `urgency` is never read
+    kind: file
+    path: sample/advisories.jsonl
+    columns:
+      cve: { required: true }
+      source: { required: true }
+      status: { required: true, values: [open, resolved] }
+      fixed: {}                         # blank while open
+      summary: {}
+  patches_file: { kind: file, path: patches.jsonl, access: write }   # interim sink, replaced when the report is written
+
+scene:
+  initial: patch_writer
+  beats:
+    patch_writer:
+      do: { write: patches_file }
+      with: { from: due }
+      to: done
+    done:
+      final: true
+
+    # each CVE with a fix, on each node that has the package installed, with the installed and the fixed version side by side
+    versions:
+      do: { map: { action: sql } }
+      with:
+        from: [hosts, advisories]
+        sql: |
+          WITH behind AS (
+            SELECT DISTINCT h.host AS node, h.source, h.version AS installed, a.cve, a.fixed
+            FROM hosts h JOIN advisories a ON a.source = h.source
+            WHERE a.status = 'resolved' AND a.fixed IS NOT NULL)
+          SELECT node, source, cve, 'installed' AS side, installed AS version FROM behind
+          UNION ALL
+          SELECT node, source, cve, 'fixed', fixed FROM behind
+          ORDER BY node, source, cve, side
+
+    # Debian's order, as a whole number a SELECT can compare: the rank of each version among the versions of its package
+    ranked:
+      do: { map: { action: debian_rank } }
+      with: { from: versions, field: version, into: place, by: source }
+
+    # one patch for each package on each node that is behind any fix: from the installed version to the highest fix
+    due:
+      do: { map: { action: sql } }
+      with:
+        from: [ranked]
+        columns: { ranked: { node: text, source: text, cve: text, side: text, version: text, place: integer } }
+        sql: |
+          WITH each_cve AS (
+            SELECT node, source, cve,
+              max(place) FILTER (WHERE side = 'installed') AS have,
+              max(place) FILTER (WHERE side = 'fixed') AS need,
+              any_value(version) FILTER (WHERE side = 'installed') AS installed,
+              any_value(version) FILTER (WHERE side = 'fixed') AS fixed
+            FROM ranked GROUP BY node, source, cve)
+          SELECT node, source, any_value(installed) AS "from", arg_max(fixed, need) AS "to",
+            string_agg(cve, '; ' ORDER BY cve) AS cves_fixed
+          FROM each_cve WHERE need > have GROUP BY node, source ORDER BY node, source

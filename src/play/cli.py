@@ -20,6 +20,7 @@ from src.dashboard.view import list_runs
 from src.dashboard.watch import Watch
 from src.jev import JevError, TypeSafeJev
 from src.paths import OutputPathError
+from src.play import validate
 from src.play.check import load_checked
 from src.play.loader import PlayError
 from src.play.registry import StageFn
@@ -28,6 +29,7 @@ from src.play.run import run_sketch
 from src.play.sources.capture import CaptureStore, ReplayError
 from src.play.sources.reader import Capture, needs_jev
 
+MOST_SHOWN = 20  # problems with a file's declared columns that a refused run prints before `and N more`
 DEFAULT_OUT = Path(".understudy/runs")  # git-ignored and private, beside the captures; `make clean` leaves it alone
 
 
@@ -145,8 +147,7 @@ def main(  # noqa: PLR0911, PLR0913 - the command line's injection points
         return fail(message, 2)
 
     try:
-        sketch = load_checked(args.sketch, {}, _values(args.values))
-        _require_stop_beat(sketch, getattr(args, "stop_at", None))
+        sketch = _ready(args)
     except PlayError as error:
         for problem in error.problems[:-1]:
             stderr.write(f"understudy: {problem}\n")
@@ -175,6 +176,16 @@ def main(  # noqa: PLR0911, PLR0913 - the command line's injection points
             stdout.flush()
             hold_open()
             watch.close()
+
+
+def _ready(args):
+    """The play, loaded and checked; for `run` also with every file it reads valid (`columns:`). Raises `PlayError` listing
+    every problem."""
+    sketch = load_checked(args.sketch, {}, _values(args.values))
+    _require_stop_beat(sketch, getattr(args, "stop_at", None))
+    if args.command == "run" and (wrong := validate.problems(sketch)):
+        raise PlayError([*wrong[:MOST_SHOWN], *([f"and {len(wrong) - MOST_SHOWN} more"] if len(wrong) > MOST_SHOWN else [])])
+    return sketch
 
 
 def _needs_watch(args) -> str | None:

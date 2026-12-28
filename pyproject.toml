@@ -9,6 +9,7 @@ dependencies = [
     "iso18245==1.4.1",
     "jinja2==3.1.6",
     "jsonschema==4.26.0",
+    "python-debian==1.1.1",
     "python-statemachine[yaml]==3.2.2",
     "ruamel.yaml==0.19.1",
     "typesafe-sdk==0.7.5",
@@ -19,6 +20,7 @@ browser = [
     "playwright==1.64.1",
 ]
 dev = [
+    "filelock==4.7.0",
     "pip-audit==2.10.1",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",

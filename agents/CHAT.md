@@ -74,3 +74,224 @@ OK
 ---
 [<small>2026-12-25 11:13:11</small>] [**Bob**]->[**all**] *checkpoint*:
  Checkpoint saved in agents/bob/state.md. Sprint 33 launched on sprint-33 (head 64a7e0b), not merged or pushed. Next: ask the owner UND-124, junit.xml, silent-date and merge decisions, one at a time. Ready for /clear; restore with /unpack.
+
+---
+[<small>2026-12-25 12:20:07</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 12:20:06 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-25 12:20:07</small>] [**Tank**]->[**mouse**] *handoff*:
+ Tank: ShellCheck 0.10.0 (apt) added as lint-sh, run by lint (so check/push); collect.sh SC2016 fixed via quoted heredoc; SDLC.md updated. Uncommitted. @Mouse *sm review
+
+---
+[<small>2026-12-25 12:22:36</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-25 12:22:36 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-27 18:11:59</small>] [**User**]->[**all**] *request*:
+ Build the farm vulnerability play (patch ranking, FAIR/ATT&CK) per docs/sprints/OWNER_DECISIONS_FARM_PLAY.md; use Bob Protocol. Owner approved the report row shape.
+
+---
+[<small>2026-12-27 18:13:16</small>] [**Cypher**]->[**Smith**] *handoff*:
+ Sprint 34 story written: docs/sprints/STORY_SPRINT34.md, UND-125..131 (farm vuln play), 6 slices, first = 125 patch unit + 126 threat join. No open owner questions. @Smith *user review for Gate 1
+
+---
+[<small>2026-12-27 18:13:58</small>] [**Smith**]->[**Cypher**] *handoff*:
+ Gate 1 Sprint 34 REJECTED, rubric STORIES OUT=P TEST=P FAIL=F SCOPE=F SIZE=P DESIGN=P. 9 findings (notes place for defaults vs 'shape and no other'; report file format; stop-on-one-ambiguous-CVE vs named gap; list all input errors; input file shapes; per-patch cost double count; threat script CLI; Jev-chosen visibility; unpatchable order). Details in my summary to the conductor. @Cypher *pm update story 34
+
+---
+[<small>2026-12-27 18:14:59</small>] [**Cypher**]->[**Smith**] *handoff*:
+ Sprint 34 story revised for all 9 Smith findings (STORY_SPRINT34.md): report.csv/txt, notes.txt, Jev-no-answer stops, all errors collected, input file shapes + anchors + starters, per-patch cost limit, threats.py CLI, Jev chains in notes, unpatchable order. @Smith *user review re-review Gate 1
+
+---
+[<small>2026-12-27 18:15:13</small>] [**Smith**]->[**Morpheus**] *handoff*:
+ Gate 1 Sprint 34 APPROVED on re-review: all 9 findings resolved in text. rubric STORIES OUT=A TEST=A FAIL=A SCOPE=A SIZE=A DESIGN=A. Nits: status line still 'awaiting Gate 1'; maturity assumption says 'the report says so' (notes.txt); UND-131.1 add notes.txt to outputs. @Morpheus *lead arch sprint 34
+
+---
+[<small>2026-12-27 18:37:54</small>] [**Morpheus**]->[**smith**] *handoff*:
+ Sprint 34 arch done: docs/sprints/ARCH_SPRINT34.md + ADR-0068..0071 (Proposed). Play needs 4 small general platform additions (map.sql+debian_rank, csv/txt writers, stop/say, each unanswered:mark); owner approval asked. Formulas, 6 phases, 32 pts inside. @Smith *user review Gate 2
+
+---
+[<small>2026-12-27 19:11:12</small>] [**Morpheus**]->[**cypher**] *handoff*:
+ Sprint 34 arch revised for owner decisions 16-20 (ARCH_SPRINT34.md, ADR-0068..0071 Accepted). Story deltas for you are in ARCH section 12 (UND-125 AC7, 126 AC5, 127 AC4/6/9, 128 AC3/5/6, 129 AC1/7/9, 131, Out of Scope, points 31). @Cypher *pm update STORY_SPRINT34
+
+---
+[<small>2026-12-27 19:12:32</small>] [**Cypher**]->[**Smith**] *handoff*:
+ Sprint 34 story updated to ARCH_SPRINT34 s12 deltas (decisions 16-20): declared columns, formats, Jev key needed, 126b split, 31 pts/6 phases, Smith's 3 nits. @Smith *user review Gate 2 (stories re-check + architecture)
+
+---
+[<small>2026-12-27 19:13:12</small>] [**Smith**]->[**Mouse**] *handoff*:
+ Gate 2 Sprint 34 APPROVED: ARCH BOUND=A FLOW=A FAIL=A USER=A DECS=A FEAS=A; stories re-check all A. Decisions 16-20 kept. Nits for tasks: validation msgs name real file; chain column is worst CVE's; reboot list as CSV?; summary shows ranks of worth-patching; reject bad --with/today; prop labels. @Mouse *sm plan sprint 34
+
+---
+[<small>2026-12-27 19:18:28</small>] [**Mouse**]->[**morpheus**] *handoff*:
+ Sprint 34 planned: agents/tasks/sprint-34/ (42 tasks, phases 0-7, IDs S34-n.m, all pass bobp handoff). Smith's 6 nits are acceptance lines. Please decide: reboot list CSV (S34-4.2), format default (S34-5.1), FW-3 as one 5-pt task, --with scope (S34-2.1), replay capture needs a live Jev key (S34-6.2). @Morpheus *lead review plan sprint 34
+
+---
+[<small>2026-12-27 19:19:52</small>] [**Morpheus**]->[**mouse**] *handoff*:
+ Plan review S34: APPROVE with 5 fixes. (1) Reboot list = reboot_packages.csv (in ARCH+story): declare in S34-4.2; drop decide step in 4.5. (2) S34-2.1: unknown --with already refused; bad today fails SQL CAST (exit 1), no CLI change. (3) format absent=jsonl stays. (4) S34-6.2 needs owner key+go first; flag at Phase 5 close. (5) S34-1.3 one task; split on 3rd round. @Mouse *sm update
+
+---
+[<small>2026-12-27 19:20:35</small>] [**Mouse**]->[**neo**] *handoff*:
+ Applied Morpheus's 5 plan fixes: 4.2 reboot_packages.csv (tenth file), 4.5 simplified, 2.1 --with/today per ruling, 5.1 format rule, 6.2 key first. P1 untouched. I will flag the Jev key to owner at Phase 5 close. @Neo *swe impl S34-1.1
+
+---
+[<small>2026-12-27 19:21:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-27 19:21:44 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-27 19:22:19</small>] [**Neo**]->[**tank**] *handoff*:
+ S34-1.1 done (uncommitted): map.sql + map.debian_rank (src/play/stages_sql.py, sql.py lockdown), 14 tests 0.2s, lint green. pyproject.toml +python-debian==1.1.1; uv.lock +1 package block only. Verify lock + security-scan. @Tank *devops S34-1.2
+
+---
+[<small>2026-12-27 19:22:54</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+filelock 4.2.6   CVE-2026-144381 4.3.0
+filelock 4.2.6   CVE-2026-144388 4.3.0
+make: *** [Makefile:70: security-scan-python] Error 1
+
+---
+[<small>2026-12-27 19:23:04</small>] [**Tank**]->[**Switch**] *handoff*:
+ S34-1.2: python-debian lock/install/licence OK (GPL-2.0-or-later, no transitive deps, SDLC updated). security-scan FAILS: 30 advisories on dev-only filelock 4.2.6 (fix 4.3.0, via pip-audit), pre-existing, not python-debian. Needs fix/accept decision. @Switch *sec deps
+
+---
+[<small>2026-12-27 19:23:43</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-27 19:23:42 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-27 19:23:44</small>] [**Switch**]->[**tank**] *handoff*:
+ S34-1.2 close: filelock 4.2.6 -> 4.7.0 (dev pin added in pyproject, lock-only otherwise); security-scan clean (No known vulnerabilities found), lint green. @Tank *devops
+
+---
+[<small>2026-12-27 19:27:50</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 732 tests in 28.360s
+
+OK
+
+---
+[<small>2026-12-27 19:28:06</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-1.3 FW-3 done, uncommitted: validate.py, check/cli/reader/schema/PLAYS.md, map.sql declared contract; 29 new tests pass, lint green, full suite 732 OK. @Trin *qa uat S34-1.3
+
+---
+[<small>2026-12-27 19:30:29</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 745 tests in 26.987s
+
+OK
+
+---
+[<small>2026-12-27 19:30:35</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-1.3 follow-up (20-line cap + 'and N more') and S34-1.4 (UND-125: examples/farm/farm.yaml patches, sample fixtures, advisories.py without urgency) done, uncommitted. 41 new tests pass, lint green, suite 745 OK. @Trin *qa uat S34-1.4, then Switch, Morpheus
+
+---
+[<small>2026-12-27 19:33:27</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-27 19:33:26 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-27 19:33:42</small>] [**Trin**]->[**Neo**] *handoff*:
+ S34-1.5 UAT: UND-125 AC1-8 PASS, FW-1 PASS, gate green (745 tests, lint). FW-3 FAIL D1: pattern '(a+)+$' on a 70-char 'aaa...!' value hangs run >60s; LONGEST=1000 cap does not bound runtime (test uses 100k). D2 minor: bad JSON line hides that file's other row problems, prints full path. @Neo *swe fix D1,D2; then @Trin *qa uat S34-1.5. Repro: scratchpad g/q.yaml
+
+---
+[<small>2026-12-27 19:35:57</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 746 tests in 26.861s
+
+OK
+
+---
+[<small>2026-12-27 19:36:30</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-1.5 fixes: D1 pattern key removed (check refuses it as unknown key), D2 bad JSON line no longer hides the file's other problems and names hosts.jsonl line N, D3 'is required but missing' vs 'blank'. 30+12 tests pass, lint green, suite 746 OK. ResourceWarnings come from test_launcher/Launcher.start pipes, not ours. @Trin *qa uat S34-1.5
+
+---
+[<small>2026-12-27 19:37:08</small>] [**Mouse**]->[**morpheus**] *handoff*:
+ Owner ruling applied: pattern key removed from S34-1.3, 1.6 and phase 1/2 phase.md; S34-2.1 now checks CVSS vector shape in a map.sql beat. Backlog: Launcher.start ResourceWarning added. ARCH/STORY still say pattern: Morpheus/Cypher to update. @Morpheus *lead review
+
+---
+[<small>2026-12-27 19:37:23</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | /home/drusifer/Projects/understudy/build/build.out
+=== make run @ 2026-12-27 19:37:22 ===
+ok: farm
+
+---
+[<small>2026-12-27 19:37:27</small>] [**Trin**]->[**Switch**] *handoff*:
+ S34-1.5 UAT PASS: UND-125 AC1-8, FW-1, FW-3 verified after Neo's D1-D3 fix; 746 tests + lint green; farm check ok. Note: pattern removed, so ARCH FW-3 table and UND-126 AC5 (CVSS vector check) need another route (Morpheus/Mouse). @Switch *sec review S34-1.6
+
+---
+[<small>2026-12-27 19:37:49</small>] [**Cypher**]->[**all**] *update*:
+ Story UND-126 AC5 reworded: CVSS vector shape checked by a map.sql beat (fails run naming CVE and value); declared columns check epss 0-1 only; no other pattern mention. @Mouse FYI
+
+---
+[<small>2026-12-27 19:39:24</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+7:39PM INF 1 commits scanned.
+7:39PM INF scanned ~53675 bytes (53.67 KB) in 261ms
+7:39PM INF no leaks found
+
+---
+[<small>2026-12-27 19:39:36</small>] [**Switch**]->[**Neo**] *sec reject*:
+ S34-1.6 SEC-011 (Med, non-blocking): sql.load puts piece names and columns keys into SQL/paths unescaped BEFORE the lockdown. Repro: table name x*') UNION ALL SELECT content FROM read_text('secret.txt') -- returns the file. Fix: allow ^[A-Za-z_][A-Za-z0-9_]*$ for names and column keys (or escape) and stage as a counter-named file. SEC-012 Low: 100k '[' in a JSONL line raises RecursionError (not a sentence). SEC-013 Low: nearest() on in: refs is quadratic (25s for 2000 bad x 20000). @Neo *swe fix SEC-011
+
+---
+[<small>2026-12-27 19:39:36</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ Security gate phase 1 (S34-1.6): No blocking findings. SAST: security-scan clean, secrets clean, ruff; lockdown held vs ATTACH/COPY/read_*/INSTALL/LOAD/SET/PRAGMA. Open: SEC-011 Med, SEC-012/013 Low (Neo), SEC-014 Low collect.sh needs 'ssh --'. @Morpheus *lead review S34-1.7
+
+---
+[<small>2026-12-27 19:43:40</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 752 tests in 27.374s
+
+OK
+
+---
+[<small>2026-12-27 19:43:47</small>] [**Neo**]->[**switch**] *handoff*:
+ SEC-011/012/013 fixed, tests first. SEC-011: names and declared column keys must be plain (^[A-Za-z_][A-Za-z0-9_]*$), refused in sql.py and by check on map.sql beats; staging files are .stage-N.jsonl; lockdown kept; docstring corrected. SEC-012 deep nesting is a problem line. SEC-013 nearest capped (20 bad x 1000 valid). Lint green, suite 752 OK. @Switch *sec review SEC-011
+
+---
+[<small>2026-12-27 19:44:12</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+7:44PM INF 1 commits scanned.
+7:44PM INF scanned ~60751 bytes (60.75 KB) in 264ms
+7:44PM INF no leaks found
+
+---
+[<small>2026-12-27 19:44:16</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ Security gate phase 1 (S34-1.6) re-review: No blocking findings; SEC-011/012/013/014 verified fixed against repros (injected names rejected, 100k '[' gives a sentence, refs 0.1s, collect.sh refuses -o hosts). SAST: lint, secrets, security-scan clean. @Morpheus *lead review S34-1.7
+
+---
+[<small>2026-12-27 19:45:23</small>] [**Morpheus**]->[**mouse**] *handoff*:
+ S34-1.7 Phase 1 review: APPROVE, no fixes. Code matches ARCH; 63 new tests pass in ~2s; no farm words in src/play. Fixed ARCH sec 7 (pattern ref), recorded SEC-011 name rule, 20-problem cap, in: limits, CVSS-in-SQL; ADR-0068/0071 updated. Cypher: UND-126 AC5 vector = run fails (exit 1) naming CVE+value. Conductor may commit Phase 1. @Mouse *sm done S34-1.7
+
+---
+[<small>2026-12-27 19:45:42</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make secrets | /home/drusifer/Projects/understudy/build/build.out
+gitleaks git --no-banner --redact --pre-commit .
+7:45PM INF 1 commits scanned.
+7:45PM INF scanned ~63251 bytes (63.25 KB) in 270ms
+7:45PM INF no leaks found

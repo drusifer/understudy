@@ -120,3 +120,15 @@ Status: Completed (Sprint 33 launched).
 
 ### Next Steps
 1. Ask the owner the open decisions one at a time. 2. Sprint 34 proposals are in RETRO_SPRINT33.md.
+
+---
+## Update 2026-12-27 (Sprint 34 story, Tier 1)
+- Wrote `docs/sprints/STORY_SPRINT34.md`: UND-125..131 (patch unit, threat join, chain+controls, scoring, ranked report, unpatchable, play+fixtures+docs). First: 125 and 126. Assumptions listed (0-1 maturity, plain relative dollars, threat fetch script last slice, advisories.py drops urgency). No open owner questions.
+- Next: Smith Gate 1 review; then Morpheus arch (Tier 1 loop), Smith, Mouse plan, Morpheus review, Neo.
+
+## Update 2026-12-27 (Sprint 34 story revised after Smith Gate 1 reject, 9 findings)
+- Revised STORY_SPRINT34.md: report.csv+report.txt (16 fields, chain as ' > ' string); one notes.txt + run summary (incl. break-even count, total risk removed, oldest as-of); Jev no answer = run STOPS listing all CVEs; all input errors collected; input-files table, maturity anchors, starter mitigations/chain_rules; per-patch cost limit; threats.py usage/exit codes/as_of; Jev-placed chains in notes; unpatchable sort. Next: Smith re-review, then Morpheus arch.
+
+## Update 2026-12-27 (story aligned to ARCH_SPRINT34 s12 deltas, decisions 16-20)
+- STORY_SPRINT34.md: status/size 31 pts (story 19, platform 12), six phases; declared columns table + output formats; Jev key/capture needed (no stop-listing); UND-126 split into 126 (1 pt) and 126b script (2 pts); AC edits for 125/127/128/129/131; Out of Scope = four approved platform additions; Smith's 3 nits done. Next: Smith Gate 2.
+- 2026-12-27: UND-126 AC5 reworded (vector shape checked by map.sql beat; declared columns check epss only); threats table cvss_vector is plain text. No other 'pattern' mention in the story.

@@ -96,3 +96,13 @@ Next: Switch *sec review 5.4. Nothing committed, board not ticked.
 ---
 ## Sprint 33 Closeout verify (C.2a) 2026-12-25 - PASS after 8 corrections
 Verified CLOSEOUT_SPRINT33.md against report JSON (688 tests, 49.845 s, 15 flagged, slow 17 / 18.1 s / 36.3%, no smells) and coverage (3369 stmts, 41 missed, per-file table sums right, 34 other). src diff = dates, conditions, loader, check, vocabulary; Makefile diff matches; all six hashes exist. Corrected: baseline flagged (23, not 30), time 65.8, wall 75.8, slow 27/38.2 s (no source for 65.4, 30, 25-28), each-load 36 ms (not 26-36), household.yaml 5 parses is within the 28 household tests, via-request claim unsupported (reworded), Phase 2 process note (Switch ran late 02:27; Morpheus 2.5 not run), "three" production changes across five files. UND-124 pending and junit.xml notes present. Next: Tank *devops sdlc-check.
+
+---
+## Sprint 34 Phase 1 UAT (S34-1.5) 2026-12-27 - FAIL (one defect)
+PASS: UND-125 AC1-8 and FW-1 (sample run gives 3 patches incl. epoch and tilde; open, unknown-package ignored; bad hosts/advisories refused exit 2, nothing written; cap "and 7 more"; unique/min/max/in/values messages good; in: typo gives nearest name); 745 tests + lint green.
+D1 (blocks 1.6): validate.py pattern `(a+)+$` on 70-char value hangs >60s; LONGEST=1000 does not bound time; test uses 100k and misses it. Needs real time bound.
+D2 minor: malformed JSON line aborts that file's other row problems, message uses full path. D3 nit: missing key says "is required but blank". Unverified: ResourceWarning (ruamel unclosed file) in full test output, origin not checked.
+Next: after Neo fixes D1/D2 re-run repro ($scratchpad g/q.yaml), then post @Switch *sec review S34-1.6.
+
+## S34-1.5 re-UAT 2026-12-27 - PASS
+D1-D3 fixed (pattern removed, refused by check as unknown key; JSONL bad lines per line, bare file name; missing vs blank apart). Repros q/p/cap/malformed/missing all as expected; 746 tests + lint green. Open note: ARCH FW-3 table and UND-126 AC5 still name `pattern` (CVSS vector); needs Morpheus/Mouse. Handed to Switch S34-1.6. ResourceWarning is test_launcher/runs.py:191, backlog.

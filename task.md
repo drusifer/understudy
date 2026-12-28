@@ -1,21 +1,22 @@
-# Task Board: Sprint 33, Test quality
+# Task Board: Sprint 34, the farm vulnerability play
 
 Index only. Tasks are files under `agents/tasks/`; each task's checkbox in its own file is the only
 completion status. Run `bobp tasks` to print the board. Recipients read their assigned task files,
 not this index or other tasks.
 
 ```bobp-board
-{"version": 2, "sprint": "sprint-33"}
+{"version": 2, "sprint": "sprint-34"}
 ```
 
 ## Phases
 
-- `phase-0-baseline`: SDLC gate and the baseline commit (tasks 0.1-0.4)
-- `phase-1-measure-audit`: Measure the slow tests; audit the taxonomy and pins tests (UND-122, UND-124)
-- `phase-2-household-runs`: Audit and share the household runs (UND-123)
-- `phase-3-check-first-half`: check.py error branches, first half (UND-121a)
-- `phase-4-check-second-half`: check.py error branches, second half (UND-121b)
-- `phase-5-other-four-files`: machine_runner, sql, sources/file, dashboard server (UND-121c)
-- `phase-6-closeout`: Sprint closeout (tasks C.1-C.6)
+- `phase-0-sdlc`: SDLC gate (S34-0.1)
+- `phase-1-patches`: `map.sql`, `map.debian_rank`, declared validation, the patch list (FW-1, FW-3, UND-125)
+- `phase-2-threats-unpatchable`: threat join and the unpatchable list (UND-126a, UND-130)
+- `phase-3-chain-controls`: attack chain, controls, likelihood, Jev placement (UND-127)
+- `phase-4-scoring`: risk removed, patch cost, score (UND-128)
+- `phase-5-report`: `format:`, `say`, the ranked report (FW-2, FW-4, UND-129)
+- `phase-6-finish`: the fetch script, fixtures, end-to-end test, guide (UND-126b, UND-131)
+- `phase-7-closeout`: Sprint closeout (tasks S34-C.1 to S34-C.6)
 
-The pre-migration single-file board is archived at `docs/sprints/TASK_sprint-33.md`.
+Sprint 33's board is in `agents/tasks/sprint-33/` and its pre-migration file at `docs/sprints/TASK_sprint-33.md`.

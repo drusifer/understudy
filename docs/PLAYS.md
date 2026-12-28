@@ -214,6 +214,28 @@ A stage file is `kind: file`. Read (the default) or written (`access: write`):
 * **Read:** its path comes from `--with <name>=<file>` (read from where you run), else its `path:` (beside the play; from where you run when `optional`), else a call binds it. A file read with no path and no binding is refused: `stage.monarch: no file given: pass --with monarch=<file>, or a call binds it`. A name ending in `.csv` is read with its header row as field names, every value text; any other file is JSONL. An `optional: true` file that does not exist has no rows (the run says so), unless `--with` named it.
 * **Written:** a `write` beat writes it into the run folder, and only when the run succeeds. Each written file has one writer, and no beat reads it (decision 7: runs stay write-once).
 
+### Declared columns: `columns:` on a file the play reads
+
+A read file may say what each column must be. A file with no `columns:` is read as above, every CSV value text.
+
+```yaml
+stage:
+  costs: { kind: file, path: costs.csv, columns: { node: { required: true, unique: true }, hours: { type: number, min: 0, default: 0 } } }
+  controls: { kind: file, path: controls.csv, columns: { mitigation: { in: mitigations.mitigation } } }
+```
+
+| Key | Meaning |
+|---|---|
+| `type` | `text` (the default), `number`, `integer`, `boolean` (`true` or `false`), `date` (`YYYY-MM-DD`). A CSV cell or JSON value is converted to it; a blank cell is null |
+| `required` | a blank or missing value is a problem |
+| `unique` | no two rows share a value |
+| `min`, `max` | inclusive limits, for `number` and `integer` |
+| `in` | `<file>.<column>`: the value must appear in that column of another file the play reads |
+| `values` | a list the value must be one of |
+| `default` | the value used when a cell is blank, typed like the column |
+
+`understudy run` reads every declared file, every row, before the capture, the run folder or any beat. Every problem from every file is collected and printed together, in file then line order, one `understudy:` line each; when there are more than 20, the first 20 are printed and then one line `understudy: and N more`. The run exits 2 and writes nothing: `understudy: hosts.jsonl line 3: version: is required but blank` (`but missing` when the line has no such key at all). A line of a JSONL file that is not valid JSON is a problem of its own (`hosts.jsonl line 4: is not valid JSON: ...`) and does not hide the file's other problems. A message names the file as written (`hosts.jsonl`, never its folder), the line (a CSV header is line 1) and the column; a column missing from the file is one problem for the file, with the nearest name it has; an `in:` message names the other file and column and the nearest valid value; a long list of allowed values shows the first five and `and N more`. A file a call binds to the caller's piece is not read again. `understudy check` refuses a wrong declaration (an unknown key, a bad type, `min` on a column that is not a number, a default that does not suit its type, an `in:` that names no file or column), each with the nearest valid name. There is no `pattern` key (a regular expression on a file's values can hang a run); check a value's shape in a `map.sql` beat instead. A stage reads the typed rows, and `map.sql` takes a declared file's table (names and types) from its `columns:`.
+
 ## Calling a play
 
 A play can reuse another play, one it already trusts, with `do: { play: <file>.yaml }`:

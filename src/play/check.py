@@ -14,6 +14,8 @@ from src.play import conditions
 from src.play.loader import PlayError, bound_pieces, call_values, load, unused_variables
 from src.play.model import Play
 from src.play.registry import STAGES, Data, Source
+from src.play.sql import name_problem
+from src.play.validate import declaration_problems
 from src.play.vocabulary import COMBINATORS, STAGE_TYPES, stage_of
 
 SHARE_TOLERANCE = 0.001
@@ -84,6 +86,11 @@ class _Checker:
         return bool(source.config.get("optional")) and name not in self.sketch.variables
 
     def sources(self) -> None:
+        declared = {name: source.config["columns"] for name, source in self.sketch.sources.items()
+                    if source.kind == "file" and source.config.get("columns")}
+        for name, columns in declared.items():
+            for path, message in declaration_problems(columns, declared):
+                self.problem(f"sources.{name}.columns.{path}", message)
         for name, source in self.sketch.sources.items():
             if name in self.bound:
                 continue
@@ -262,6 +269,24 @@ class _Checker:
             self.stage_with(at, name, state.get("with", {}))
             if name == "reduce.blend":
                 self.blend(f"{at}.with", state["with"])
+            if name == "map.sql":
+                self.sql_names(f"{at}.with", state["with"])
+
+    def sql_names(self, at: str, given: dict) -> None:
+        """The pieces a `map.sql` reads, and the columns it declares, are written into its SQL: plain names only."""
+        pieces = given.get("sources", given.get("source", []))
+        for piece in pieces if isinstance(pieces, list) else [pieces]:
+            if isinstance(piece, str) and (problem := name_problem(piece)):
+                self.problem(f"{at}.from", f"piece {problem}")
+        for piece, declared in (given.get("columns") or {}).items():
+            for column in declared if isinstance(declared, list | dict) else []:
+                if problem := name_problem(column):
+                    self.problem(f"{at}.columns.{piece}", f"column {problem}")
+        for name, source in self.sketch.sources.items():
+            if source.kind == "file" and name in (pieces if isinstance(pieces, list) else [pieces]):
+                for column in source.config.get("columns") or {}:
+                    if problem := name_problem(column):
+                        self.problem(f"{at}.from", f"{name!r} declares column {problem}, which map.sql cannot read")
 
     def stage_with(self, at: str, name: str, given: dict) -> None:
         """The `with:` keys must be the parameters the stage's function declares (see `registry`)."""
