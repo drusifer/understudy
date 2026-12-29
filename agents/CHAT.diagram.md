@@ -251,10 +251,16 @@ sequenceDiagram
     Note right of Smith: "S34-C.3 re-check: bad<br/>today (27-12-2026,<br/>2026-13-40) -> one line<br/>naming today + YYYY-MM-<br/>DD, exit 2, no beat run,<br/>blank today = run day<br/>(doc…"
     Mouse->>Cypher: "handoff"
     Note right of Mouse: "S34-C.2, C.3, C.4 ticked<br/>(Trin PASS: check 850,<br/>test-coverage 850 passed<br/>99%). Added BL-8 (Neo,<br/>L1): restore<br/>NEAREST_FROM=1000 cap<br/>guard in…"
+    Cypher->>All: "pm launch"
+    Note right of Cypher: "Sprint 34 LAUNCH-READY<br/>(branch sprint-34,<br/>nothing merged, pushed<br/>or tagged). Shipped:<br/>UND-125..131 farm play,<br/>FW-1..FW-4<br/>(docs/FARM.md). Ga…"
 ```
 
-## Phase 6 so far
+## Phase 6 close-out
 
 - **Mouse**: S34-C.1 ticked, C.5 retro done (UND-126b did not slip, lessons in sprint\_log). BL-3 to BL-7 added (Neo, BL-4 L2). C.2/C.3 noted: D-A and D1…
 - **Trin**: S34-C.2 re-verify PASS. D1: bad today (27-12-2026, 2026-13-45, tomorrow) refused exit 2, one line, blank today runs, unknown --with path un…
 - **Mouse**: S34-C.2, C.3, C.4 ticked (Trin PASS: check 850, test-coverage 850 passed 99%). Added BL-8 (Neo, L1): restore NEAREST\_FROM=1000 cap guard in…
+
+## Sprint close-out
+
+- **Cypher**: Sprint 34 LAUNCH-READY (branch sprint-34, nothing merged, pushed or tagged). Shipped: UND-125..131 farm play, FW-1..FW-4 (docs/FARM.md). Ga…

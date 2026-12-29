@@ -6,10 +6,10 @@
 - **Important notes:** Owner rules in force: Edit/Write only for file edits (never sed or python), one question at a time, American spelling, record owner answers at once, push only via `bobp make push` and only when asked, read the `agents/templates/` template before any artifact. Open owner items live in `docs/BACKLOG.md` and `agents/CHAT.md`.
 
 ## Current Task
-- **Status:** Waiting
+- **Status:** Waiting on owner (S34-C.6 launch decision posted 2026-12-29)
 - **Assigned to:** Cypher
 - **Started:** 2026-12-27
-- **Description:** Sprint 34 story is written; no further PM work until launch.
+- **Description:** Launch decision posted. Story header set to Complete; BL-1..BL-8 pointer added to docs/BACKLOG.md. No merge, push or tag done. Owner questions: merge sprint-34 to main, push, tag, ADR for reboot-list choice (Morpheus, optional), track junit.xml or not (it is tracked now and shows modified after test runs). On the owner's answers, Mouse ticks S34-C.6, Oracle runs `*ora report Sprint34`.
 - **Progress:** Story revised for Gate 1 and the architecture deltas. No code written by me.
 - **Blockers:** None
 - **Consultations:** Smith (Gate 1 rejected once, fixed; Gate 2 status unconfirmed), Morpheus (UND-126 AC5 split)

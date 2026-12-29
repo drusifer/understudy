@@ -3,7 +3,7 @@
 *   **Planning Size**: 31 points (story 19, platform 12), six phases (Tier 1 planning; phases in `ARCH_SPRINT34.md` section 10)
 *   **Branch**: `sprint-34`
 *   **Source**: owner, 2026-12-25 to 2026-12-27, decisions 1-20 in `docs/sprints/OWNER_DECISIONS_FARM_PLAY.md` (closed; nothing here re-opens them)
-*   **Status**: Revised after Gate 1 (rejected once, nine findings fixed) and after the architecture's platform decisions 16-20; awaiting Smith Gate 2 (stories re-check and architecture)
+*   **Status**: Revised after Gate 1 (rejected once, nine findings fixed) and after the architecture's platform decisions 16-20; Complete 2026-12-29 (Gate 2 passed, all phases delivered, Smith S34-C.3 approved; launch decision with the owner)
 
 ## Goal
 
