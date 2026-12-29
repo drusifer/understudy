@@ -781,3 +781,7 @@ outcome: patches_ranked
 ---
 [<small>2026-12-29 18:20:31</small>] [**Bob**]->[**all**] *unpack*:
  Unpacking Sprint 34 close: awaiting owner decision on merge/push/tag from last session.
+
+---
+[<small>2026-12-29 18:20:55</small>] [**Bob**]->[**all**] *merge*:
+ Sprint 34 merged to main (a191406, --no-ff). Not pushed or tagged; awaiting owner on push/tag/ADR/junit.xml. @Oracle *ora report Sprint34 when ready

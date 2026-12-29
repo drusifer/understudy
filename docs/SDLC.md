@@ -59,7 +59,7 @@ The Makefile is the only entry point; its recipes hold the commands. `bobp make 
 | `dashboard` | `bin/understudy dashboard $(ARGS)` | serves the console over `.understudy/runs` on 0.0.0.0:4180 (all interfaces, no login) |
 | `lint` | `.venv/bin/ruff check src tests/python`, then `lint-sh` | ruff 0.9.10 pinned in `pyproject.toml` (dev group); rule sets E, W, F, I, B, SIM, UP, N, C4, PERF, RUF, ERA, ARG, C90 (max complexity 12), PL, T20, RET, PTH, line length 135; test doubles and the CLI stdout are the only per-file ignores |
 | `lint-sh` | `shellcheck` over every shell script git knows (tracked or new, not ignored), found by a `sh`/`bash` shebang on line 1, so a new script is covered without editing the Makefile | ShellCheck 0.10.0, default severity (info and up), no `.shellcheckrc`; fails with an install hint if `shellcheck` is missing; `lint` runs it after ruff, so `check` and `push` include it; a `# shellcheck disable=` needs a reason on the line above; scripts today: `bin/understudy`, `scripts/push.sh`, `.githooks/pre-commit`, `examples/farm/collect.sh` |
-| `test-coverage` | deletes `.via/index.db*`, then `COVERAGE_CORE=ctrace .venv/bin/python -m pytest --cov=src --cov-context=test --junitxml=junit.xml tests/python`, then `via coverage report` | per-test coverage (Sprint 33): pytest runs the same unittest tests; `via` (0.3.0) re-indexes, imports the per-test data and writes `coverage/via-test-quality-report.html`; also writes `.coverage` (git-ignored) and `junit.xml` (tracked, see section 9); about 60 s; offline; needs `pytest` and `pytest-cov` (both pinned in the dev group, so `install` provides them) and `via` on `PATH`; not part of `check` |
+| `test-coverage` | deletes `.via/index.db*`, then `COVERAGE_CORE=ctrace .venv/bin/python -m pytest --cov=src --cov-context=test --junitxml=build/junit.xml tests/python`, then `via coverage report` | per-test coverage (Sprint 33): pytest runs the same unittest tests; `via` (0.3.0) re-indexes, imports the per-test data and writes `coverage/via-test-quality-report.html`; also writes `.coverage` (git-ignored) and `build/junit.xml` (git-ignored, see section 9); about 60 s; offline; needs `pytest` and `pytest-cov` (both pinned in the dev group, so `install` provides them) and `via` on `PATH`; not part of `check` |
 | `secrets` | `gitleaks git` over history + uncommitted tracked changes | needs `gitleaks` installed |
 | `hooks` | `git config core.hooksPath .githooks` | installs the gitleaks pre-commit hook |
 | `security-scan-python` | `uv export --locked --no-emit-project --no-hashes --all-groups` (dev and browser tools too) then `pip-audit --no-deps --disable-pip` over that file | audits the locked versions against the PyPI advisory database; any advisory fails; touches the network; pip-audit 2.10.1 is in the dev group |
@@ -162,8 +162,8 @@ None — everything runs locally on the dev Pi. A CI job, if added, must run
   install hint if it is missing.
 - `via` (0.3.0, `~/.local/bin/via`) is likewise an external tool on `PATH`, not a project dependency. Only `make test-coverage`
   needs it; `make check` does not.
-- `junit.xml` is a tracked generated file that every `test-coverage` run rewrites, so the tree turns dirty. Owner decision pending:
-  untrack it and git-ignore it, or keep it tracked.
+- `build/junit.xml` is a generated file that every `test-coverage` run rewrites; it lives in the git-ignored `build/`, so the tree
+  stays clean (owner decision, 2026-12-29: moved out of the repo root and untracked).
 - The dashboard's browser script (`page.js`) has no automated test and no linter (owner: JavaScript is fine in the
   dashboard, Sprint 21). A browser check is done by hand at UAT; page logic that matters lives in Python.
 - Network targets: `install`, `lock`, `install-py`, `install-browser`, `lock-py` and `push`.

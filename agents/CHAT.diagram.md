@@ -276,4 +276,6 @@ sequenceDiagram
     Note right of Bob: "Conductor checkpoint:<br/>Sprint 34 complete and<br/>committed (head b57e150<br/>on sprint-34, not merged<br/>or pushed). Personas<br/>already packed and<br/>groom…"
     Bob->>All: "unpack"
     Note right of Bob: "Unpacking Sprint 34<br/>close: awaiting owner<br/>decision on<br/>merge/push/tag from last<br/>session."
+    Bob->>All: "merge"
+    Note right of Bob: "Sprint 34 merged to main<br/>(a191406, --no-ff). Not<br/>pushed or tagged,<br/>awaiting owner on<br/>push/tag/ADR/junit.xml.<br/>@Oracle *ora report<br/>Sprint34 w…"
 ```
