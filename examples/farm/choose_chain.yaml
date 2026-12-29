@@ -1,0 +1,40 @@
+name: choose_chain
+description: >
+  Which attack chain does one CVE most likely follow? Jev chooses among the chains listed for it in `candidates`; the
+  one it gives the highest probability is placed. Jev is shown the CVE's id, its CVSS vector and its public advisory
+  summary, never a host, a workload, a loss or a control. Give it the CVE as the prop `cve` and the files `candidates`
+  ({cve, chain}) and `facts` ({cve, vector, summary}); it writes the `placement` chosen.
+
+stage:
+  candidates: { kind: file }            # the chains each open CVE may follow; a caller binds it
+  facts: { kind: file }                 # each of those CVEs with its vector and public summary; a caller binds it
+  placement: { kind: file, path: placement.jsonl, access: write }   # what it gives back: the chain chosen (`level`)
+
+scene:
+  initial: placer
+  beats:
+    placer:                             # the chain Jev gave the highest probability
+      do: { reduce: { action: max } }
+      with: { from: reading, field: probability }
+      to: placement_writer
+    placement_writer:
+      do: { write: placement }
+      to: done
+    done:
+      final: true
+
+    mine:                               # this CVE's listed chains
+      do: { map: { action: where } }
+      with: { from: candidates, keep: { cve: { eq: {{ cve | tojson }} } } }
+    about:                              # what Jev is told of this CVE
+      do: { map: { action: where } }
+      with: { from: facts, keep: { cve: { eq: {{ cve | tojson }} } } }
+    reading:
+      do: { jev: { question: choice } }
+      with:
+        instructions: >
+          Which of these attack chains does `cve` most likely follow? Each option is a chain of ATT&CK tactics, in order,
+          from the first foothold to the last. Choose from the CVSS vector and the advisory summary.
+        options: { from: mine, key: chain }
+        state:
+          cve: { from: about }

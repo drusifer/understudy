@@ -112,3 +112,10 @@ APPROVE (not committed; conductor commits `Phase 2:`). farm.yaml threats/unfixed
 ### Next Steps
 1. Later reviews: S34-3.5, S34-4.5, S34-5.7, S34-6.6 (run `bobp handoff morpheus <ID>`).
 2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).
+
+---
+## Sprint 34 Phase 3 review (S34-3.5) 2026-12-29
+APPROVE (not committed; conductor commits `Phase 3:`). farm.yaml chain beats match ARCH sec 6 items 2-4 and sec 7; make check 790 OK. DECISION (Trin note, AC7): the Jev-placed count needs no new field; the UND-131 summary counts the `asked` rows (or notes rows "placed by Jev") in SQL. Accepted untested: a choices row with no threat row gets a chain but no likelihood row.
+### Next Steps
+1. Later reviews: S34-4.5, S34-5.7, S34-6.6 (`bobp handoff morpheus <ID>`).
+2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).

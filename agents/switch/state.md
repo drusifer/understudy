@@ -18,8 +18,8 @@ State Management Protocol in `agents/skills/bob-protocol/SKILL.md` for entry and
 - **Consultations:** Neo fixed SEC-011..013; coordinator fixed SEC-014.
 
 ## Next Steps
-- **Immediate next action:** Phase 3 security pass when handed off. Phase 2 (S34-2.4) done: CLEAR, handed to Morpheus S34-2.5.
-- **Waiting on:** Morpheus S34-2.5 review.
+- **Immediate next action:** Phase 3 (S34-3.4) done: CLEAR 2026-12-29, handed to Morpheus S34-3.5. Re-review the committed replay capture for real data if it lands.
+- **Waiting on:** Morpheus S34-3.5 review.
 - **Planned work:** On Phase 2: run bobp handoff switch <task>, review diff, bobp make security-scan/secrets/lint, post verdict line and handoff to Morpheus.
 
 ---

@@ -1,4 +1,5 @@
 import asyncio
+import csv
 import importlib.util
 import io
 import json
@@ -12,6 +13,9 @@ from src.play.cli import main
 from src.play.loader import load
 from src.play.registry import library
 from src.play.run import run_sketch
+from src.play.sources.capture import CaptureStore
+from src.play.sources.reader import Capture
+from tests.python.jev_double import JevDouble
 
 FARM = ROOT / "examples" / "farm"
 
@@ -29,15 +33,28 @@ class FarmCase(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.dir = Path(directory.name)
 
-    def files(self, hosts, advisories, threats=()) -> dict[str, Path]:
+    def files(self, hosts, advisories, threats=(), tables=None) -> dict[str, Path]:
+        """The three script files as JSONL, and each owner CSV in `tables` (name to rows); a node with no controls is named
+        in the notes, so unless the test gives `controls` every host starts with one control at maturity 0."""
         for name, rows in (("hosts", hosts), ("advisories", advisories), ("threats", threats)):
             (self.dir / f"{name}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-        return {name: self.dir / f"{name}.jsonl" for name in ("hosts", "advisories", "threats")}
+        found = {name: self.dir / f"{name}.jsonl" for name in ("hosts", "advisories", "threats")}
+        known = (tables or {}).get("mitigations", [{"mitigation": "M1050"}])[0]["mitigation"]
+        controls = [{"node": h["host"], "mitigation": known, "maturity": 0} for h in hosts]
+        for name, rows in {"controls": controls, **(tables or {})}.items():
+            path = found[name] = self.dir / f"{name}.csv"
+            with path.open("w", encoding="utf-8", newline="") as out:
+                writer = csv.DictWriter(out, fieldnames=list(rows[0]) if rows else ["node", "mitigation", "maturity"])
+                writer.writeheader()
+                writer.writerows(rows)
+        return found
 
-    def play(self, hosts, advisories, threats=(), **props):
-        """The run's outputs as rows, by output name; `today` is always given so a run does not depend on the calendar."""
-        sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats), {"today": "2026-12-27", **props})
-        result = asyncio.run(run_sketch(sketch, self.dir / "runs", library(), lambda _: None))
+    def play(self, hosts, advisories, threats=(), tables=None, jev=None, **props):
+        """The run's outputs as rows, by output name; `today` is always given so a run does not depend on the calendar.
+        `jev` is the double a CVE the rules leave open is asked of (one that picks the first chain offered, if none is given)."""
+        sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats, tables), {"today": "2026-12-27", **props})
+        capture = Capture.live(CaptureStore(self.dir / "cache"), jev or JevDouble())
+        result = asyncio.run(run_sketch(sketch, self.dir / "runs", library(), lambda _: None, capture))
         self.written = {name: path.read_bytes() for name, path in result.outputs.items()}
         return {name: [json.loads(line) for line in data.decode("utf-8").splitlines()] for name, data in self.written.items()}
 

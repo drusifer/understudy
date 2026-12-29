@@ -123,3 +123,7 @@ None active. S34-1.5 done; handed to @Switch *sec review S34-1.6.
 - Criteria checked: urgency ignored, KEV floor, missing threat row note, stale note, vector check naming CVE and value, bad EPSS refused with the other input errors (exit 2), bad `today` exit 1 naming the value, unknown `--with` exit 2, unpatchable order and split with patches, empty list is an empty file, same bytes on rerun.
 - Notes (not defects): `freq` is the largest freq among a patch's CVEs while epss/known_exploited are the worst CVE's (arch is silent; phase 3 must pick). Worst-CVE ordering puts a KEV CVE with null EPSS after a non-KEV one with any EPSS. Stale boundary (exactly stale_days) untested.
 - Next: @Switch *sec review phase 2, then @Morpheus *lead review (S34-2.4).
+
+---
+## Sprint 34 Phase 3 UAT (S34-3.3) 2026-12-29 - PASS
+Reviewed S34-3.1/3.2 (uncommitted). 50 farm tests (test_farm_*.py) and `bobp make check` (790 tests) green; judge double only, no live Jev. All phase.md criteria covered by tests. Reader.py change (replay with no capture raises JevError "do a live run first") confirmed and tested. Notes: choices row with no threat row gets a chain but no likelihood row (conductor: keep; untested); Jev-placement count is derivable only from notes rows. Next: Switch S34-3.4, then Morpheus S34-3.5 and commit.

@@ -283,3 +283,8 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 
 ## Checkpoint 2026-12-29 (Sprint 34 S34-2.1, S34-2.2 impl done)
 - farm.yaml: threats, workloads files; props kev_floor/unknown_epss/window_days/stale_days; today via --with. Beats: unfixed, threats_checked (error() on bad vector), threat_facts, due (worst_cve, epss, known_exploited, cvss_vector, freq), notes, unpatchable. Writers: patches.jsonl, notes.jsonl (interim), unpatchable.jsonl. Samples: threats.jsonl, workloads.csv. Tests: test_farm_threats.py, test_farm_unpatchable.py; full suite 766 OK, lint clean. Not committed, board not ticked. No test-q target exists: use bobp make test ARGS="test_farm*.py". Next: Trin UAT phase 2 (S34-2.3).
+
+## Checkpoint 2026-12-29 (Sprint 34 S34-3.1, S34-3.2 impl done)
+- farm.yaml: files mitigations, controls (sample/controls.csv), chain_rules, choices (optional) with declared checks; starters examples/farm/mitigations.csv and chain_rules.csv; beats vectors, readings, candidates, ambiguous, facts, asked (choose_chain.yaml, each), chains (owner > rule > jev), strength, likelihood; notes kinds 3 (node with no controls) and 4 (Jev-placed CVE: chosen, offered). Interim sinks likelihood.jsonl and candidates.jsonl (replace in phase 4). src/play/sources/reader.py: replay with no capture raises JevError "do a live run first". Tests: test_farm_chains.py, test_farm_jev.py; FarmCase.play takes tables and a jev double (default picks first option). Full suite 790 OK, lint clean. Not committed, board not ticked.
+- Open for phase 5: the summary count of Jev-placed chains is `count(*) FROM chains WHERE how = 'jev'`. The sample has no ambiguous CVE yet (S34-6.2).
+- Next: Trin UAT phase 3 (S34-3.3), Switch (3.4), Morpheus (3.5, commit).

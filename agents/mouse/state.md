@@ -89,3 +89,8 @@ Status: plan posted for Morpheus review; no code run.
 - `bobp handoff` needs one owner per task, so the multi-owner gate tasks were split by persona. Mapping: old 0.4 (Trin, Morpheus) -> 0.5 Trin (done) and 0.4 Morpheus (open); each phase gate N.3 (Trin, Switch, Morpheus) -> N.3 Trin, N.4 Switch, N.5 Morpheus for phases 1-5 (phase 5 gate: 5.3 Trin, 5.4 Switch evidence, 5.5 Morpheus); C.2 (Neo, Trin) -> C.2 Neo and C.2a Trin. Closeout phase folder is `phase-6-closeout`.
 - Fixed `docs/sprints/STORY_ARCH_SPRINT33.md` baseline line to the 45 targeted lines (check 24, server 10, sql 3, file 4, machine_runner 4).
 - Open: Morpheus plan review and Task 0.4 review. Use `bobp tasks` for status; `bobp handoff neo 1.1`, `bobp handoff morpheus 0.4`.
+
+### Sprint 34 Phase 3 closed 2026-12-29
+- S34-3.1 to 3.5 checked done (Neo, Trin PASS, Switch clear, Morpheus APPROVE; make check 790 OK). Conductor commits `Phase 3:`.
+- Carried to Phase 6: S34-6.2 (Jev-placed count from `asked` rows/notes, no new field; optional choices-row-without-threat test); S34-6.5 (Switch reads replay capture for real data before commit).
+- Next: Neo S34-4.1 (Phase 4 scoring) via `bobp handoff neo 4.1` after the commit.

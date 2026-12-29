@@ -8,7 +8,7 @@ from src.jev import GatedJev, JevError
 from src.play.loader import children, source_children
 from src.play.model import Play
 from src.play.sources import jev as jev_source
-from src.play.sources.capture import CaptureStore, choose_replay, read_capture
+from src.play.sources.capture import CaptureStore, choose_replay, has_capture, read_capture
 from src.play.sources.file import read_rows
 from src.play.validate import typed_rows
 
@@ -131,6 +131,8 @@ class Sources:
         asked = jev_source.request(config, await self._state(sketch, config))
         digest = jev_source.request_hash(asked)
         if self.capture.replay_dir:
+            if not has_capture(self.capture.replay_dir, key):
+                raise JevError(f"{self.capture.replay_dir} has no capture of {key}; do a live run first")
             rows, meta = read_capture(self.capture.replay_dir, key)
             if meta["request_hash"] != digest:
                 self.stale = True

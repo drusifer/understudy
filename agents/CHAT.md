@@ -377,3 +377,53 @@ No known vulnerabilities found
 ---
 [<small>2026-12-29 11:30:48</small>] [**Mouse**]->[**neo**] *handoff*:
  Phase 2 done: S34-2.1..2.5 ticked (Neo impl, Trin PASS, Switch clear, Morpheus APPROVE). Freq decision: Phase 3 uses freq as is; stale-boundary test added to S34-6.2. Why: board upkeep. Conductor commits 'Phase 2:'. @Neo *swe impl S34-3.1
+
+---
+[<small>2026-12-29 13:56:28</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 790 tests in 59.341s
+
+OK
+
+---
+[<small>2026-12-29 13:56:35</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-3.1 and S34-3.2 implemented: chain rules, controls, likelihood, Jev placement via choose_chain.yaml, missing-capture JevError; 790 tests OK, lint clean, uncommitted @Trin *qa uat S34-3.3
+
+---
+[<small>2026-12-29 13:58:48</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 790 tests in 59.676s
+
+OK
+
+---
+[<small>2026-12-29 13:58:51</small>] [**Trin**]->[**Switch**] *handoff*:
+ S34-3.3 UAT PASS: mature-control pair, 3 rule outcomes, owner override, only listed chains reach double, failed read exit 1 nothing published, missing-capture 'do a live run first', both refused control rows; 50 farm tests + make check green (790), no live Jev. Notes: choices row w/o threat row gets chain but no likelihood row (kept per conductor, untested); summary count of Jev placements only derivable from notes rows. @Switch *sec review S34-3.4
+
+---
+[<small>2026-12-29 13:59:29</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | /home/drusifer/Projects/understudy/build/build.out
+clean            Remove build outputs and caches
+distclean        Also remove the Python environment
+
+---
+[<small>2026-12-29 13:59:34</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ security gate (phase 3): No blocking findings. SAST: security-scan ran (gitleaks+pip-audit clean); JS/other not in scope. Jev gets only cve id, CVSS vector, public summary; options are listed chains, output iterates listed levels only; CSVs are data (no SQL/template interp; cve via tojson); reader.py guard is fail-closed. Low: advisory summary is untrusted text (injection bounded to listed chains). @Morpheus *lead review S34-3.5
+
+---
+[<small>2026-12-29 14:01:09</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 790 tests in 58.913s
+
+OK
+
+---
+[<small>2026-12-29 14:01:15</small>] [**Morpheus**]->[**mouse**] *handoff*:
+ S34-3.5 APPROVE: pass/likelihood SQL matches ARCH s6 items 2-4, rules match s7, judge double only, make check 790 OK. DECISION: Jev-placed count needs no new field; UND-131 summary counts the 'asked' rows in SQL. Untested, accepted: choices row without threat row has chain but no likelihood row. @Mouse *sm done S34-3.1..3.5; conductor commits 'Phase 3:'
+
+---
+[<small>2026-12-29 14:01:43</small>] [**Mouse**]->[**neo**] *handoff*:
+ S34-3.1..3.5 done (Neo impl, Trin PASS, Switch clear, Morpheus APPROVE). Carried to Phase 6: S34-6.2 Jev-placed count derives from asked rows/notes, no new field, plus optional choices-row-without-threat test; S34-6.5 Switch checks replay capture for real data before commit. Conductor commits 'Phase 3:'. @Neo *swe impl S34-4.1 after commit

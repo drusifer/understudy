@@ -1,6 +1,7 @@
 import io
 
 from src.play.cli import main
+from tests.python.jev_double import JevDouble
 from tests.python.test_farm_patches import FARM, FarmCase, fix, host
 
 V31 = "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
@@ -61,7 +62,7 @@ class ThreatTests(FarmCase):
         files = self.files([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [bad])
         argv = ["run", str(FARM / "farm.yaml"), "--out", str(self.dir / "runs"), "--with", "today=2026-12-27",
                 *(arg for name, path in files.items() for arg in ("--with", f"{name}={path}"))]
-        self.assertEqual(main(argv, stdout=io.StringIO(), stderr=err), 1)
+        self.assertEqual(main(argv, make_jev=JevDouble, stdout=io.StringIO(), stderr=err), 1)
         self.assertIn("CVE-2099-0001", err.getvalue())
         self.assertIn("CVSS:3.1/AV:N", err.getvalue())
 
@@ -82,6 +83,6 @@ class ThreatTests(FarmCase):
         base = ["run", str(FARM / "farm.yaml"), "--out", str(self.dir / "runs"),
                 *(arg for name, path in files.items() for arg in ("--with", f"{name}={path}"))]
         err = io.StringIO()
-        self.assertEqual(main([*base, "--with", "today=27-12-2026"], stdout=io.StringIO(), stderr=err), 1)
+        self.assertEqual(main([*base, "--with", "today=27-12-2026"], make_jev=JevDouble, stdout=io.StringIO(), stderr=err), 1)
         self.assertIn("27-12-2026", err.getvalue())
         self.assertEqual(main([*base, "--with", "nosuch=1"], stdout=io.StringIO(), stderr=io.StringIO()), 2)

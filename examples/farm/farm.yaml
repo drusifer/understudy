@@ -1,10 +1,12 @@
 name: farm
 description: >
   Which patches does the farm owe? A patch is one source package on one node, upgraded to the highest fixed version
-  among the CVEs it fixes there. (Phase 1: the patches are written to patches.jsonl; scoring comes later.)
+  among the CVEs it fixes there. (So far: the patches, and the chance each CVE lands on each node; scoring comes later.)
+  mitigations.csv and chain_rules.csv are starting points to edit; controls.csv (what each node has, maturity 0 to 1)
+  and the optional choices.csv (your own chain for a CVE) are yours.
 
   Props you can set: --with hosts=<jsonl>  advisories=<jsonl>  threats=<jsonl>   (collect.sh writes hosts, advisories.py
-  writes advisories), kev_floor, unknown_epss, window_days, stale_days, and today=YYYY-MM-DD (the date the threat file's
+  writes advisories), controls=<csv>  choices=<csv>, kev_floor, unknown_epss, window_days, stale_days, and today=YYYY-MM-DD (the date the threat file's
   age is measured against; left out, today's date)
 
 stage:
@@ -46,7 +48,39 @@ stage:
       node: { required: true }
       loss: { type: number, min: 0 }
       replicas: { type: integer, min: 0 }
+  mitigations:                          # a starting point to edit: each mitigation and the ATT&CK tactic it covers (one row per tactic)
+    kind: file
+    path: mitigations.csv
+    columns:
+      mitigation: { required: true }
+      name: {}
+      tactic: { required: true }
+  controls:                             # what the owner has on each node: a mitigation and how mature it is (0 none to 1 complete)
+    kind: file
+    path: sample/controls.csv
+    columns:
+      node: { required: true }
+      mitigation: { required: true, in: mitigations.mitigation }
+      maturity: { required: true, type: number, min: 0, max: 1 }
+  chain_rules:                          # a starting point to edit: CVSS words (or *) to a chain of tactics joined by " > "
+    kind: file
+    path: chain_rules.csv
+    columns:
+      attack_vector: { required: true, values: [network, adjacent, local, physical, "*"] }
+      complexity: { required: true, values: [low, high, "*"] }
+      privileges: { required: true, values: [none, low, high, "*"] }
+      interaction: { required: true, values: [none, required, "*"] }
+      chain: { required: true }
+  choices:                              # the owner's own chain for a CVE; it always wins over the rules
+    kind: file
+    path: choices.csv
+    optional: true
+    columns:
+      cve: { required: true, unique: true }
+      chain: { required: true, in: chain_rules.chain }
   patches_file: { kind: file, path: patches.jsonl, access: write }   # interim sink, replaced when the report is written
+  likelihood_file: { kind: file, path: likelihood.jsonl, access: write }   # interim sink: each CVE on each node with its chain and chance
+  candidates_file: { kind: file, path: candidates.jsonl, access: write }   # interim sink: the chains offered for each CVE the rules leave open
   notes_file: { kind: file, path: notes.jsonl, access: write }       # interim sink, replaced by notes.txt
   unpatchable_file: { kind: file, path: unpatchable.jsonl, access: write }   # CVEs with no fix yet, on the nodes that have the package
 
@@ -64,6 +98,14 @@ scene:
     unpatchable_writer:
       do: { write: unpatchable_file }
       with: { from: unpatchable }
+      to: likelihood_writer
+    likelihood_writer:
+      do: { write: likelihood_file }
+      with: { from: likelihood }
+      to: candidates_writer
+    candidates_writer:
+      do: { write: candidates_file }
+      with: { from: candidates }
       to: done
     done:
       final: true
@@ -177,13 +219,155 @@ scene:
           FROM unfixed u JOIN threat_facts f ON f.cve = u.cve
           ORDER BY f.known_exploited DESC, f.epss DESC NULLS LAST, u.node, u.source, u.cve
 
-    # what the owner should know about the threat data: each CVE with no EPSS, and a file older than stale_days
-    notes:
+    # each CVE with a vector, its four CVSS metrics as words (v3.0, v3.1 and v4.0; v3 `R` and v4 `P`, `A` are all "required")
+    vectors:
       do: { map: { action: sql } }
       with:
         from: [threat_facts]
         columns:
           threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+        sql: |
+          SELECT cve,
+            CASE regexp_extract(cvss_vector, '/AV:([NALP])', 1)
+              WHEN 'N' THEN 'network' WHEN 'A' THEN 'adjacent' WHEN 'L' THEN 'local' WHEN 'P' THEN 'physical' END AS attack_vector,
+            CASE regexp_extract(cvss_vector, '/AC:([LH])', 1) WHEN 'L' THEN 'low' WHEN 'H' THEN 'high' END AS complexity,
+            CASE regexp_extract(cvss_vector, '/PR:([NLH])', 1) WHEN 'N' THEN 'none' WHEN 'L' THEN 'low' WHEN 'H' THEN 'high' END AS privileges,
+            CASE regexp_extract(cvss_vector, '/UI:([NRPA])', 1) WHEN 'N' THEN 'none' ELSE 'required' END AS interaction
+          FROM threat_facts WHERE cvss_vector IS NOT NULL ORDER BY cve
+
+    # the chains the rules read for each CVE: a rule row matches when each of its four fields is the CVE's word or `*`, and
+    # only the matches with the most fields that are not `*` count
+    readings:
+      do: { map: { action: sql } }
+      with:
+        from: [vectors, chain_rules]
+        columns:
+          vectors: { cve: text, attack_vector: text, complexity: text, privileges: text, interaction: text }
+        sql: |
+          WITH matched AS (
+            SELECT v.cve, r.chain,
+              CAST(r.attack_vector <> '*' AS INTEGER) + CAST(r.complexity <> '*' AS INTEGER)
+                + CAST(r.privileges <> '*' AS INTEGER) + CAST(r.interaction <> '*' AS INTEGER) AS fixed_fields
+            FROM vectors v JOIN chain_rules r
+              ON r.attack_vector IN (v.attack_vector, '*') AND r.complexity IN (v.complexity, '*')
+              AND r.privileges IN (v.privileges, '*') AND r.interaction IN (v.interaction, '*'))
+          SELECT DISTINCT cve, chain FROM matched
+          QUALIFY fixed_fields = max(fixed_fields) OVER (PARTITION BY cve)
+          ORDER BY cve, chain
+
+    # the CVEs the owner has not placed and the rules leave open (two or more chains read, or none), each with the chains
+    # to choose from: those read, else the chains of rules sharing its attack vector, else every chain in the table
+    candidates:
+      do: { map: { action: sql } }
+      with:
+        from: [vectors, readings, chain_rules, choices]
+        columns:
+          vectors: { cve: text, attack_vector: text, complexity: text, privileges: text, interaction: text }
+          readings: { cve: text, chain: text }
+        sql: |
+          WITH open_cves AS (SELECT * FROM vectors WHERE cve NOT IN (SELECT cve FROM choices)),
+          counts AS (SELECT cve, count(*) AS n FROM readings GROUP BY cve),
+          unread AS (SELECT cve, attack_vector FROM open_cves WHERE cve NOT IN (SELECT cve FROM counts)),
+          shared AS (SELECT u.cve, r.chain FROM unread u JOIN chain_rules r ON r.attack_vector IN (u.attack_vector, '*')),
+          whole AS (SELECT u.cve, r.chain FROM unread u CROSS JOIN chain_rules r WHERE u.cve NOT IN (SELECT cve FROM shared))
+          SELECT cve, chain FROM readings WHERE cve IN (SELECT cve FROM counts WHERE n > 1) AND cve NOT IN (SELECT cve FROM choices)
+          UNION SELECT cve, chain FROM shared
+          UNION SELECT cve, chain FROM whole
+          ORDER BY cve, chain
+
+    # the CVEs Jev is asked about, once each
+    ambiguous:
+      do: { map: { action: sql } }
+      with:
+        from: [candidates]
+        columns:
+          candidates: { cve: text, chain: text }
+        sql: SELECT DISTINCT cve FROM candidates ORDER BY cve
+
+    # what Jev is told of each of them: the CVE's id, its CVSS vector and its public advisory summary, nothing of the farm
+    facts:
+      do: { map: { action: sql } }
+      with:
+        from: [ambiguous, threat_facts, advisories]
+        columns:
+          ambiguous: { cve: text }
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+        sql: |
+          SELECT t.cve, t.cvss_vector AS vector, coalesce(any_value(a.summary), '') AS summary
+          FROM threat_facts t LEFT JOIN advisories a ON a.cve = t.cve
+          WHERE t.cve IN (SELECT cve FROM ambiguous)
+          GROUP BY t.cve, t.cvss_vector ORDER BY t.cve
+
+    # Jev chooses among the listed chains for each (a play of its own, once per CVE); it writes no chain of its own
+    asked:
+      do: { play: choose_chain.yaml }
+      each: ambiguous
+      with: { candidates: candidates, facts: facts }
+
+    # one chain for each CVE: the owner's choice, else the one chain the rules read, else the one Jev chose
+    chains:
+      do: { map: { action: sql } }
+      with:
+        from: [readings, choices, asked]
+        columns:
+          readings: { cve: text, chain: text }
+          asked: { cve: text, level: text, probability: number }
+        sql: |
+          SELECT cve, chain, 'owner' AS how FROM choices
+          UNION ALL
+          SELECT cve, any_value(chain), 'rule' FROM readings
+          WHERE cve NOT IN (SELECT cve FROM choices) GROUP BY cve HAVING count(*) = 1
+          UNION ALL
+          SELECT cve, level, 'jev' FROM asked
+          ORDER BY cve
+
+    # the best maturity on each tactic for each node that has controls (a tactic with no control is not here: it is 0)
+    strength:
+      do: { map: { action: sql } }
+      with:
+        from: [controls, mitigations]
+        sql: |
+          SELECT c.node, m.tactic, max(c.maturity) AS strength
+          FROM controls c JOIN mitigations m ON m.mitigation = c.mitigation
+          GROUP BY c.node, m.tactic ORDER BY c.node, m.tactic
+
+    # the chance each CVE lands on each node: freq x pass, pass = the product of (1 - strength) over the tactics of its
+    # chain; a CVE with no chain passes with chance 1
+    likelihood:
+      do: { map: { action: sql } }
+      with:
+        from: [versions, unfixed, threat_facts, chains, strength]
+        columns:
+          versions: { node: text, source: text, cve: text, side: text, version: text }
+          unfixed: { node: text, source: text, cve: text }
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+          chains: { cve: text, chain: text, how: text }
+          strength: { node: text, tactic: text, strength: number }
+        sql: |
+          WITH pairs AS (
+            SELECT DISTINCT node, cve FROM (SELECT node, cve FROM versions UNION ALL SELECT node, cve FROM unfixed)),
+          steps AS (
+            SELECT p.node, p.cve, trim(unnest(string_split(c.chain, '>'))) AS tactic
+            FROM pairs p JOIN chains c ON c.cve = p.cve),
+          passes AS (
+            SELECT s.node, s.cve, round(product(1 - coalesce(k.strength, 0)), 10) AS pass
+            FROM steps s LEFT JOIN strength k ON k.node = s.node AND k.tactic = s.tactic GROUP BY s.node, s.cve)
+          SELECT p.node, p.cve, c.chain, c.how, coalesce(a.pass, 1) AS pass,
+            round(f.freq * coalesce(a.pass, 1), 10) AS likelihood
+          FROM pairs p JOIN threat_facts f ON f.cve = p.cve
+            LEFT JOIN chains c ON c.cve = p.cve LEFT JOIN passes a ON a.node = p.node AND a.cve = p.cve
+          ORDER BY p.node, p.cve
+
+    # what the owner should know about the threat data: each CVE with no EPSS, and a file older than stale_days; and each
+    # node with no controls
+    notes:
+      do: { map: { action: sql } }
+      with:
+        from: [threat_facts, hosts, controls, asked, candidates]
+        columns:
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+          asked: { cve: text, level: text, probability: number }
+          candidates: { cve: text, chain: text }
         sql: |
           WITH today AS (SELECT CAST(COALESCE(NULLIF('{{ today | default('') }}', ''), CAST(current_date AS VARCHAR)) AS DATE) AS day),
           oldest AS (SELECT min(as_of) AS day FROM threat_facts),
@@ -193,5 +377,13 @@ scene:
             FROM threat_facts WHERE epss IS NULL
             UNION ALL
             SELECT 2, 'threats', 'the oldest threat data is from ' || oldest.day || ', more than {{ stale_days }} days before ' || today.day
-            FROM oldest, today WHERE oldest.day < today.day - {{ stale_days }})
+            FROM oldest, today WHERE oldest.day < today.day - {{ stale_days }}
+            UNION ALL
+            SELECT 3, node, 'no controls listed: every tactic is scored at maturity 0'
+            FROM (SELECT DISTINCT host AS node FROM hosts WHERE host NOT IN (SELECT node FROM controls))
+            UNION ALL
+            SELECT 4, a.cve, 'placed by Jev on ' || a.level || ' (offered: ' ||
+              (SELECT string_agg(c.chain, ' | ' ORDER BY c.chain) FROM candidates c WHERE c.cve = a.cve) ||
+              '); to keep it, add this CVE and chain to choices.csv'
+            FROM asked a)
           SELECT about, note FROM kinds ORDER BY kind, about
