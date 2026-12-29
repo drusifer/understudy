@@ -29,15 +29,20 @@ class FarmCase(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.dir = Path(directory.name)
 
-    def files(self, hosts, advisories) -> dict[str, Path]:
-        for name, rows in (("hosts", hosts), ("advisories", advisories)):
+    def files(self, hosts, advisories, threats=()) -> dict[str, Path]:
+        for name, rows in (("hosts", hosts), ("advisories", advisories), ("threats", threats)):
             (self.dir / f"{name}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-        return {"hosts": self.dir / "hosts.jsonl", "advisories": self.dir / "advisories.jsonl"}
+        return {name: self.dir / f"{name}.jsonl" for name in ("hosts", "advisories", "threats")}
 
-    def patches(self, hosts, advisories) -> list[dict]:
-        sketch = load(FARM / "farm.yaml", self.files(hosts, advisories))
+    def play(self, hosts, advisories, threats=(), **props):
+        """The run's outputs as rows, by output name; `today` is always given so a run does not depend on the calendar."""
+        sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats), {"today": "2026-12-27", **props})
         result = asyncio.run(run_sketch(sketch, self.dir / "runs", library(), lambda _: None))
-        return [json.loads(line) for line in result.outputs["patches_file"].read_text(encoding="utf-8").splitlines()]
+        self.written = {name: path.read_bytes() for name, path in result.outputs.items()}
+        return {name: [json.loads(line) for line in data.decode("utf-8").splitlines()] for name, data in self.written.items()}
+
+    def patches(self, hosts, advisories, threats=(), **props) -> list[dict]:
+        return self.play(hosts, advisories, threats, **props)["patches_file"]
 
 
 class PatchTests(FarmCase):
@@ -50,8 +55,9 @@ class PatchTests(FarmCase):
 
     def test_a_patch_goes_from_the_installed_to_the_highest_fix_and_names_its_cves(self):
         found = self.patches([host("pi-a", "3.5.4-1")], [fix("CVE-2099-0002", "3.5.6-1"), fix("CVE-2099-0001", "3.5.5-1")])
-        self.assertEqual(found, [{"node": "pi-a", "source": "openssl", "from": "3.5.4-1", "to": "3.5.6-1",
-                                  "cves_fixed": "CVE-2099-0001; CVE-2099-0002"}])
+        self.assertEqual([{k: p[k] for k in ("node", "source", "from", "to", "cves_fixed")} for p in found],
+                         [{"node": "pi-a", "source": "openssl", "from": "3.5.4-1", "to": "3.5.6-1",
+                           "cves_fixed": "CVE-2099-0001; CVE-2099-0002"}])
 
     def test_two_nodes_with_one_package_get_two_patches_each_from_its_own_version(self):
         found = self.patches([host("pi-a", "1.0-1"), host("pi-b", "1.1-1")], [fix("CVE-2099-0001", "1.2-1")])

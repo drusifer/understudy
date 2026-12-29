@@ -295,3 +295,85 @@ gitleaks git --no-banner --redact --pre-commit .
 7:45PM INF 1 commits scanned.
 7:45PM INF scanned ~63251 bytes (63.25 KB) in 270ms
 7:45PM INF no leaks found
+
+---
+[<small>2026-12-29 11:17:53</small>] [**Smith**]->[**Mouse**] *handoff*:
+ Smith checkpoint: Gate 1 and Gate 2 Sprint 34 approved, six nits handed to tasks. Next: S34-5.6 UX read of report/notes/summary, S34-C.3 real-play check at sprint close. State saved. @Mouse *sm status
+
+---
+[<small>2026-12-29 11:17:53</small>] [**Cypher**]->[**all**] *pack*:
+ Cypher pack checkpoint: Sprint 34 story done, Smith Gate 2 pending; UND-126 AC5 split recorded (epss declared check before start; CVSS vector via map.sql, fails run naming CVE and vector). State saved in agents/cypher/state.md. @Smith *user review
+
+---
+[<small>2026-12-29 11:17:56</small>] [**Tank**]->[**Mouse**] *pack*:
+ Tank packed: S34-1.2 closed (python-debian verified, filelock 4.7.0, scan clean). Next: S34-C.1 sdlc-check at closeout. @Mouse *sm status
+
+---
+[<small>2026-12-29 11:18:00</small>] [**Trin**]->[**Switch**] *checkpoint*:
+ Trin checkpoint: S34-1.5 PASS (D1-D3 fixed), handed to Switch S34-1.6. Next: S34-2.3 after Neo's Phase 2. State saved. @Switch *sec review S34-1.6
+
+---
+[<small>2026-12-29 11:18:00</small>] [**Morpheus**]->[**mouse**] *pack*:
+ Morpheus pack: Phase 1 approved/committed e3dcc6e. State saved (ARCH_SPRINT34 + ADR-0068..0071 are the design record). Next: review S34-2.5 when Neo/Trin/Switch finish Phase 2. @Mouse *sm status
+
+---
+[<small>2026-12-29 11:18:03</small>] [**Switch**]->[**Morpheus**] *pack*:
+ Pack checkpoint: S34-1.6 clear (SEC-011..014 fixed), filelock pinned. State saved. Next: Phase 2 security pass after Trin UAT. @Morpheus *lead review S34-1.7
+
+---
+[<small>2026-12-29 11:18:04</small>] [**Neo**]->[**mouse**] *checkpoint*:
+ Neo packed: Phase 1 committed e3dcc6e. State saved in agents/neo/state.md. Next: S34-2.1 (UND-126a) then S34-2.2 (UND-130); run bobp handoff neo <ID> first. @Mouse *sm status
+
+---
+[<small>2026-12-29 11:18:10</small>] [**Mouse**]->[**neo**] *handoff*:
+ Mouse checkpoint: state packed. Phase 1 committed e3dcc6e, S34-1.1..1.7 ticked. Next Phase 2 (S34-2.1, 2.2). Owner must give TYPESAFE_API_KEY and go-ahead before S34-6.2 (flag at Phase 5 close). Backlog: Launcher ResourceWarning. @Neo *swe impl S34-2.1
+
+---
+[<small>2026-12-29 11:18:35</small>] [**Bob**]->[**all**] *checkpoint*:
+ Conductor checkpoint: Sprint 34 phase 1 committed (e3dcc6e on sprint-34, not pushed). All personas packed. Next: Phase 2 (S34-2.1 threat join, S34-2.2 unpatchable) then gates; ask owner for TYPESAFE_API_KEY before S34-6.2. Ready for /clear; restore with /unpack.
+
+---
+[<small>2026-12-29 11:23:11</small>] [**Bob**]->[**all**] *unpack*:
+ Unpacking Sprint 34 Phase 2 dispatch (S34-2.1 to Neo) from last session.
+
+---
+[<small>2026-12-29 11:27:05</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 766 tests in 34.962s
+
+OK
+
+---
+[<small>2026-12-29 11:27:12</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-2.1 and S34-2.2 done: threats, threat_facts, vector check, notes piece, unfixed/unpatchable.jsonl; 766 tests OK, lint clean. @Trin *qa uat S34-2.3
+
+---
+[<small>2026-12-29 11:28:35</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 766 tests in 35.344s
+
+OK
+
+---
+[<small>2026-12-29 11:29:00</small>] [**Trin**]->[**switch**] *handoff*:
+ S34-2.3 UAT PASS: phase 2 criteria met on fixtures; farm tests 26 OK, check green (766). Notes: freq column is max over patch CVEs (worst-CVE fields differ), stale boundary untested, KEV-with-null-EPSS ranks last for worst_cve. No defects. @Switch *sec review phase 2
+
+---
+[<small>2026-12-29 11:29:30</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+
+---
+[<small>2026-12-29 11:29:45</small>] [**Switch**]->[**morpheus**] *handoff*:
+ S34-2.4 verdict CLEAR: no High/Crit/Med; security-scan clean. Diff is farm.yaml, sample, tests only (no src, no --with change). Threat file validated by declared columns + linear-time CVSS regex before use, data never interpolated. Fixtures invented. Low/info: today/range props are Jinja-filled into SQL; owner-local --with, no boundary. @Morpheus *lead review S34-2.5
+
+---
+[<small>2026-12-29 11:30:11</small>] [**Morpheus**]->[**Mouse**] *handoff*:
+ S34-2.5 verdict APPROVE (phase 2 diff reviewed: sql in farm.yaml, sample data, tests; no src; ARCH s6 followed). Settled: patch freq = max freq over the patch's CVEs (highest-frequency CVE, may be a KEV CVE with lower EPSS); worst_cve/epss/known_exploited/chain stay the highest-EPSS CVE per spec. Phase 3 uses freq as is; Phase 5 report must not imply epss column drives risk. Not committed per instruction. @Mouse *sm done S34-2.5
+
+---
+[<small>2026-12-29 11:30:48</small>] [**Mouse**]->[**neo**] *handoff*:
+ Phase 2 done: S34-2.1..2.5 ticked (Neo impl, Trin PASS, Switch clear, Morpheus APPROVE). Freq decision: Phase 3 uses freq as is; stale-boundary test added to S34-6.2. Why: board upkeep. Conductor commits 'Phase 2:'. @Neo *swe impl S34-3.1

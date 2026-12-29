@@ -132,3 +132,17 @@ Status: Completed (Sprint 33 launched).
 ## Update 2026-12-27 (story aligned to ARCH_SPRINT34 s12 deltas, decisions 16-20)
 - STORY_SPRINT34.md: status/size 31 pts (story 19, platform 12), six phases; declared columns table + output formats; Jev key/capture needed (no stop-listing); UND-126 split into 126 (1 pt) and 126b script (2 pts); AC edits for 125/127/128/129/131; Out of Scope = four approved platform additions; Smith's 3 nits done. Next: Smith Gate 2.
 - 2026-12-27: UND-126 AC5 reworded (vector shape checked by map.sql beat; declared columns check epss only); threats table cvss_vector is plain text. No other 'pattern' mention in the story.
+
+---
+## PACK 2026-12-29 (Cypher, Sprint 34)
+### Context
+- Sprint 34 = the farm vulnerability play (owner decisions 1-20 in `docs/sprints/OWNER_DECISIONS_FARM_PLAY.md`, closed). Story: `docs/sprints/STORY_SPRINT34.md` (UND-125..131 incl. 126b; 31 pts = story 19 + platform 12; six phases per `ARCH_SPRINT34.md` s10). Gate 1 rejected once (9 findings, fixed); revised again for ARCH s12 deltas; Smith Gate 2 pending.
+- Key story rules: report.csv/report.txt (16 fields, explicit `format:`), notes.txt for every default, Jev key or capture needed to run, `choices.csv` overrides, declared `columns:` validation refused before start (exit 2), `say` summary, costs per patch (known limit).
+- UND-126 AC5 split (done in the story, Morpheus's ask): a bad `epss` (not a number 0 to 1) is refused before start with the other input errors via declared columns; a malformed CVSS vector (v3.0/3.1/4.0, four metrics) is checked by a `map.sql` beat and fails the run (exit 1) naming the CVE and the vector. `pattern` column key was removed in Phase 1 (regex hang), so no `pattern` anywhere in the story. Verify the story says "exit 1" for the vector case: current AC5 says "fails the run" without the exit code; add "(exit 1)" if Smith/Morpheus want it explicit.
+### Current Task
+Story work complete; waiting on Smith Gate 2. No code written by me.
+### Next Steps
+1. Read `agents/CHAT.md` (last 10) and this file; open `docs/sprints/STORY_SPRINT34.md`.
+2. If Smith rejects Gate 2, fix his findings in the story only (Edit tool), re-handoff to `@Smith *user review`.
+3. Optionally add "(exit 1)" to UND-126 AC5 for the vector failure.
+4. After approval: Mouse plans (tasks S34-*), Neo implements; at close run `*pm launch`.

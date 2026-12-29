@@ -93,3 +93,22 @@ APPROVE with 5 fixes sent to Mouse (reboot_packages.csv; today = SQL CAST, no CL
 ---
 ## Sprint 34 Phase 1 review (S34-1.7) 2026-12-27
 APPROVE. FW-1 (stages_sql, sql.py), FW-3 (validate.py, check, cli, file/reader, schema, PLAYS.md), UND-125 (farm.yaml, sample, advisories.py) match ARCH; no farm words in src/play; new tests 63 in ~2 s. ARCH fixed: section 7 still said declared pattern (now SQL beat, run fails exit 1); recorded SEC-011 name rule, 20-problem cap, in: suggestion limits (20 values vs first 1000), CVSS-in-SQL; ADR-0068/0071 updated. Story delta for Cypher: UND-126 AC5 vector part = fails the run naming CVE and value (exit 1), not collected before start. Conductor commits Phase 1.
+
+---
+## PACK checkpoint (Sprint 34, after Phase 1)
+### Context
+- Sprint 34 = farm vulnerability play (branch sprint-34). Owner decisions 1-20 closed (docs/sprints/OWNER_DECISIONS_FARM_PLAY.md). Design: docs/sprints/ARCH_SPRINT34.md (formulas sec 6, chain sec 7, phases sec 10); ADR-0068..0071 Accepted. Platform: FW-1 map.sql+map.debian_rank, FW-2 `format:` on written files (absent = jsonl), FW-3 declared `columns:` validation (no `pattern`; names plain per SEC-011; 20-problem cap), FW-4 `say` action kind. Jev key/capture required (no unanswered:mark). Reboot list = reboot_packages.csv. Malformed `today` fails the SQL CAST (exit 1); malformed CVSS vector fails the run in a SQL beat. S34-6.2 needs owner key + go-ahead for one live Jev read.
+- Plan approved (S34-1.7 plan review fixes sent to Mouse). Board: agents/tasks/sprint-34/ (42 tasks, 8 phases).
+### Current Task
+- Phase 1 (FW-1, FW-3, UND-125) reviewed APPROVE and committed as e3dcc6e. Idle awaiting the Phase 2 review.
+### Next Steps
+1. On `*lead review S34-2.5` (UND-126a, UND-130): run `bobp handoff morpheus S34-2.5`; check farm.yaml threat beats against ARCH sec 6 item 1 (base, window, unknown_epss, stale note), vector-check beat, unpatchable order, notes piece, `--with today` handling; no farm words in src/play; tests small.
+2. Later: S34-3.5 (chain SQL vs sec 6 items 2-4 and sec 7; Jev facts carry only CVE id/vector/summary; missing-capture message), S34-4.5, S34-5.7, S34-6.6.
+3. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).
+
+---
+## Sprint 34 Phase 2 review (S34-2.5) 2026-12-29
+APPROVE (not committed; conductor commits `Phase 2:`). farm.yaml threats/unfixed/threat_facts/notes/unpatchable beats match ARCH sec 6 item 1; no src change; tests small. DECISION on `freq`: a patch's freq = max freq over its CVEs (the highest-frequency CVE, possibly a KEV CVE with lower EPSS); worst_cve/epss/known_exploited/chain stay the highest-EPSS CVE per ARCH sec 9 (spec). Phase 3 uses freq as is; Phase 5 report must not imply the epss column drives risk. Stale boundary (as_of = today - stale_days) untested: low, S34-6 may add.
+### Next Steps
+1. Later reviews: S34-3.5, S34-4.5, S34-5.7, S34-6.6 (run `bobp handoff morpheus <ID>`).
+2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).

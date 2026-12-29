@@ -91,3 +91,52 @@ sequenceDiagram
     Morpheus->>Mouse: "handoff"
     Note right of Morpheus: "S34-1.7 Phase 1 review:<br/>APPROVE, no fixes. Code<br/>matches ARCH, 63 new<br/>tests pass in ~2s, no<br/>farm words in src/play.<br/>Fixed ARCH sec 7<br/>(patter…"
 ```
+
+## 📅 2026-12-29
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Smith
+    participant Mouse
+    participant Cypher
+    participant All
+    participant Tank
+    participant Trin
+    participant Switch
+    participant Morpheus
+    participant Neo
+    participant Bob
+    Note over Smith,Bob: 📅 2026-12-29
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "Smith checkpoint: Gate 1<br/>and Gate 2 Sprint 34<br/>approved, six nits<br/>handed to tasks. Next:<br/>S34-5.6 UX read of<br/>report/notes/summary,<br/>S34-C.3 re…"
+    Cypher->>All: "pack"
+    Note right of Cypher: "Cypher pack checkpoint:<br/>Sprint 34 story done,<br/>Smith Gate 2 pending,<br/>UND-126 AC5 split<br/>recorded (epss declared<br/>check before start, CVSS<br/>vect…"
+    Tank->>Mouse: "pack"
+    Note right of Tank: "Tank packed: S34-1.2<br/>closed (python-debian<br/>verified, filelock<br/>4.7.0, scan clean).<br/>Next: S34-C.1 sdlc-check<br/>at closeout. @Mouse *sm<br/>status"
+    Trin->>Switch: "checkpoint"
+    Note right of Trin: "Trin checkpoint: S34-1.5<br/>PASS (D1-D3 fixed),<br/>handed to Switch<br/>S34-1.6. Next: S34-2.3<br/>after Neo's Phase 2.<br/>State saved. @Switch<br/>*sec review…"
+    Morpheus->>Mouse: "pack"
+    Note right of Morpheus: "Morpheus pack: Phase 1<br/>approved/committed<br/>e3dcc6e. State saved<br/>(ARCH_SPRINT34 +<br/>ADR-0068..0071 are the<br/>design record). Next:<br/>review S34-2.5…"
+    Switch->>Morpheus: "pack"
+    Note right of Switch: "Pack checkpoint: S34-1.6<br/>clear (SEC-011..014<br/>fixed), filelock pinned.<br/>State saved. Next: Phase<br/>2 security pass after<br/>Trin UAT. @Morpheus *l…"
+    Neo->>Mouse: "checkpoint"
+    Note right of Neo: "Neo packed: Phase 1<br/>committed e3dcc6e. State<br/>saved in<br/>agents/neo/state.md.<br/>Next: S34-2.1 (UND-126a)<br/>then S34-2.2 (UND-130),<br/>run bobp handof…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "Mouse checkpoint: state<br/>packed. Phase 1<br/>committed e3dcc6e,<br/>S34-1.1..1.7 ticked.<br/>Next Phase 2 (S34-2.1,<br/>2.2). Owner must give<br/>TYPESAFE_API_K…"
+    Bob->>All: "checkpoint"
+    Note right of Bob: "Conductor checkpoint:<br/>Sprint 34 phase 1<br/>committed (e3dcc6e on<br/>sprint-34, not pushed).<br/>All personas packed.<br/>Next: Phase 2 (S34-2.1<br/>threat jo…"
+    Bob->>All: "unpack"
+    Note right of Bob: "Unpacking Sprint 34<br/>Phase 2 dispatch<br/>(S34-2.1 to Neo) from<br/>last session."
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-2.1 and S34-2.2<br/>done: threats,<br/>threat_facts, vector<br/>check, notes piece, unfi<br/>xed/unpatchable.jsonl,<br/>766 tests OK, lint<br/>clean. @Trin *qa…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "S34-2.3 UAT PASS: phase<br/>2 criteria met on<br/>fixtures, farm tests 26<br/>OK, check green (766).<br/>Notes: freq column is<br/>max over patch CVEs<br/>(worst-C…"
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "S34-2.4 verdict CLEAR:<br/>no High/Crit/Med,<br/>security-scan clean.<br/>Diff is farm.yaml,<br/>sample, tests only (no<br/>src, no --with change).<br/>Threat file…"
+    Morpheus->>Mouse: "handoff"
+    Note right of Morpheus: "S34-2.5 verdict APPROVE<br/>(phase 2 diff reviewed:<br/>sql in farm.yaml, sample<br/>data, tests, no src,<br/>ARCH s6 followed).<br/>Settled: patch freq =<br/>max…"
+    Mouse->>Neo: "handoff"
+    Note right of Mouse: "Phase 2 done:<br/>S34-2.1..2.5 ticked (Neo<br/>impl, Trin PASS, Switch<br/>clear, Morpheus<br/>APPROVE). Freq decision:<br/>Phase 3 uses freq as is,<br/>stale-boun…"
+```

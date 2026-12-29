@@ -32,3 +32,9 @@ sdlc-check PASSED: distclean/install/check from clean exit 0 (689 tests); reinst
 ---
 ## S34-1.2 2026-12-27
 python-debian 1.1.1: lock consistent (install-py = uv sync --locked, twice, exit 0, lock/manifest hashes unchanged); licence GPL-2.0-or-later (recorded in docs/SDLC.md section 1); no required transitive deps (charset-normalizer is an unlocked optional extra). security-scan FAILS: filelock 4.2.6 has 30 advisories (fix 4.3.0), dev-only via pip-audit[filecache] -> cachecontrol; NOT caused by python-debian (pre-existing). Not fixed, returned to conductor: needs owner decision (upgrade filelock via lock-py, Switch/Tank) or accept with expiry. Next: resolve scan, then S34-1.3.
+
+---
+## PACK 2026-12-29 (S34-1.2 closed)
+Context: python-debian 1.1.1 verified (lock consistent, install idempotent, GPL-2.0-or-later, no required transitive deps; recorded in docs/SDLC.md). The filelock advisories were fixed by Switch (pinned 4.7.0); security-scan clean.
+Current Task: none open. S34-1.2 done.
+Next Steps (cold start): 1) read agents/CHAT.md tail and this file. 2) At Sprint 34 closeout run S34-C.1 sdlc-check: bobp make distclean, install, check from clean; second install leaves pyproject.toml/uv.lock unchanged; security-scan (deps changed); update Last verified in docs/SDLC.md. 3) Open owner question from S33: junit.xml tracked or ignored. 4) Hand off via bobp chat.

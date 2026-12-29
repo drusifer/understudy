@@ -106,3 +106,20 @@ Next: after Neo fixes D1/D2 re-run repro ($scratchpad g/q.yaml), then post @Swit
 
 ## S34-1.5 re-UAT 2026-12-27 - PASS
 D1-D3 fixed (pattern removed, refused by check as unknown key; JSONL bad lines per line, bare file name; missing vs blank apart). Repros q/p/cap/malformed/missing all as expected; 746 tests + lint green. Open note: ARCH FW-3 table and UND-126 AC5 still name `pattern` (CVSS vector); needs Morpheus/Mouse. Handed to Switch S34-1.6. ResourceWarning is test_launcher/runs.py:191, backlog.
+
+---
+## PACK 2026-12-29 (Sprint 34)
+### Context
+S34-1.5 Phase 1 UAT: PASS after Neo fixed D1-D3 (pattern removed from FW-3, JSONL per-line errors with bare file name, missing vs blank worded apart). UND-125 AC1-8, FW-1, FW-3 verified; 746 tests + lint green. Scratch repros in the session scratchpad (g/p.yaml, g/q.yaml, f/ farm copy). Open: ARCH FW-3 table and UND-126 AC5 still name `pattern` (Morpheus/Mouse). ResourceWarning is test_launcher/runs.py:191 (backlog). Never git stash or move the working tree; use git diff or scratchpad copies.
+### Current Task
+None active. S34-1.5 done; handed to @Switch *sec review S34-1.6.
+### Next Steps
+1. Wait for Neo's Phase 2 build, then run S34-2.3 (UAT for phase 2) via `bobp handoff trin S34-2.3`.
+2. Verify against the phase.md criteria with real runs and bad inputs; read messages as the farm owner; full gate once (`bobp make test`, `bobp make lint`).
+3. File defects with exact repro to Neo via bobp chat; on PASS hand off to Switch.
+
+## Sprint 34 Phase 2 UAT (S34-2.3) 2026-12-29 - PASS
+- Ran `bobp make test ARGS="test_farm_*.py"` (26 OK; ARGS is the discover -p pattern, no test-q target) and `bobp make check` (766 OK, lint and secrets clean). Ran the sample farm.yaml end to end (today=2026-12-27): patches, notes, unpatchable written.
+- Criteria checked: urgency ignored, KEV floor, missing threat row note, stale note, vector check naming CVE and value, bad EPSS refused with the other input errors (exit 2), bad `today` exit 1 naming the value, unknown `--with` exit 2, unpatchable order and split with patches, empty list is an empty file, same bytes on rerun.
+- Notes (not defects): `freq` is the largest freq among a patch's CVEs while epss/known_exploited are the worst CVE's (arch is silent; phase 3 must pick). Worst-CVE ordering puts a KEV CVE with null EPSS after a non-KEV one with any EPSS. Stale boundary (exactly stale_days) untested.
+- Next: @Switch *sec review phase 2, then @Morpheus *lead review (S34-2.4).

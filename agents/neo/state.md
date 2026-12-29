@@ -1,5 +1,17 @@
 # Neo State
 
+## PACK (2026-12-29) — cold-start summary, read this first
+### Context
+- Sprint 34 (branch sprint-34), the farm vulnerability play. Phase 1 is COMMITTED as e3dcc6e: FW-1 (`map.sql`, `map.debian_rank`, `src/play/stages_sql.py`), FW-3 (`src/play/validate.py`, `columns:` on read files; `pattern` key removed by owner ruling; run prints first 20 problems then `and N more`; "required but missing" vs "blank"; bad JSON line is its own problem), UND-125 (`examples/farm/farm.yaml` patches to interim `patches.jsonl`, `examples/farm/sample/{hosts,advisories}.jsonl`, `advisories.py` without urgency), SEC-011/012/013 fixes (plain names only in map.sql; staging `.stage-N.jsonl`; nesting is a problem line; capped `nearest`).
+- Owner rules: bobp make targets only (`bobp make test ARGS="<file pattern>"`, there is no test-q), Edit/Write only (never a script to edit files), tests first, small and fast, invented data only, no Jev/Chromium in tests, no back-compat shims, no commits unless asked.
+- Known not-ours: ResourceWarnings from test_launcher / `Launcher.start` pipes.
+### Current Task
+- None in progress. S34-2.1 (UND-126a) and S34-2.2 (UND-130) are next.
+### Next Steps (cold start)
+1. Run `bobp handoff neo S34-2.1` and follow it (extend farm.yaml with the `threats` file; the CVSS vector shape is checked in a `map.sql` beat, not a pattern).
+2. Then `bobp handoff neo S34-2.2` (UND-130, unpatchable list).
+3. Per task: tests first, focused tests, `bobp make lint`, one full `bobp make test`, save state, `bobp chat ... --persona Neo --cmd handoff --to trin`.
+
 ## Sprint 34 SEC-011/012/013 fixes (2026-12-27) — current
 - SEC-011: `sql.name_problem` (^[A-Za-z_][A-Za-z0-9_]*$) refuses piece names and column keys in `sql.load`/`table_columns`; staging files are `.stage-<n>.jsonl`, path quote-escaped; `check` refuses such names on a `map.sql` beat (`sql_names`); map.sql docstring corrected. SEC-012: RecursionError in a JSONL line is "is nested too deeply" (numbered_jsonl). SEC-013: `in:` "did you mean" only for the first 20 bad values and from the first 1000 valid ones (NEAREST_FOR/NEAREST_FROM in validate.py). Tests: +3 sql, +4 validate/check; lint green; full suite 752 OK.
 - Next: Switch re-review SEC-011; then Morpheus S34-1.7 / Trin as scheduled.
@@ -268,3 +280,6 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 
 ## Checkpoint 2026-12-25 (Sprint 33 C.2)
 - Wrote docs/sprints/CLOSEOUT_SPRINT33.md (before/after, stories, production changes, not-fixed list, process notes). 688 tests, 41 missed (99%), 15 flagged, 49.8 s, 17 slow. Uncommitted, board not ticked. Next: Trin `*qa uat C.2a`.
+
+## Checkpoint 2026-12-29 (Sprint 34 S34-2.1, S34-2.2 impl done)
+- farm.yaml: threats, workloads files; props kev_floor/unknown_epss/window_days/stale_days; today via --with. Beats: unfixed, threats_checked (error() on bad vector), threat_facts, due (worst_cve, epss, known_exploited, cvss_vector, freq), notes, unpatchable. Writers: patches.jsonl, notes.jsonl (interim), unpatchable.jsonl. Samples: threats.jsonl, workloads.csv. Tests: test_farm_threats.py, test_farm_unpatchable.py; full suite 766 OK, lint clean. Not committed, board not ticked. No test-q target exists: use bobp make test ARGS="test_farm*.py". Next: Trin UAT phase 2 (S34-2.3).

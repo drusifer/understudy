@@ -4,26 +4,26 @@ Keep this working-memory file current. Preserve exactly these three top-level se
 State Management Protocol in `agents/skills/bob-protocol/SKILL.md` for entry and exit steps.
 
 ## Context
-- **Recent decisions:** {decision and reason, or None}
-- **Key findings:** {finding and why it matters, or None}
-- **Important notes:** {relevant durable context, or None}
+- **Recent decisions:** Sprint 34: filelock pinned 4.7.0 in dev group (lock-only change; scan clean). S34-1.6 Phase 1 gate clear (no blocking findings).
+- **Key findings:** SEC-011 (Med, sql.load name/column injection before lockdown), SEC-012, SEC-013, SEC-014 (Low) all fixed and re-verified. map.sql lockdown (enable_external_access=false + lock_configuration + threads=1) holds against ATTACH/COPY/read_*/INSTALL/LOAD/SET/PRAGMA.
+- **Important notes:** Details in the dated sections below. Probe scripts live in the session scratchpad only. Risk acceptance is owner-only; src fixes go to Neo.
 
 ## Current Task
-- **Status:** {Not started | In progress | Waiting | Complete}
-- **Assigned to:** {persona}
-- **Started:** {YYYY-MM-DD or N/A}
-- **Description:** {one-sentence task, or No active task}
-- **Progress:** {completed work and remaining work}
-- **Blockers:** {blocker and needed action, or None}
-- **Consultations:** {persona and outcome, or None}
+- **Status:** Complete
+- **Assigned to:** Switch
+- **Started:** 2026-12-27
+- **Description:** Sprint 34 Phase 1 security gate (S34-1.6) and filelock advisory fix (S34-1.2).
+- **Progress:** Done; handed to Morpheus for *lead review S34-1.7.
+- **Blockers:** None
+- **Consultations:** Neo fixed SEC-011..013; coordinator fixed SEC-014.
 
 ## Next Steps
-- **Immediate next action:** {one concrete action, or None}
-- **Waiting on:** {person/event, or None}
-- **Planned work:** {ordered actions, or None}
+- **Immediate next action:** Phase 3 security pass when handed off. Phase 2 (S34-2.4) done: CLEAR, handed to Morpheus S34-2.5.
+- **Waiting on:** Morpheus S34-2.5 review.
+- **Planned work:** On Phase 2: run bobp handoff switch <task>, review diff, bobp make security-scan/secrets/lint, post verdict line and handoff to Morpheus.
 
 ---
-*Last updated: {YYYY-MM-DD}*
+*Last updated: 2026-12-29*
 
 ---
 ## Update 2026-11-01
@@ -64,6 +64,10 @@ filelock 4.2.6 -> 4.7.0 (30 advisories, dev group via pip-audit). Added "fileloc
 ---
 ## Sprint 34 S34-1.6 Phase 1 security gate 2026-12-27
 Verdict: No blocking findings. Lockdown (enable_external_access=false + lock_configuration + threads=1) held against ATTACH, COPY, read_csv/json/text, glob, http, INSTALL/LOAD httpfs, SET/RESET/PRAGMA, EXPORT/IMPORT, CREATE SECRET; multi-statement runs but is harmless. Findings (to Neo): SEC-011 Med: sql.load interpolates piece name and columns keys unescaped before lockdown (repro: name `x*') UNION ALL SELECT content FROM read_text('secret.txt') --` read a file; pre-existing, quoting incomplete; map.sql docstring "cannot read any file" overstated until fixed). SEC-012 Low: deeply nested JSONL line -> RecursionError. SEC-013 Low: validate.nearest quadratic (25s, 2000x20000). SEC-014 Low: collect.sh ssh host from file can start with "-" (use `ssh ... -- "$host"`), awk -v host mangles quotes/backslash/&; a compromised Pi can spoof host lines (Info). Info: SQL errors show run-dir path; no memory/size caps (advisories.py, files). validate.py runs no play-supplied regex (only constant patterns). advisories.py: fixed https URL, json.dumps output, safe. Deps scan/secrets clean. Next: Morpheus S34-1.7; re-review SEC-011 fix when Neo lands it.
+
+---
+## Sprint 34 S34-2.4 Phase 2 security gate 2026-12-29
+CLEAR. Diff: farm.yaml, sample threats/workloads, 3 test files; no src, no --with change. Threat file validated by declared columns and linear-time CVSS regex; values never interpolated into SQL. Fixtures invented. security-scan clean. Low/info: `today`, range/count props are Jinja-substituted into SQL text (owner-local --with, no trust boundary); optional later hardening: typed prop kind for date. Next: Morpheus S34-2.5.
 
 ---
 ## S34-1.6 re-review 2026-12-27

@@ -3,9 +3,15 @@ description: >
   Which patches does the farm owe? A patch is one source package on one node, upgraded to the highest fixed version
   among the CVEs it fixes there. (Phase 1: the patches are written to patches.jsonl; scoring comes later.)
 
-  Props you can set: --with hosts=<jsonl>  advisories=<jsonl>   (collect.sh writes hosts, advisories.py writes advisories)
+  Props you can set: --with hosts=<jsonl>  advisories=<jsonl>  threats=<jsonl>   (collect.sh writes hosts, advisories.py
+  writes advisories), kev_floor, unknown_epss, window_days, stale_days, and today=YYYY-MM-DD (the date the threat file's
+  age is measured against; left out, today's date)
 
 stage:
+  kev_floor: { kind: range, label: Least threat frequency of a known-exploited CVE, min: 0, max: 1, step: 0.05, default: 0.5 }
+  unknown_epss: { kind: range, label: Threat frequency of a CVE with no EPSS, min: 0, max: 0.01, step: 0.0001, default: 0.0001 }
+  window_days: { kind: count, label: Days the risk is counted over (EPSS is a 30-day chance), min: 1, max: 365, default: 30 }
+  stale_days: { kind: count, label: Days before the threat file is called stale, min: 1, max: 365, default: 7 }
   hosts:                                # one line per installed package on each node (collect.sh)
     kind: file
     path: sample/hosts.jsonl
@@ -23,7 +29,26 @@ stage:
       status: { required: true, values: [open, resolved] }
       fixed: {}                         # blank while open
       summary: {}
+  threats:                              # one line per CVE: EPSS, in CISA's known-exploited list or not, CVSS vector, date read
+    kind: file
+    path: sample/threats.jsonl
+    columns:
+      cve: { required: true, unique: true }
+      epss: { type: number, min: 0, max: 1 }
+      known_exploited: { type: boolean }
+      cvss_vector: {}                   # its shape is checked by the `threats_checked` beat
+      as_of: { type: date }
+  workloads:                            # what runs on each node (the owner writes it); a blank loss or replicas comes later
+    kind: file
+    path: sample/workloads.csv
+    columns:
+      workload: { required: true }
+      node: { required: true }
+      loss: { type: number, min: 0 }
+      replicas: { type: integer, min: 0 }
   patches_file: { kind: file, path: patches.jsonl, access: write }   # interim sink, replaced when the report is written
+  notes_file: { kind: file, path: notes.jsonl, access: write }       # interim sink, replaced by notes.txt
+  unpatchable_file: { kind: file, path: unpatchable.jsonl, access: write }   # CVEs with no fix yet, on the nodes that have the package
 
 scene:
   initial: patch_writer
@@ -31,6 +56,14 @@ scene:
     patch_writer:
       do: { write: patches_file }
       with: { from: due }
+      to: notes_writer
+    notes_writer:
+      do: { write: notes_file }
+      with: { from: notes }
+      to: unpatchable_writer
+    unpatchable_writer:
+      do: { write: unpatchable_file }
+      with: { from: unpatchable }
       to: done
     done:
       final: true
@@ -55,12 +88,58 @@ scene:
       do: { map: { action: debian_rank } }
       with: { from: versions, field: version, into: place, by: source }
 
-    # one patch for each package on each node that is behind any fix: from the installed version to the highest fix
+    # each open advisory (no fix yet), on each node that has the package installed; it is in no patch and no total
+    unfixed:
+      do: { map: { action: sql } }
+      with:
+        from: [hosts, advisories]
+        sql: |
+          SELECT DISTINCT h.host AS node, h.source, a.cve
+          FROM hosts h JOIN advisories a ON a.source = h.source
+          WHERE a.status = 'open' AND a.fixed IS NULL
+          ORDER BY node, source, cve
+
+    # the threat file with each CVSS vector checked: v3.0, v3.1 or v4.0, with attack vector, complexity, privileges and
+    # interaction in order (DuckDB's regular expressions run in time linear in the value); a blank vector is let through
+    threats_checked:
+      do: { map: { action: sql } }
+      with:
+        from: [threats]
+        sql: |
+          SELECT cve, epss, known_exploited, as_of,
+            CASE WHEN cvss_vector IS NULL OR regexp_matches(cvss_vector,
+                '^CVSS:3\.[01]/AV:[NALP]/AC:[LH]/PR:[NLH]/UI:[NR](/[A-Za-z]+:[A-Za-z]+)*$|^CVSS:4\.0/AV:[NALP]/AC:[LH]/AT:[NP]/PR:[NLH]/UI:[NPA](/[A-Za-z]+:[A-Za-z]+)*$')
+              THEN cvss_vector
+              ELSE error('threats: ' || cve || ' has a CVSS vector that is not v3.0, v3.1 or v4.0 with AV, AC, PR and UI: ' || cvss_vector)
+            END AS cvss_vector
+          FROM threats ORDER BY cve
+
+    # each CVE seen (with or without a fix), with its threat frequency: base = the larger of its EPSS and kev_floor (when
+    # known exploited), a CVE with no EPSS is at unknown_epss; freq = 1 - (1 - base)^(window_days / 30), base at 30 days
+    threat_facts:
+      do: { map: { action: sql } }
+      with:
+        from: [versions, unfixed, threats_checked]
+        columns:
+          versions: { node: text, source: text, cve: text, side: text, version: text }
+          unfixed: { node: text, source: text, cve: text }
+          threats_checked: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date }
+        sql: |
+          SELECT s.cve, t.epss, coalesce(t.known_exploited, false) AS known_exploited, t.cvss_vector, t.as_of,
+            round(1 - power(1 - greatest(coalesce(t.epss, {{ unknown_epss }}),
+              CASE WHEN t.known_exploited THEN {{ kev_floor }} ELSE 0 END), {{ window_days }} / 30.0), 10) AS freq
+          FROM (SELECT cve FROM versions UNION SELECT cve FROM unfixed) s LEFT JOIN threats_checked t ON t.cve = s.cve
+          ORDER BY s.cve
+
+    # one patch for each package on each node that is behind any fix: from the installed version to the highest fix;
+    # `worst_cve` has the highest EPSS (known exploited first on a tie, then the lowest id) and the row shows its threat
     due:
       do: { map: { action: sql } }
       with:
-        from: [ranked]
-        columns: { ranked: { node: text, source: text, cve: text, side: text, version: text, place: integer } }
+        from: [ranked, threat_facts]
+        columns:
+          ranked: { node: text, source: text, cve: text, side: text, version: text, place: integer }
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
         sql: |
           WITH each_cve AS (
             SELECT node, source, cve,
@@ -68,7 +147,51 @@ scene:
               max(place) FILTER (WHERE side = 'fixed') AS need,
               any_value(version) FILTER (WHERE side = 'installed') AS installed,
               any_value(version) FILTER (WHERE side = 'fixed') AS fixed
-            FROM ranked GROUP BY node, source, cve)
+            FROM ranked GROUP BY node, source, cve),
+          behind AS (
+            SELECT e.*, f.epss, f.known_exploited, f.cvss_vector, f.freq,
+              row_number() OVER (PARTITION BY e.node, e.source
+                ORDER BY f.epss DESC NULLS LAST, f.known_exploited DESC, e.cve) AS worst
+            FROM each_cve e JOIN threat_facts f ON f.cve = e.cve WHERE e.need > e.have)
           SELECT node, source, any_value(installed) AS "from", arg_max(fixed, need) AS "to",
-            string_agg(cve, '; ' ORDER BY cve) AS cves_fixed
-          FROM each_cve WHERE need > have GROUP BY node, source ORDER BY node, source
+            string_agg(cve, '; ' ORDER BY cve) AS cves_fixed,
+            any_value(cve) FILTER (WHERE worst = 1) AS worst_cve,
+            any_value(epss) FILTER (WHERE worst = 1) AS epss,
+            bool_or(known_exploited) FILTER (WHERE worst = 1) AS known_exploited,
+            any_value(cvss_vector) FILTER (WHERE worst = 1) AS cvss_vector,
+            max(freq) AS freq
+          FROM behind GROUP BY node, source ORDER BY node, source
+
+    # the CVEs with no fix, known exploited first, then EPSS high to low, node, source, CVE; each with the workloads on its node
+    unpatchable:
+      do: { map: { action: sql } }
+      with:
+        from: [unfixed, threat_facts, workloads]
+        columns:
+          unfixed: { node: text, source: text, cve: text }
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+        sql: |
+          SELECT u.node, u.source, u.cve, f.epss, f.known_exploited,
+            coalesce((SELECT list(DISTINCT w.workload ORDER BY w.workload) FROM workloads w WHERE w.node = u.node),
+              CAST([] AS VARCHAR[])) AS workloads
+          FROM unfixed u JOIN threat_facts f ON f.cve = u.cve
+          ORDER BY f.known_exploited DESC, f.epss DESC NULLS LAST, u.node, u.source, u.cve
+
+    # what the owner should know about the threat data: each CVE with no EPSS, and a file older than stale_days
+    notes:
+      do: { map: { action: sql } }
+      with:
+        from: [threat_facts]
+        columns:
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+        sql: |
+          WITH today AS (SELECT CAST(COALESCE(NULLIF('{{ today | default('') }}', ''), CAST(current_date AS VARCHAR)) AS DATE) AS day),
+          oldest AS (SELECT min(as_of) AS day FROM threat_facts),
+          kinds AS (
+            SELECT 1 AS kind, cve AS about,
+              'no EPSS: scored at ' || {{ unknown_epss }} || ' (unknown_epss) and no CVSS vector, so no attack chain' AS note
+            FROM threat_facts WHERE epss IS NULL
+            UNION ALL
+            SELECT 2, 'threats', 'the oldest threat data is from ' || oldest.day || ', more than {{ stale_days }} days before ' || today.day
+            FROM oldest, today WHERE oldest.day < today.day - {{ stale_days }})
+          SELECT about, note FROM kinds ORDER BY kind, about
