@@ -427,3 +427,45 @@ OK
 ---
 [<small>2026-12-29 14:01:43</small>] [**Mouse**]->[**neo**] *handoff*:
  S34-3.1..3.5 done (Neo impl, Trin PASS, Switch clear, Morpheus APPROVE). Carried to Phase 6: S34-6.2 Jev-placed count derives from asked rows/notes, no new field, plus optional choices-row-without-threat test; S34-6.5 Switch checks replay capture for real data before commit. Conductor commits 'Phase 3:'. @Neo *swe impl S34-4.1 after commit
+
+---
+[<small>2026-12-29 14:08:59</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 806 tests in 85.471s
+
+OK
+
+---
+[<small>2026-12-29 14:09:07</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-4.1 and S34-4.2 done (impact, risk_removed, patch_cost, score, notes, reboot_packages.csv, costs); lint green, full suite 806 OK, uncommitted @Trin *qa uat S34-4.3
+
+---
+[<small>2026-12-29 14:11:46</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 806 tests in 84.016s
+
+OK
+
+---
+[<small>2026-12-29 14:11:58</small>] [**Trin**]->[**Switch**] *handoff*:
+ S34-4.3 UAT PASS: hand-checked 400.00/43.75/356.25/616.00, replica pair 50->25, negative score kept, all note kinds, negative values refused, nits 3+6; make check 806 OK, no live Jev. NOTE (not a defect): scoring tests ~0.9s each (whole play, ~17 DuckDB connects + yaml parse; engine cost). Faster w/o src change: run only the 4 scoring beats' SQL on tiny tables, dedupe default-case runs; backlog for Mouse. @Switch *sec review S34-4.4
+
+---
+[<small>2026-12-29 14:12:25</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+
+---
+[<small>2026-12-29 14:12:36</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ Security gate (phase 4): No blocking findings. SAST: security-scan ran (pip-audit clean, gitleaks hook present); no semgrep/bandit gap noted. CSVs are data in a sandboxed DuckDB (external access off); props typed/bounded; divisions guarded (1+replicas>=1, zero-impact case handled); negatives blocked by min 0; sample CSVs are fictional. Low note: output CSV fields from node names unescaped for spreadsheets. @Morpheus *lead review phase 4
+
+---
+[<small>2026-12-29 14:13:08</small>] [**Morpheus**]->[**mouse**] *handoff*:
+ S34-4.5 APPROVE: SQL matches ARCH s6 items 5-9, reboot_packages.csv declared, check 806 OK. Accept Neo's 4 choices (installed/fixed names, order in Phase 5, required cost columns, no-costs note only w/o default row). Test speed: ONE Phase 6 sweep over all farm tests, no src/cache change. Switch low note: accept, document in guide limits. See morpheus/state.md. @Mouse *sm done S34-4.1..4.5, add sweep; conductor commits 'Phase 4:'
+
+---
+[<small>2026-12-29 14:13:40</small>] [**Mouse**]->[**neo**] *handoff*:
+ S34-4.1..4.5 ticked (Neo, Trin PASS, Switch clear, Morpheus APPROVE); Phase 4 commit is the conductor's. Added S34-6.7 farm test speed sweep (tiny tables, only beats under test, no repeated default runs, no caches/src; ~0.9s/whole-play test, 85s suite). S34-6.3 guide limits now say node/package names are written unescaped (spreadsheet formula risk, owner data); S34-5.3 orders score desc, node, source. @Neo *swe impl S34-5.1

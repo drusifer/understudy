@@ -41,10 +41,16 @@ class FarmCase(unittest.TestCase):
         found = {name: self.dir / f"{name}.jsonl" for name in ("hosts", "advisories", "threats")}
         known = (tables or {}).get("mitigations", [{"mitigation": "M1050"}])[0]["mitigation"]
         controls = [{"node": h["host"], "mitigation": known, "maturity": 0} for h in hosts]
-        for name, rows in {"controls": controls, **(tables or {})}.items():
+        nodes = sorted({h["host"] for h in hosts})
+        workloads = [{"workload": f"w-{n}", "node": n, "loss": 1000, "replicas": 0} for n in nodes]
+        costs = [{"node": "default", "downtime_per_hour": 0, "patch_hours": 0.5, "reboot_cost": 0}]
+        for name, rows in {"controls": controls, "workloads": workloads, "costs": costs, **(tables or {})}.items():
             path = found[name] = self.dir / f"{name}.csv"
             with path.open("w", encoding="utf-8", newline="") as out:
-                writer = csv.DictWriter(out, fieldnames=list(rows[0]) if rows else ["node", "mitigation", "maturity"])
+                header = {"workloads": ["workload", "node", "loss", "replicas"],
+                          "costs": ["node", "downtime_per_hour", "patch_hours", "reboot_cost"],
+                          "reboot_packages": ["source"]}.get(name, ["node", "mitigation", "maturity"])
+                writer = csv.DictWriter(out, fieldnames=list(rows[0]) if rows else header)
                 writer.writeheader()
                 writer.writerows(rows)
         return found

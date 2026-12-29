@@ -72,3 +72,7 @@ CLEAR. Diff: farm.yaml, sample threats/workloads, 3 test files; no src, no --wit
 ---
 ## S34-1.6 re-review 2026-12-27
 SEC-011 (names/columns limited to ^[A-Za-z_][A-Za-z0-9_]*$, counter-named stage file, path quote-escaped), SEC-012 ("is nested too deeply" sentence), SEC-013 (0.1s), SEC-014 (collect.sh host regex + `--`) all verified against original repros; lockdown probes unchanged. lint/secrets green. Verdict: No blocking findings; handed to Morpheus S34-1.7.
+
+---
+## S34-4.4 Phase 4 security gate 2026-12-29
+CLEAR. Diff: farm.yaml (impact/fixes/patch_risk/patch_cost/scored), reboot_packages.csv, sample costs.csv. CSVs load as typed columns (min 0, unique node) into the locked-down DuckDB; none interpolated into SQL. New props (default_loss, hours_per_patch, reboot_cost) are bounded count/range. Division safe: 1+replicas>=1; zero-impact branch handled; negatives blocked by min 0; risk_removed <= impact via 1-product(1-L). Samples fictional (pi-a/pi-b). security-scan clean. Low: node/workload names flow unescaped into output CSV (formula injection if opened in a spreadsheet); same owner-local trust as before. Next: Morpheus S34-4.5.

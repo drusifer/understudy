@@ -12,9 +12,8 @@ def resolved(cve, fixed, source="openssl"):
 
 class UnpatchableTests(FarmCase):
     def run_play(self, hosts, advisories, threats=(), workloads=()):
-        text = "workload,node,loss,replicas\n" + "".join(f"{w},{n},1,0\n" for n, w in workloads)
-        (self.dir / "workloads.csv").write_text(text, encoding="utf-8")
-        return self.play(hosts, advisories, threats, workloads=str(self.dir / "workloads.csv"))
+        rows = [{"workload": w, "node": n, "loss": 1, "replicas": 0} for n, w in workloads]
+        return self.play(hosts, advisories, threats, {"workloads": rows})
 
     def test_open_advisories_are_listed_for_each_node_with_the_package_known_exploited_then_epss_first(self):
         out = self.run_play(

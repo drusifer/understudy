@@ -59,8 +59,8 @@ class LikelihoodTests(ChainCase):
     def test_a_node_with_no_controls_scores_zero_on_every_tactic_and_is_named_in_the_notes(self):
         (row,), _, notes = self.chains(controls=[control("M1", 1, node="pi-b")])
         self.assertEqual(row["pass"], 1)
-        self.assertEqual([n["about"] for n in notes], ["pi-a"])
-        self.assertIn("no controls", notes[0]["note"])
+        (note,) = [n for n in notes if "no controls" in n["note"]]
+        self.assertEqual(note["about"], "pi-a")
 
     def test_a_cve_with_no_threat_row_has_no_chain_pass_one_and_the_unknown_frequency(self):
         (row,), candidates, _ = self.chains(threats=[], controls=[control("M1", 1)])

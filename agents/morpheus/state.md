@@ -119,3 +119,11 @@ APPROVE (not committed; conductor commits `Phase 3:`). farm.yaml chain beats mat
 ### Next Steps
 1. Later reviews: S34-4.5, S34-5.7, S34-6.6 (`bobp handoff morpheus <ID>`).
 2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).
+
+---
+## Sprint 34 Phase 4 review (S34-4.5) 2026-12-29
+APPROVE (not committed; conductor commits `Phase 4:`). Scoring SQL matches ARCH sec 6 items 5-9: P combined once per patch, round once to cents, cost from unrounded parts; reboot_packages.csv is the tenth stage file; make check 806 OK (Trin).
+DECISIONS: (1) internal installed/fixed names, from/to restored in `scored`: accept. (2) score-desc order and rank are the Phase 5 report: accept. (3) cost columns required: accept (fail fast). (4) no-costs note only when there is no default row: accept. (5) test speed (~0.9 s per whole-play test): ONE Phase 6 sweep over all farm tests (tiny tables, dedupe default runs, no src/cache change), not per phase. (6) Switch low note on formula-looking names in CSV output: accept, names are owner-supplied; state it in the guide's known limits, no escaping.
+### Next Steps
+1. Later reviews: S34-5.7, S34-6.6 (`bobp handoff morpheus <ID>`); Phase 5 must order by score desc, then node, source.
+2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).

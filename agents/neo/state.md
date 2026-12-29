@@ -1,5 +1,11 @@
 # Neo State
 
+## Sprint 34 Phase 4 S34-4.1 + S34-4.2 (2026-12-29) — current, uncommitted, board not ticked
+- Done: farm.yaml props `default_loss`, `hours_per_patch`, `reboot_cost` (labels say "for nodes with no costs row"); files `costs` (sample/costs.csv) and `reboot_packages` (examples/farm/reboot_packages.csv) = ten stage files; beats `impact`, `fixes`, `patch_risk`, `patch_cost`, `scored` (patch_writer now writes `scored`: adds impact, risk_removed, downtime, reboot, patch_cost, score; node/source order, ranking is phase 5); notes kinds 5-9 added. `due` columns renamed `installed`/`fixed` (map.sql column names must be plain, so `from`/`to` are aliased in `scored`).
+- Tests: tests/python/test_farm_scoring.py (16); FarmCase.files now defaults workloads and costs per host; unpatchable/chains tests adjusted. Lint green; full suite 806 OK.
+- Decisions: cost columns are `required` (blank refused); `default` costs row excluded from "not a host" note; the no-costs note only when no `default` row.
+- Next: Trin `*qa uat S34-4.3`.
+
 ## PACK (2026-12-29) — cold-start summary, read this first
 ### Context
 - Sprint 34 (branch sprint-34), the farm vulnerability play. Phase 1 is COMMITTED as e3dcc6e: FW-1 (`map.sql`, `map.debian_rank`, `src/play/stages_sql.py`), FW-3 (`src/play/validate.py`, `columns:` on read files; `pattern` key removed by owner ruling; run prints first 20 problems then `and N more`; "required but missing" vs "blank"; bad JSON line is its own problem), UND-125 (`examples/farm/farm.yaml` patches to interim `patches.jsonl`, `examples/farm/sample/{hosts,advisories}.jsonl`, `advisories.py` without urgency), SEC-011/012/013 fixes (plain names only in map.sql; staging `.stage-N.jsonl`; nesting is a problem line; capped `nearest`).

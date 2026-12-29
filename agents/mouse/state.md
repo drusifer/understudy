@@ -7,6 +7,7 @@
 - Backlog: pre-existing `ResourceWarning` from unclosed pipes in `Launcher.start` (`src/dashboard/runs.py:191`), seen in `tests/python/test_launcher.py`, recorded in `docs/BACKLOG.md` ("Found during Sprint 34"); not Sprint 34 work.
 ### Current Task
 - Board upkeep: Phase 1 done. Phase 2 done 2026-12-29: S34-2.1..2.5 ticked (Neo, Trin PASS, Switch clear, Morpheus APPROVE); commit `Phase 2:` is the conductor's. Freq decision: Phase 3 uses `freq` as is; stale-boundary test (and freq edge cases) added as a bullet in S34-6.2. Phase 3 (S34-3.1..3.5) is next.
+- 2026-12-29 update: Phases 3 and 4 done (S34-4.1..4.5 ticked; Phase 4 commit is the conductor's). New task S34-6.7 (Neo, farm test speed sweep, between 6.3 and 6.4). S34-6.3 limits add unescaped node/package names (formula risk); S34-5.3 orders by score desc, node, source. Phase 5 (S34-5.1..5.7) is next; at its close flag the TYPESAFE_API_KEY need for S34-6.2.
 ### Next Steps (cold start)
 1. Read this file, `agents/CHAT.md` tail, `bobp tasks`.
 2. Phase 2: conductor runs `bobp handoff neo S34-2.1 S34-2.2`, then Trin 2.3, Switch 2.4, Morpheus 2.5 (commit `Phase 2:`); tick tasks as gates report.

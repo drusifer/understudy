@@ -1,19 +1,24 @@
 name: farm
 description: >
   Which patches does the farm owe? A patch is one source package on one node, upgraded to the highest fixed version
-  among the CVEs it fixes there. (So far: the patches, and the chance each CVE lands on each node; scoring comes later.)
-  mitigations.csv and chain_rules.csv are starting points to edit; controls.csv (what each node has, maturity 0 to 1)
-  and the optional choices.csv (your own chain for a CVE) are yours.
+  among the CVEs it fixes there; each is scored as the dollar risk it removes minus what it costs to apply. (So far: the
+  patches with their scores; the ranked report comes later.) mitigations.csv, chain_rules.csv and reboot_packages.csv are
+  starting points to edit; controls.csv (what each node has, maturity 0 to 1), workloads.csv, costs.csv and the optional
+  choices.csv (your own chain for a CVE) are yours.
 
   Props you can set: --with hosts=<jsonl>  advisories=<jsonl>  threats=<jsonl>   (collect.sh writes hosts, advisories.py
-  writes advisories), controls=<csv>  choices=<csv>, kev_floor, unknown_epss, window_days, stale_days, and today=YYYY-MM-DD (the date the threat file's
-  age is measured against; left out, today's date)
+  writes advisories), controls=<csv>  workloads=<csv>  costs=<csv>  choices=<csv>, kev_floor, unknown_epss, window_days,
+  stale_days, default_loss, hours_per_patch, reboot_cost, and today=YYYY-MM-DD (the date the threat file's age is
+  measured against; left out, today's date)
 
 stage:
   kev_floor: { kind: range, label: Least threat frequency of a known-exploited CVE, min: 0, max: 1, step: 0.05, default: 0.5 }
   unknown_epss: { kind: range, label: Threat frequency of a CVE with no EPSS, min: 0, max: 0.01, step: 0.0001, default: 0.0001 }
   window_days: { kind: count, label: Days the risk is counted over (EPSS is a 30-day chance), min: 1, max: 365, default: 30 }
   stale_days: { kind: count, label: Days before the threat file is called stale, min: 1, max: 365, default: 7 }
+  default_loss: { kind: count, label: Dollar loss of a workload with no loss in the workloads file, min: 0, max: 1000000, default: 1000 }
+  hours_per_patch: { kind: range, label: Hours a patch takes for nodes with no costs row, min: 0, max: 24, step: 0.25, default: 0.5 }
+  reboot_cost: { kind: count, label: Dollar cost of a reboot for nodes with no costs row, min: 0, max: 1000000, default: 0 }
   hosts:                                # one line per installed package on each node (collect.sh)
     kind: file
     path: sample/hosts.jsonl
@@ -40,7 +45,7 @@ stage:
       known_exploited: { type: boolean }
       cvss_vector: {}                   # its shape is checked by the `threats_checked` beat
       as_of: { type: date }
-  workloads:                            # what runs on each node (the owner writes it); a blank loss or replicas comes later
+  workloads:                            # what runs on each node (the owner writes it); a blank loss is default_loss and a blank replicas is 0, each named in the notes
     kind: file
     path: sample/workloads.csv
     columns:
@@ -48,6 +53,19 @@ stage:
       node: { required: true }
       loss: { type: number, min: 0 }
       replicas: { type: integer, min: 0 }
+  costs:                                # what a patch costs on each node; a row named `default` serves the nodes with none of their own
+    kind: file
+    path: sample/costs.csv
+    columns:
+      node: { required: true, unique: true }
+      downtime_per_hour: { required: true, type: number, min: 0 }
+      patch_hours: { required: true, type: number, min: 0 }
+      reboot_cost: { required: true, type: number, min: 0 }
+  reboot_packages:                      # a starting point to edit: the source packages whose patch needs a reboot
+    kind: file
+    path: reboot_packages.csv
+    columns:
+      source: { required: true }
   mitigations:                          # a starting point to edit: each mitigation and the ATT&CK tactic it covers (one row per tactic)
     kind: file
     path: mitigations.csv
@@ -89,7 +107,7 @@ scene:
   beats:
     patch_writer:
       do: { write: patches_file }
-      with: { from: due }
+      with: { from: scored }
       to: notes_writer
     notes_writer:
       do: { write: notes_file }
@@ -195,7 +213,7 @@ scene:
               row_number() OVER (PARTITION BY e.node, e.source
                 ORDER BY f.epss DESC NULLS LAST, f.known_exploited DESC, e.cve) AS worst
             FROM each_cve e JOIN threat_facts f ON f.cve = e.cve WHERE e.need > e.have)
-          SELECT node, source, any_value(installed) AS "from", arg_max(fixed, need) AS "to",
+          SELECT node, source, any_value(installed) AS installed, arg_max(fixed, need) AS fixed,
             string_agg(cve, '; ' ORDER BY cve) AS cves_fixed,
             any_value(cve) FILTER (WHERE worst = 1) AS worst_cve,
             any_value(epss) FILTER (WHERE worst = 1) AS epss,
@@ -203,6 +221,94 @@ scene:
             any_value(cvss_vector) FILTER (WHERE worst = 1) AS cvss_vector,
             max(freq) AS freq
           FROM behind GROUP BY node, source ORDER BY node, source
+
+    # what each node can lose, and how much of its workloads a patch's downtime takes down: impact = the sum of the loss of
+    # its workloads (a blank loss is default_loss; none is 0); redundancy D = sum(share / (1 + replicas)), share = loss / impact
+    # (equal shares when impact is 0), and 1 for a node with no workloads
+    impact:
+      do: { map: { action: sql } }
+      with:
+        from: [hosts, workloads]
+        sql: |
+          WITH w AS (SELECT node, coalesce(loss, {{ default_loss }}) AS loss, coalesce(replicas, 0) AS replicas FROM workloads)
+          SELECT n.node, coalesce(sum(w.loss), 0) AS impact,
+            CASE WHEN count(w.node) = 0 THEN 1.0
+              WHEN sum(w.loss) = 0 THEN avg(1.0 / (1 + w.replicas))
+              ELSE sum(w.loss / (1 + w.replicas)) / sum(w.loss) END AS redundancy
+          FROM (SELECT DISTINCT host AS node FROM hosts) n LEFT JOIN w ON w.node = n.node
+          GROUP BY n.node ORDER BY n.node
+
+    # each CVE a patch fixes, with the chance it lands on the node
+    fixes:
+      do: { map: { action: sql } }
+      with:
+        from: [ranked, likelihood]
+        columns:
+          ranked: { node: text, source: text, cve: text, side: text, version: text, place: integer }
+          likelihood: { node: text, cve: text, chain: text, how: text, pass: number, likelihood: number }
+        sql: |
+          WITH each_cve AS (
+            SELECT node, source, cve,
+              max(place) FILTER (WHERE side = 'installed') AS have, max(place) FILTER (WHERE side = 'fixed') AS need
+            FROM ranked GROUP BY node, source, cve)
+          SELECT e.node, e.source, e.cve, l.likelihood
+          FROM each_cve e JOIN likelihood l ON l.node = e.node AND l.cve = e.cve
+          WHERE e.need > e.have ORDER BY e.node, e.source, e.cve
+
+    # the dollar risk a patch removes: P = 1 - product(1 - L) over the CVEs it fixes (at least one lands), so impact is
+    # counted once and risk_removed never passes it
+    patch_risk:
+      do: { map: { action: sql } }
+      with:
+        from: [fixes, impact]
+        columns:
+          fixes: { node: text, source: text, cve: text, likelihood: number }
+          impact: { node: text, impact: number, redundancy: number }
+        sql: |
+          SELECT f.node, f.source, any_value(i.impact) AS impact,
+            round((1 - product(1 - f.likelihood)) * any_value(i.impact), 2) AS risk_removed
+          FROM fixes f JOIN impact i ON i.node = f.node
+          GROUP BY f.node, f.source ORDER BY f.node, f.source
+
+    # the dollar cost of a patch: downtime = downtime_per_hour x patch_hours x redundancy, plus the reboot cost when the
+    # source is in reboot_packages; the node's own costs row, else `default`, else the props (and a note names the node)
+    patch_cost:
+      do: { map: { action: sql } }
+      with:
+        from: [due, impact, costs, reboot_packages]
+        columns:
+          due: { node: text, source: text }
+          impact: { node: text, impact: number, redundancy: number }
+        sql: |
+          WITH rate AS (
+            SELECT p.node, p.source, i.redundancy,
+              coalesce(own.downtime_per_hour, dflt.downtime_per_hour, 0) AS per_hour,
+              coalesce(own.patch_hours, dflt.patch_hours, {{ hours_per_patch }}) AS hours,
+              coalesce(own.reboot_cost, dflt.reboot_cost, {{ reboot_cost }}) AS reboot_rate
+            FROM due p JOIN impact i ON i.node = p.node
+              LEFT JOIN costs own ON own.node = p.node LEFT JOIN costs dflt ON dflt.node = 'default')
+          SELECT node, source, round(per_hour * hours * redundancy, 2) AS downtime,
+            CASE WHEN source IN (SELECT source FROM reboot_packages) THEN reboot_rate ELSE 0 END AS reboot,
+            round(per_hour * hours * redundancy
+              + CASE WHEN source IN (SELECT source FROM reboot_packages) THEN reboot_rate ELSE 0 END, 2) AS patch_cost
+          FROM rate ORDER BY node, source
+
+    # each patch with the risk it removes, what it costs and the difference; a negative score is still listed
+    scored:
+      do: { map: { action: sql } }
+      with:
+        from: [due, patch_risk, patch_cost]
+        columns:
+          due: { node: text, source: text, installed: text, fixed: text, cves_fixed: text, worst_cve: text, epss: number, known_exploited: boolean, cvss_vector: text, freq: number }
+          patch_risk: { node: text, source: text, impact: number, risk_removed: number }
+          patch_cost: { node: text, source: text, downtime: number, reboot: number, patch_cost: number }
+        sql: |
+          SELECT d.node, d.source, d.installed AS "from", d.fixed AS "to", d.cves_fixed, d.worst_cve, d.epss,
+            d.known_exploited, d.cvss_vector, d.freq, r.impact, r.risk_removed, c.downtime, c.reboot, c.patch_cost,
+            round(r.risk_removed - c.patch_cost, 2) AS score
+          FROM due d JOIN patch_risk r ON r.node = d.node AND r.source = d.source
+            JOIN patch_cost c ON c.node = d.node AND c.source = d.source
+          ORDER BY d.node, d.source
 
     # the CVEs with no fix, known exploited first, then EPSS high to low, node, source, CVE; each with the workloads on its node
     unpatchable:
@@ -363,7 +469,7 @@ scene:
     notes:
       do: { map: { action: sql } }
       with:
-        from: [threat_facts, hosts, controls, asked, candidates]
+        from: [threat_facts, hosts, controls, workloads, costs, asked, candidates]
         columns:
           threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
           asked: { cve: text, level: text, probability: number }
@@ -385,5 +491,23 @@ scene:
             SELECT 4, a.cve, 'placed by Jev on ' || a.level || ' (offered: ' ||
               (SELECT string_agg(c.chain, ' | ' ORDER BY c.chain) FROM candidates c WHERE c.cve = a.cve) ||
               '); to keep it, add this CVE and chain to choices.csv'
-            FROM asked a)
+            FROM asked a
+            UNION ALL
+            SELECT 5, workload || ' on ' || node, 'no loss: counted at {{ default_loss }} (default_loss)'
+            FROM workloads WHERE loss IS NULL
+            UNION ALL
+            SELECT 6, workload || ' on ' || node, 'no replicas: counted as 0'
+            FROM workloads WHERE replicas IS NULL
+            UNION ALL
+            SELECT 7, node, 'named in ' || string_agg(file, ' and ' ORDER BY file) || ' but not in the package export'
+            FROM (SELECT node, 'workloads' AS file FROM workloads UNION SELECT node, 'controls' FROM controls
+                  UNION SELECT node, 'costs' FROM costs WHERE node <> 'default')
+            WHERE node NOT IN (SELECT host FROM hosts) GROUP BY node
+            UNION ALL
+            SELECT 8, node, 'no workloads listed: impact 0, so no risk is removed here'
+            FROM (SELECT DISTINCT host AS node FROM hosts WHERE host NOT IN (SELECT node FROM workloads))
+            UNION ALL
+            SELECT 9, node, 'no costs row and no default row: costed from the hours_per_patch and reboot_cost props, downtime 0'
+            FROM (SELECT DISTINCT host AS node FROM hosts WHERE host NOT IN (SELECT node FROM costs))
+            WHERE 'default' NOT IN (SELECT node FROM costs))
           SELECT about, note FROM kinds ORDER BY kind, about
