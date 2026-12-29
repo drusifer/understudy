@@ -8,8 +8,9 @@ from src.jev import GatedJev, JevError
 from src.play.loader import children, source_children
 from src.play.model import Play
 from src.play.sources import jev as jev_source
-from src.play.sources.capture import CaptureStore, choose_replay, read_capture
+from src.play.sources.capture import CaptureStore, choose_replay, has_capture, read_capture
 from src.play.sources.file import read_rows
+from src.play.validate import typed_rows
 
 NAME_CHARS = 60  # the most of a level's name the log keeps
 MAX_LEVELS = 8  # the most levels of one Jev answer the log keeps
@@ -93,6 +94,8 @@ class Sources:
                 if source.config.get("optional") and name not in sketch.variables and not source.path.is_file():
                     self.announce(f"no {name}: {source.path} does not exist, so none are used")
                     self._read[key] = []
+                elif source.config.get("columns"):
+                    self._read[key] = typed_rows(source.path, source.config["columns"])
                 else:
                     self._read[key] = read_rows(source.path)
             elif source.kind == "stage":
@@ -128,6 +131,8 @@ class Sources:
         asked = jev_source.request(config, await self._state(sketch, config))
         digest = jev_source.request_hash(asked)
         if self.capture.replay_dir:
+            if not has_capture(self.capture.replay_dir, key):
+                raise JevError(f"{self.capture.replay_dir} has no capture of {key}; do a live run first")
             rows, meta = read_capture(self.capture.replay_dir, key)
             if meta["request_hash"] != digest:
                 self.stale = True

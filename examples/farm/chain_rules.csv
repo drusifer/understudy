@@ -1,0 +1,9 @@
+attack_vector,complexity,privileges,interaction,chain
+network,*,none,*,initial-access > execution
+network,*,low,*,initial-access > execution > privilege-escalation
+network,*,high,*,initial-access > execution > privilege-escalation
+adjacent,*,*,*,initial-access > execution
+local,*,*,none,execution > privilege-escalation
+local,*,*,required,initial-access > execution > privilege-escalation
+local,*,low,*,execution > privilege-escalation
+physical,*,*,*,initial-access > execution

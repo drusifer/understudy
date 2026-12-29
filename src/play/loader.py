@@ -130,7 +130,7 @@ def engine_view(path: Path, document: dict) -> dict:
         if piece.get("kind") != "file":
             continue
         if piece.get("access") == "write":
-            sinks[name] = piece["path"]
+            sinks[name] = {"file": piece["path"], "format": piece.get("format"), "columns": piece.get("columns")}
         else:
             sources[name] = {key: value for key, value in piece.items() if key != "access"}
     stage = document.get("stage") or {}
@@ -170,6 +170,8 @@ def _engine_do(do: dict) -> dict:
     ((kind, value),) = do.items()
     if kind == "write":
         return {"sink": {"name": value}}
+    if kind == "say":
+        return {"say": {"name": value}}
     if kind == "play":
         return {"sketch": {"file": value.removesuffix(".yaml")}}
     return dict(do)
@@ -301,7 +303,8 @@ def load(
         name=document["name"],
         description=document.get("description", "").strip(),
         sources={n: _source(n, v, base, given) for n, v in engine["sources"].items()},
-        sinks={n: Sink(n, v) for n, v in engine["sinks"].items()},
+        sinks={n: Sink(n, v["file"], v["format"], tuple(v["columns"]) if v["columns"] is not None else None)
+               for n, v in engine["sinks"].items()},
         outcomes={n: tuple(v) for n, v in document.get("outcomes", {}).items() if isinstance(v, list)},
         candidates={n: Candidates(v["from"], v["key"]) for n, v in document.get("outcomes", {}).items() if isinstance(v, dict)},
         data=document.get("data", {}),

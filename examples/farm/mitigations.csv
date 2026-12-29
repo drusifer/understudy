@@ -1,0 +1,13 @@
+mitigation,name,tactic
+M1050,Exploit Protection,execution
+M1051,Update Software,initial-access
+M1030,Network Segmentation,initial-access
+M1037,Filter Network Traffic,initial-access
+M1035,Limit Access to Resource over Network,initial-access
+M1042,Disable or Remove Feature or Program,initial-access
+M1048,Application Isolation and Sandboxing,execution
+M1038,Execution Prevention,execution
+M1026,Privileged Account Management,privilege-escalation
+M1018,User Account Management,privilege-escalation
+M1022,Restrict File and Directory Permissions,privilege-escalation
+M1040,Behavior Prevention on Endpoint,privilege-escalation

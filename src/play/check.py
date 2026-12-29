@@ -14,6 +14,9 @@ from src.play import conditions
 from src.play.loader import PlayError, bound_pieces, call_values, load, unused_variables
 from src.play.model import Play
 from src.play.registry import STAGES, Data, Source
+from src.play.sql import name_problem
+from src.play.tables import FORMATS
+from src.play.validate import declaration_problems
 from src.play.vocabulary import COMBINATORS, STAGE_TYPES, stage_of
 
 SHARE_TOLERANCE = 0.001
@@ -26,6 +29,7 @@ PATHS = (  # the engine's path -> the play's, applied in order
     (r"\.then$", ".to"),
     (r"\.with\.sources?\b", ".with.from"),
     (r"\.do\.sink\.name$", ".do.write"),
+    (r"\.do\.say\.name$", ".do.say"),
     (r"\.do\.sketch\.file$", ".do.play"),
 )
 
@@ -71,6 +75,7 @@ class _Checker:
         return path
 
     def run(self) -> list[str]:
+        self.sinks()
         self.sources()
         self.candidate_sources()
         self.segments()
@@ -83,7 +88,33 @@ class _Checker:
         """An optional stage file may be missing unless a path was given for it (`--with <name>=<file>`)."""
         return bool(source.config.get("optional")) and name not in self.sketch.variables
 
+    def sinks(self) -> None:
+        """A file written declares how it is written: `format:` (csv, text or jsonl) and, for csv and text, `columns:`."""
+        for name, sink in self.sketch.sinks.items():
+            at = f"stage.{name}"
+            if sink.format is not None and sink.format not in FORMATS:
+                self.problem(f"{at}.format", f"{sink.format!r} is not a format ({', '.join(FORMATS[:-1])} or {FORMATS[-1]})"
+                                             f"{_nearest(sink.format, FORMATS)}")
+            elif sink.format == "jsonl" and sink.columns is not None:
+                self.problem(f"{at}.columns", "format jsonl takes no `columns:`; it writes every field of each row")
+            elif sink.format in ("csv", "text") and sink.columns is None:
+                self.problem(f"{at}.columns", f"format {sink.format} needs `columns:`, the names to write in order")
+            elif sink.format is None and sink.columns is not None:
+                self.problem(f"{at}.columns", "`columns:` on a written file needs a `format:` (csv or text)")
+
+    def declarations(self) -> None:
+        """The `columns:` of the files read: a mapping of name to spec (a list of names is for a file written)."""
+        for name, source in self.sketch.sources.items():
+            if source.kind == "file" and isinstance(source.config.get("columns"), list):
+                self.problem(f"sources.{name}.columns", "a file read declares its columns by name (a mapping), not a list")
+        declared = {name: source.config["columns"] for name, source in self.sketch.sources.items()
+                    if source.kind == "file" and isinstance(source.config.get("columns"), dict) and source.config["columns"]}
+        for name, columns in declared.items():
+            for path, message in declaration_problems(columns, declared):
+                self.problem(f"sources.{name}.columns.{path}", message)
+
     def sources(self) -> None:
+        self.declarations()
         for name, source in self.sketch.sources.items():
             if name in self.bound:
                 continue
@@ -106,7 +137,7 @@ class _Checker:
         """A beat performed when read: only a library action (`map` or `reduce`), and it must not read itself."""
         at = f"sources.{name}"
         kind = next(iter(config["do"]))
-        if kind == "sink" or (kind == "sketch" and "each" not in config):
+        if kind in ("sink", "say") or (kind == "sketch" and "each" not in config):
             self.problem(f"{at}.do", "a beat without `to:` is a `map` or `reduce` action, a Jev question, or a play "
                                      "repeated with `each`; give it `to:` to put it in the scene's flow")
             return
@@ -253,6 +284,8 @@ class _Checker:
             named = (state.get("with") or {}).get("source")
             if named is not None:
                 self.readable(f"{at}.with.source", named)
+        elif kind == "say":
+            self.readable(f"{at}.do.say.name", target)
         elif kind == "sketch":
             self.subsketch(f"{at}.do.sketch.file", target, call_values(state), "each" in state)
         elif name not in STAGES:
@@ -262,6 +295,24 @@ class _Checker:
             self.stage_with(at, name, state.get("with", {}))
             if name == "reduce.blend":
                 self.blend(f"{at}.with", state["with"])
+            if name == "map.sql":
+                self.sql_names(f"{at}.with", state["with"])
+
+    def sql_names(self, at: str, given: dict) -> None:
+        """The pieces a `map.sql` reads, and the columns it declares, are written into its SQL: plain names only."""
+        pieces = given.get("sources", given.get("source", []))
+        for piece in pieces if isinstance(pieces, list) else [pieces]:
+            if isinstance(piece, str) and (problem := name_problem(piece)):
+                self.problem(f"{at}.from", f"piece {problem}")
+        for piece, declared in (given.get("columns") or {}).items():
+            for column in declared if isinstance(declared, list | dict) else []:
+                if problem := name_problem(column):
+                    self.problem(f"{at}.columns.{piece}", f"column {problem}")
+        for name, source in self.sketch.sources.items():
+            if source.kind == "file" and name in (pieces if isinstance(pieces, list) else [pieces]):
+                for column in source.config.get("columns") or {}:
+                    if problem := name_problem(column):
+                        self.problem(f"{at}.from", f"{name!r} declares column {problem}, which map.sql cannot read")
 
     def stage_with(self, at: str, name: str, given: dict) -> None:
         """The `with:` keys must be the parameters the stage's function declares (see `registry`)."""

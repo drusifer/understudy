@@ -1,30 +1,23 @@
-# Tank State
+# Agent State
 
 ## Context
-- Sprint 16 Phase 0 mechanism is approved by the owner (“proceed”, 2026-10-17) and Tank.
-- Toolchain is pinned: CPython 3.12.15, uv 0.13.0, SQLMesh 0.236.3, Python DuckDB 1.5.6, and `@duckdb/node-api` 1.5.6-r.1 (the published Node client build for DuckDB core 1.5.6).
-- Added project-local Python manifest/lock/environment, aggregate and language-specific Make targets, a synthetic SQLMesh→Node DuckDB→Python reopen probe, SDLC and README setup instructions. `clean` now preserves `build/build.out` for bobp capture.
-- Verified with `bobp make distclean`, fresh `bobp make install`, `bobp make check`, a second `bobp make install`, and `bobp make probe-etl`; all passed. Probe uses temporary synthetic data only. No household CSV was read or copied.
-- npm initially rejected unpublished `@duckdb/node-api@1.5.6`; pinned available `1.5.6-r.1` matching DuckDB core 1.5.6 and documented it.
-- No commit; SDLC requires a Morpheus-reviewed phase before committing. Worktree also contains sprint planning artifacts from earlier gates.
+- **Recent decisions:** Filelock advisories were fixed by Switch (pinned 4.7.0); security-scan is clean. python-debian 1.1.1 verified (S34-1.2): lock consistent, install idempotent, GPL-2.0-or-later, recorded in `docs/SDLC.md`.
+- **Key findings:** None open. Build-env, toolchain pins and verification history live in `docs/SDLC.md`.
+- **Important notes:** Open owner question from Sprint 33: keep `junit.xml` tracked, or untrack and ignore it. The `clean` target would delete `build/runs` (owner to decide).
 
 ## Current Task
-- **Status:** Complete — Sprint 16 Phase 0 setup/probe and sprint-close SDLC conformance check.
-- [x] Record the approved mechanism and exact published package versions.
-- [x] Add pinned Node/Python manifests, lockfiles, local environment, and `bobp make` targets.
-- [x] Update SDLC and README; verify clean install and repeated install.
-- [x] Verify synthetic SQLMesh CSV materialization and sequential Node write/Python reopen against the same DuckDB file.
-- [x] Run aggregate tests, lint, and secret scan through `bobp make check`.
-- [x] Sprint close: `bobp make distclean`, `bobp make install`, and `bobp make check` passed; a repeated install was idempotent. Updated `docs/SDLC.md` Last verified for Sprint 16 close.
+- **Status:** Waiting
+- **Assigned to:** Tank
+- **Started:** N/A
+- **Description:** No active task; S34-C.1 sdlc-check done 2026-12-29.
+- **Progress:** S34-1.2 and S34-C.1 complete (from-clean check exit 0, 849 tests; security-scan clean; SDLC.md Last verified updated).
+- **Blockers:** None
+- **Consultations:** None
 
 ## Next Steps
-1. Hand off to Oracle for Sprint 16 document grooming and chat report archive.
-2. Preserve private CSV data under ignored `build/runs/`; no household exports were read.
+- **Immediate next action:** None; Oracle grooms next.
+- **Waiting on:** Sprint 34 close (Oracle groom).
+- **Planned work:** Raise the `junit.xml` question with the owner; hand off via `bobp chat`.
 
 ---
-## Sprint 22 close 2026-11-01
-SDLC verified on a fresh clone; browser group and security-scan recorded in docs/SDLC.md. Open: clean target would delete build/runs (owner to decide).
-
----
-## Sprint 33 close 2026-12-25 (C.1)
-sdlc-check PASSED: distclean/install/check from clean exit 0 (689 tests); reinstall left manifest/lock unchanged; no dep change so no security-scan. test-coverage documented in docs/SDLC.md (pytest, pytest-cov already in dev group + uv.lock; via and gitleaks external). Open owner question: keep junit.xml tracked or untrack/ignore. Next: Oracle groom.
+*Last updated: 2026-12-29*

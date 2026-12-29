@@ -1,0 +1,5 @@
+{"host": "pi-a", "package": "libssl3t64", "source": "openssl", "version": "3.5.4-1~deb13u1"}
+{"host": "pi-a", "package": "openssl", "source": "openssl", "version": "3.5.4-1~deb13u1"}
+{"host": "pi-a", "package": "curl", "source": "curl", "version": "8.9.0-1"}
+{"host": "pi-b", "package": "libssl3t64", "source": "openssl", "version": "3.5.5-1~deb13u1"}
+{"host": "pi-b", "package": "curl", "source": "curl", "version": "1:8.2.0-1"}

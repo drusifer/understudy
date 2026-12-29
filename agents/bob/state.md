@@ -1,23 +1,35 @@
-# Bob State
+# Agent State
 
 ## Context
-- 2026-12-25 session (Bob as conductor): the owner asked to use the via coverage tool on the tests, then `/sprint` the cleanups. **Sprint 33 (Tier 2, testing quality) is complete and committed on branch `sprint-33`; NOT merged to main, NOT pushed.** Head `64a7e0b`; phases `d389554` (0), `5a68c1f` (1), `7c1274e` (2), `88cc5f9` (3), `066740a` (4), `e73bc3c` (5). Tree clean. `bobp make check`: 689 tests OK.
-- Result: missed statements 79 -> 41 (99%), flagged tests 30 -> 15, smelly asserts 9 -> 0, test time 65.4s -> 49.8s. Facts: `docs/sprints/CLOSEOUT_SPRINT33.md`, `RETRO_SPRINT33.md`; chat archived as `agents/chat_archive/CHAT_SPRINT33.md`.
-- Production changes (3): `languages=["en"]` at both dateparser call sites (non-English dates no longer parse), `seen` guard in `loader.unused_variables` (self-calling play no longer RecursionError), dead `on_empty` branch + `ON_EMPTY` removed. Everything else tests/docs/Makefile.
-- Makefile `test-coverage` is one step now: delete `.via/index.db*`, pytest with `--cov-context=test`, `via coverage report` (via 0.3.0's CLI dropped `import-contexts`; `report` re-indexes itself). The rm is a workaround for via keeping symbols of deleted files.
-- OWNER RULES learned this session (saved in memory): fail fast and fix the cause or ask, never work around ([[fail-fast-fix-root-cause]]); tests small and minimal: profile with a tool before explaining slowness, no caches, no production change for test speed except bugs/dead code/seams, many little tests, fakes OK if the real object is tested once, KISS ([[tests-small-and-minimal]]); Edit/Write tools only for file changes (personas slipped repeatedly: Morpheus, Mouse, Oracle, Smith: put it in every brief).
-- Workflow facts: board is per-task files under `agents/tasks/sprint-33/` (migrated from legacy single file; `bobp handoff <persona> <ids>` works). Subagents are spawned per task; the brief says to run `bobp handoff <persona> <ids>` themselves. Never run two instances of one persona; never overlap a clean rebuild with test runs.
-- Older (2026-10-22): evening example real-data research (TMDB + OMDb keys) paused awaiting owner; see git history of this file.
+- **Recent decisions:**
+  - Sprint 34 (Tier 1, the farm vulnerability play) is complete and committed on branch `sprint-34`, NOT merged, NOT pushed, NOT tagged. Head `b57e150`. Commits: phase 1 `e3dcc6e`, phase 2 `39a4b68`, phase 3 `1d56f1d`, phase 4 `e1281ae`, phase 5 `12e8a5a`, phase 6 `d2d1a52`, closeout `8141d4e`, launch decision `b57e150`. Base is `8e9c37e` (Sprint 33 merge on main).
+  - All gates passed (Trin, Switch, Smith, Morpheus; check 850 tests, test-coverage 99%). Cypher posted the launch decision (launch-ready) in CHAT.
+  - Owner approved live runs on 2026-12-29; key is in `~/.config/understudy/typesafe.env` (never print or read it). The one live read is captured in `examples/farm/sample/replay`.
+  - Conductor decisions this session: bad `--with today=` is refused early with exit 2 (not exit 1); sink path confinement, urllib apiKey redirect, and Smith's D2 to D5 plus wording go to backlog `BL-1`..`BL-8` in `agents/tasks/backlog/`.
+- **Key findings:**
+  - Design record: `docs/sprints/OWNER_DECISIONS_FARM_PLAY.md`, `STORY_SPRINT34.md`, `ARCH_SPRINT34.md`, ADR-0068..0071; guide `docs/FARM.md`. Board: `agents/tasks/sprint-34/` (S34-C.6 Cypher launch is the only open task; its tick waits on the owner's answer).
+  - Per-phase routine: Neo implements, Trin UAT, Switch security, Smith UX when output changes, Morpheus review, Mouse ticks, conductor commits with the Co-Authored-By trailer.
+- **Important notes:**
+  - Spawn or resume a persona per task with "run `bobp handoff <persona> <ids>` yourself". Resume by agent id with SendMessage only within a session (IDs do not survive /clear). One instance per persona at a time; parallel only when files do not overlap.
+  - Owner rules: one question at a time; decide simple things; Edit/Write only for file edits (Neo broke this three times; repeat it in every Neo brief); no back-compat shims; fail fast; tests small, no Jev or Chromium; public repo, invented data only; American spelling; never push without the owner's ask (`bobp make push MSG="..."`).
+  - All persona state.md files were groomed to the template on 2026-12-29. `bobp make test-coverage` rewrites tracked `junit.xml`; `git restore junit.xml` before committing.
 
 ## Current Task
-- Status: Sprint 33 launched; waiting on owner decisions.
-### Progress
-- [x] Sprint 33 phases 0-5, closeout (Tank, Neo, Trin, Oracle, Smith, Mouse retro, Cypher launch), chat report.
-- [ ] Owner decisions below.
+- **Status:** Waiting
+- **Assigned to:** Bob (conductor)
+- **Started:** 2026-12-25
+- **Description:** Sprint 34 launch: waiting for the owner's decisions on merge, push, tag and open questions.
+- **Progress:** All 8 phases done and committed; working tree clean at `b57e150`; personas packed and groomed.
+- **Blockers:** Owner decisions (below).
+- **Consultations:** None open.
 
 ## Next Steps
-1. Ask the owner, ONE question at a time, in this order: (a) UND-124: accept "no further change" for the remaining slow path-refusal tests? (b) `junit.xml` is tracked and rewritten by every coverage run: untrack + `.gitignore`? (c) silent unreadable date after English-only dates (`2 janvier 2026` skipped, exit 0, no message): add a summary line "N rows had an unreadable date"? (d) merge `sprint-33` into `main` and push: only via `bobp make push MSG="..."` (SDLC section 6), only when the owner asks.
-2. Backlog (docs/BACKLOG.md, "Found and not fixed in Sprint 33"): None-date TypeError in `stages_pair` date stages; `categorize_merchant.yaml` checked alone crashes with a StrictUndefined JSON TypeError; each-row child YAML re-parse (~36ms/row, leave); `household.yaml` parsed 5 times in a whole run (cause not traced); via stale symbols (owner is filing a via request; re-check whether the new via fixes it, then drop the `rm` in the Makefile).
-3. Check ADR-0066's rejected options in `docs/DECISIONS.md` (Oracle reconstructed them; Morpheus should confirm).
-4. Process proposals from the retro: block a phase commit while its Switch/Morpheus tasks are unticked; carry the owner's testing rules in every brief; print `via --version` in `test-coverage`.
-5. Older open thread: evening real-data example (owner obtains TMDB and OMDb keys), Sprint 16 ETL per `agents/morpheus/state.md`.
+- **Immediate next action:** After `/clear` and `/unpack`, ask the owner ONE question: merge `sprint-34` into `main`? (Pushing and tagging are separate questions, asked after.)
+- **Waiting on:** Owner answers.
+- **Planned work:**
+  1. Ask one at a time: merge to main; push (only via `bobp make push MSG="..."`); tag; an ADR for the reboot-list choice (now only in ARCH_SPRINT34.md and docs/FARM.md); keep `junit.xml` tracked or untrack and `.gitignore` it.
+  2. After the launch answer: Mouse ticks S34-C.6; Oracle runs `*ora report Sprint34` (resets CHAT.md, so only after the owner's launch).
+  3. Older owner items, only if convenient: UND-124 accept no further change; summary line for unreadable dates; evening real-data example (TMDB and OMDb keys), Sprint 16 ETL per `agents/morpheus/state.md`; backlog BL-1..BL-8 and the Launcher ResourceWarning.
+
+---
+*Last updated: 2026-12-29*

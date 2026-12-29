@@ -1,98 +1,28 @@
-# Trin State — Sprint 17 Phase 5
+# Trin State
 
 ## Context
-- User authorized proceeding with UAT and test-plan review, explicitly reinforcing test pyramid and lints.
-- Reviewed UND-54 AC1–5, current UAT plan, controller/CLI tests, Mouse state (stale Sprint 16; task.md remains current), and Oracle lesson about real-data sign conventions.
-- Expanded docs/sprints/UAT_PLAN_SPRINT17.md with a layer-by-layer coverage matrix and six Phase 5 cases. Unit/model coverage owns deterministic rules; existing real MCP/SQLMesh/DuckDB integration owns persistence and output; CLI process smoke owns imports/exit codes. Live Jev quality remains owner acceptance, not proven by doubles.
-- Added three fast CLI unit tests: option forwarding/success JSON with AsyncMock only at controller boundary, run-failure exit/error formatting, and real chmod 0555 preflight refusal before source validation. Added category-confidence assertion to the existing shared controller run; no new end-to-end success/scale scenarios.
-- First QA run passed 81 Python tests, no skips, 84.322s; existing 4,700-pair case ran in 18.40s. The Make target has no supported Python test filter, so existing integration/scale cases were necessarily repeated; future Tank task should add filtering. Prior unchanged 302 JS / 29 SQLMesh evidence was reused.
-- Configured `bobp make lint` passed 2026-10-27 22:52:14 (ESLint). Python has no configured linter. No new lint dependency or gate was added.
-- Important defect DEF-UND54-01 (Major): UND-54 AC4 forbids private output under data/ or tracked source folders. `_check_writable` in src/etl/controller.py:58 checks only directory and OS permissions. `--out <checkout>/src` is accepted by Python CLI. Both CLI and direct controller call this helper, so fix belongs in the common preflight.
-- Added failing UNIT reproduction in tests/python/test_etl_cli.py: test_output_in_a_tracked_source_directory_is_refused_without_starting_the_controller. Controller is an AsyncMock; no files are written into src. Actual exit0 vs expected2.
-- Final run: `bobp make test-py`, 82 tests in 84.444s, 81 pass/1 fail, no skips, 2026-10-27 22:54:36. Captured evidence at agents/trin/phase5_destination_regression.log. Scale case 18.29s.
-- judge-trace target is absent from Makefile/help (already noted by earlier sprint QA); no trace audit or UAT pass claimed. Further acceptance execution halted on the defect.
+- **Recent decisions:** Sprint 34 phases 1-5 UAT all PASS (S34-1.5 after D1-D3 fixes, 2.3, 3.3, 4.3, 5.4); detail lives in the task files, `agents/CHAT.md` and `docs/TEST_STRATEGY.md`. Phase 6 UAT (S34-6.4) comes after Neo's S34-6.7 sweep.
+- **Key findings:** Open notes, none blocking: scoring tests run about 0.9 s each (whole play per test; a faster shape is tiny invented tables on the four scoring beats, offered to Mouse as backlog); ResourceWarning at test_launcher/runs.py:191 (backlog); `HttpTest.setUp` calls `serve(...)` without host so it binds 0.0.0.0 (suggest `host="127.0.0.1"`); check does not refuse a missing sink format (no format = jsonl, so phase.md "missing" wording is relaxed); csv formula-leading names are a Morpheus decision.
+- **Important notes:** `bobp make test ARGS="test_farm_*.py"` takes ARGS as the discover -p pattern (no test-q target). Full gate is `bobp make check` (tests, lint, secrets). Never `git stash` or move the working tree; use `git diff` or scratchpad copies. No live Jev calls without owner approval; judge doubles only.
 
 ## Current Task
-- Status: Phase 5 UAT FAILED; QA investigation complete, targeted fix awaiting diagnosis confirmation per fix skill. Implementation remains uncommitted from prior turn.
-- No production code edits in this QA increment, no live Jev calls, private-data reads, commits, pushes or merges.
-- Modified this increment: tests/python/test_etl_cli.py (new unit coverage + failing regression), tests/python/test_controller.py (confidence assertion), docs/sprints/UAT_PLAN_SPRINT17.md, this state and chat artifacts. New captured log in agents/trin/. Preserve prior Phase 5 source/dependency/CLI/doc changes recorded in agents/neo/state.md.
-- QA does not approve task 5.2 or send a product pass to Smith/Morpheus while the regression fails.
+- **Status:** Done (PASS, 2026-12-29)
+- **Assigned to:** Trin
+- **Started:** 2026-12-29
+- **Description:** S34-6.4 Phase 6 UAT: PASS. Offline replay output equals tests/fixtures/farm (report.csv, notes.txt); farm tests 91 in 44 s; bobp make check green (849 tests 71 s, lint, gitleaks); no assertion lost in the sweep; three whole-run tests exist in test_farm_sample.py; no live Jev or network in the suite.
+- **Progress:** Phases 1-6 UAT signed off.
+- **Blockers:** None.
+- **Consultations:** None.
+
+## S34-C.2 (2026-12-29)
+- Acceptance PASS; check 849 tests green; test-coverage 848 pass + 1 timing fail (test_play_validate long-list <1 s, 1.05 s under ctrace), total 99% (53 of 3727 missed). E2E report hand-recomputed and matches. Defect D-A to Neo; Smith D1 open (message wording only).
+
+- Re-verify PASS: D1 and D-A fixed; check 850 OK; coverage 850 pass, 99% (53 missed). Note: shrunk 1000-value test no longer guards NEAREST_FROM cap (valid list equals the cap); NEAREST_FOR cap still guarded (uncapped ~21 s). junit.xml shows modified.
 
 ## Next Steps
-1. Neo obtains diagnosis confirmation as required by agents/skills/fix/SKILL.md before production edits: destination validation is missing, not a file-permission issue.
-2. Proposed fix: reject project data/ and tracked/unignored project output folders before source reads; keep build/ and explicit external output folders working; resolve symlinks. Add unit allowed/forbidden/symlink cases; do not multiply full pipeline runs for path rules.
-3. Verify the failing regression turns green through the project Makefile, then run the configured lints. Avoid repeating unchanged JS/model suites unless a relevant production change or required gate justifies it.
-4. Resume Trin UAT at UAT-UND-54-04. Execute one actual `bobp make run` missing-input refusal smoke (no Jev call) to close the Make front-door gap. Record results and remaining live-owner limitations. Address missing judge-trace tooling without claiming a trace audit occurred.
-5. On QA pass, checkpoint and hand off to Smith usability review and Morpheus phase review. Mouse owns task.md updates. No publishing without owner instruction.
+- **Immediate next action:** S34-C.2 re-verify PASS posted; hand to Mouse. (Older: Switch *sec review S34-6.5 done.)
+- **Waiting on:** Switch.
+- **Planned work:** 1. Verify against the phase.md criteria with real runs and bad inputs, reading messages as the farm owner. 2. Run `bobp make check` once. 3. File defects with exact repro to Neo via `bobp chat`. 4. On PASS hand off to Switch for the security review, then Morpheus for the phase review and commit.
 
 ---
-## Update 2026-11-01
-Wrote docs/TEST_STRATEGY.md (233 tests, 13 s, gates via bobp make check, known gaps). Next: Sprint 21 UAT plan after the fact; Sprint 22 UAT plan up front; probe SEC-001 fix.
-
----
-## Sprint 22 close 2026-11-01
-Sprint 22 UAT plan done (docs/sprints/UAT_PLAN_SPRINT22.md); browser check is test-browser. Next: UAT plan for Sprint 21 after the fact; probe SEC-002/005 expiries.
-
----
-## Sprint 33 Phase 0 UAT (Task 0.4) 2026-12-25 - PASS
-Commit d389554 scope: Makefile, six test files, STORY_ARCH_SPRINT33.md only; no src/, no junit.xml change (junit.xml is tracked since ccfd9ab, untouched), no secrets.
-Assertions: all seven hardenings strengthen (no weakening or removal). `checked == 60` is sound (4x4x4 grid minus 4 zero-weight points; comment explains); `len(wrong)==10`, `len(cases)==13` and `drawn == range(6)` are loop-ran guards, mildly brittle to table growth but intended. New `{"none": 1.0}` assertion and teens `assertIn` are real behaviour checks.
-Run: the six files pass (31, 10, 4, 15, 18, 17 tests) and `bobp make lint` passes. Full suite and coverage not rerun (Neo's 659 / 98% / 79 missed matches the existing .coverage: per-file misses sum to 79).
-Makefile test-coverage: rm index, via index, pytest cov, import-contexts, report; sane.
-Finding (doc, minor): STORY_ARCH_SPRINT33.md line 11 says the five target files are check 24, server 10, runs 7, chart 3, sql 3 = 47. The story tasks (lines 45-49) target check 24, file.py 4, sql 3, server 10, machine_runner 4 = 45. chart.py 3 and runs.py 7 are missed but not targeted; file.py and machine_runner.py are targeted but omitted from line 11. Real list: chart 3, runs 7, server 10, spending 2, jev 2, machine_runner 4, paths 1, blend 1, check 24, cli 5, conditions 1, control 1, inputs 2, loader 1, run 2, file 4, reader 3, sql 3, stages 3 = 79. Fix line 11 to the targeted set (Neo or Oracle, not blocking).
-
-
----
-## Sprint 33 Phase 1 UAT (Task 1.3) 2026-12-25 - PASS
-Diff: src/play/dates.py (new `LANGUAGES = ["en"]` with explanatory comment, used in `to_date`) and src/play/conditions.py (imports it, used in `when`); no tests/ change (git status clean for tests/); nothing removed. Rest is docs/board/state/CHAT.
-Behaviour (venv python): ISO, `01/02/2026` (month-first, 2026-01-02), `January 2, 2026` parse; condition reader parses `17:00` (2000-01-01 17:00), `2026-01-02`, `2026-01-02 19:30`. `"not a date"` returns None in 0.001 s (both paths, warm; findings measure 1.7 s before, 0.02 s test call after).
-What stops parsing: non-English date text. `janvier 2, 2026`, `2 janvier 2026`, `2 Januar 2026` return None with languages=["en"] and 2026-01-02 without it. Accepted by owner decision.
-Run: test_sketch_dates + test_sketch_check, both orders: 33 passed each (about 1.9 s). `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK).
-Findings doc: no leftover "no production file changed" claim; the line "nothing is changed" refers to the UND-124 audit and line 32 says it no longer applies to UND-122. UND-124 audit: the seven flagged tests, files and times (0.564-0.951) match the report; overlap labels are slow-overlap. Minor (non-blocking): the "Symbols covered" column (50,125,72,111,62,52,69) differs from the report's `cov` (52,134,80,120,69,52,69 for the same tests); pins 0.572/taxonomy 0.575 rows OK. Fix the numbers or label the column. No judgement on UND-124 approval (owner pending).
-Next: Switch *sec review 1.4, then Morpheus. Board not ticked, nothing committed.
-
-
----
-## Sprint 33 Phase 2 UAT (Task 2.3) 2026-12-25 - PASS
-Scope: tests/python/household_fragment.py, test_household.py, FINDINGS_SPRINT33_PHASE2.md; `git diff --stat -- src` empty (no production change; the two hotspots only reported, owner wants fast unit tests for them next).
-Assertions: diff has no assertion line removed or changed; only addClassCleanup, dead duplicate `cls.summary` removed (final `cls.summary` is still spend_total's, same value), and the cache.
-Leak check: `categorize` default path deep-copies the row; the shared JevDouble is returned uncopied but tests only read `.requests` (questions() builds a new list), and cache key is the merchant JSON so changed plan/jev/merchant is fresh. Six household files: normal, reversed, `-p no:randomly` 80 passed each (9.9 s); classes one at a time all pass; cross-file class combo passes. Minor risk: a future test mutating `double.requests` of a default answer would leak; note only.
-Audit table: counts match files (28 + 16 = 44; Ledger 16, Spending 5, TransferBasis 4, TwoStep 10, WhatTheHousehold 4, Export 2, NothingForReview 1, Missing 1, PathValue 1); six rows spot-checked OK. `bobp make lint` passes. Full suite/coverage not rerun (Neo: 659 OK, 25.0 s).
-Next: Switch *sec review 2.4.
-
-
----
-## Sprint 33 Phase 3 UAT (Task 3.3) 2026-12-25 - PASS
-Scope: eight new CheckTests in tests/python/test_sketch_check.py + FINDINGS_SPRINT33_PHASE3.md. `git diff --stat` shows no src/ file (only agents/ chat+state and the test file).
-Coverage (ctrace, this file only): lines 116, 145, 153-154, 177, 182, 195, 219, 231-232 no longer missed; check.py 312 stmts, 41 missed, 87% (findings doc says 68 -> 41, matches).
-Messages: every test asserts the beat path (e.g. scene.beats.write) plus the user-facing sentence; the two "nearest" tests also assert "did you mean '...'". None is a bare assertRaises.
-Mutation (scratch exec of a mutated check.py copy in the scratchpad, repo untouched, git status unchanged): changing the message or condition made the test fail for all 7 mutated tests (both/transitions, no-path, reduce condition, final-beat, segments, initial nearest-suffix, unknown-to nearest-suffix); unmutated control passed, so the harness is valid.
-Independence: file normal, `-p no:randomly`, reversed order each 36 passed (17 subtests); each of the seven new tests alone passes. `bobp make lint` passes. Full suite not rerun (Neo OK).
-Next: Switch *sec review 3.4. Nothing committed, board not ticked.
-
-
----
-## Sprint 33 Phase 4 UAT (Task 4.3) 2026-12-25 - PASS
-Src diff is exactly three changes: loader.py `unused_variables(..., seen: frozenset[Path])` guard, check.py `blend` on_empty branch + ON_EMPTY import deleted, vocabulary.py ON_EMPTY deleted. `grep -rn ON_EMPTY src tests examples` is empty (only docs: design + findings prose).
-Guard (a): self-call test fails on HEAD loader (RecursionError, scratch copy in the scratchpad `pre/`), passes with the guard; disabling the guard condition in a scratch copy fails it again. `seen` is an immutable frozenset rebuilt per call (`seen |= {...}` rebinds), so it is a path-based recursion stack, not a global visited set: diamond a->b,c->d reports d twice (via b and via c); play calling d twice reports d twice; x->y->x gives "play x.yaml calls itself", no crash. Only the back-edge of a cycle is skipped.
-(b)/(c): `on_empty: bogus` refused by schema at load (new test). `on_empty: skip|fail|fallback` each checked ok on a scratch coffee_week. CLI: `bin/understudy check` ok for tests/fixtures/coffee/coffee_week.yaml, examples/evening/evening.yaml, seating.yaml, and household.yaml with --with amex_account/since/monarch/amex. Child files check alone fail for missing inputs (categorize_merchant: StrictUndefined JSON TypeError, same on HEAD src; pre-existing, not Phase 4).
-Coverage (ctrace, this file): check.py 309 stmts, 26 missed, 92% (was 41). Matches the findings doc.
-Tests: 11 new (36 -> 47), not 12 as in the brief. No duplicates: missing-key / unknown-key / wrong-type are three different messages; forbid and leaf-row-key both hit the "not a declared outcome" helper from two call sites with different paths. Minor: the unknown-`with`-key test asserts no "did you mean", so it survives removal of `_nearest` (mutant lived); not a defect.
-Mutation (scratch): message/condition broken for 9 of 10 test-mutants, all failed; the one survivor is the note above.
-Independence: file normal, `-p no:randomly`, reversed ids, each of the 11 alone: 47 passed. `bobp make lint` passes. Full suite not rerun (Neo: 677 OK).
-Next: Switch *sec review 4.4. Nothing committed, board not ticked.
-
-
----
-## Sprint 33 Phase 5 UAT (Task 5.3) 2026-12-25 - PASS
-`git diff --stat -- src` empty. Coverage (ctrace, 21 related test files, 328 passed): machine_runner 58 stmts 0 missed (was 4), sql 24/0 (was 3), file 24/0 (was 4), server 230 stmts, 7 missed = lines 332-339 `serve_forever` (was 11 lines incl. 276-278; matches Neo's 8 lines). The four new files alone leave other lines missed (covered by other test files); target lines 70, 89-91, 14/16/18, 12/18/28-29, 276-278 are all hit.
-Assertions: each asserts message/status+body/recorded manifest (publish failure: status, failed_beat, error; stop: 200 + body + launcher got the run id; no id: 400 + {"problem": ...} + launcher never called).
-Server tests: temp project dirs, cache in temp `.understudy` (not the repo's), port 0, cleanups close the server (shutdown then server_close, LIFO). Finding (minor, pre-existing HttpTest.setUp, not new): `serve(...)` is called without host so it binds the 0.0.0.0 default, not 127.0.0.1; Neo's new tests inherit it. Suggest `host="127.0.0.1"` in setUp (Neo, not blocking) and Switch to note.
-Mutation (scratch copy tree in scratchpad `m/`, repo untouched): 6 of 6 killed: no-stage message, publish failed_beat, decimal->str, None-drop removed, blank-line skip removed, stop guard disabled.
-Independence: each file alone, new-files order and reverse (56 passed), each of the 11 new tests alone pass. `bobp make lint` passes. Full suite not rerun (Neo: 688 OK).
-Next: Switch *sec review 5.4. Nothing committed, board not ticked.
-
-
----
-## Sprint 33 Closeout verify (C.2a) 2026-12-25 - PASS after 8 corrections
-Verified CLOSEOUT_SPRINT33.md against report JSON (688 tests, 49.845 s, 15 flagged, slow 17 / 18.1 s / 36.3%, no smells) and coverage (3369 stmts, 41 missed, per-file table sums right, 34 other). src diff = dates, conditions, loader, check, vocabulary; Makefile diff matches; all six hashes exist. Corrected: baseline flagged (23, not 30), time 65.8, wall 75.8, slow 27/38.2 s (no source for 65.4, 30, 25-28), each-load 36 ms (not 26-36), household.yaml 5 parses is within the 28 household tests, via-request claim unsupported (reworded), Phase 2 process note (Switch ran late 02:27; Morpheus 2.5 not run), "three" production changes across five files. UND-124 pending and junit.xml notes present. Next: Tank *devops sdlc-check.
+*Last updated: 2026-12-29*

@@ -8,9 +8,11 @@ import argparse
 import asyncio
 import contextlib
 import errno
+import re
 import sys
 import threading
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 
 import src.play.stages  # noqa: F401 - importing it registers the stages
@@ -20,6 +22,7 @@ from src.dashboard.view import list_runs
 from src.dashboard.watch import Watch
 from src.jev import JevError, TypeSafeJev
 from src.paths import OutputPathError
+from src.play import validate
 from src.play.check import load_checked
 from src.play.loader import PlayError
 from src.play.registry import StageFn
@@ -28,7 +31,17 @@ from src.play.run import run_sketch
 from src.play.sources.capture import CaptureStore, ReplayError
 from src.play.sources.reader import Capture, needs_jev
 
+MOST_SHOWN = 20  # problems with a file's declared columns that a refused run prints before `and N more`
+DATE_NAMES = ("today",)  # `--with` names that carry a calendar date; a blank one means the day the run starts
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 DEFAULT_OUT = Path(".understudy/runs")  # git-ignored and private, beside the captures; `make clean` leaves it alone
+
+
+def _is_date(text: str) -> bool:
+    try:
+        return bool(DATE.fullmatch(text)) and bool(datetime.strptime(text, "%Y-%m-%d"))
+    except ValueError:
+        return False
 
 
 def _values(pairs: list[str]) -> dict[str, str]:
@@ -37,6 +50,8 @@ def _values(pairs: list[str]) -> dict[str, str]:
         name, separator, value = pair.partition("=")
         if not name or not separator:
             raise PlayError([f"--with needs <name>=<value>, not {pair!r}"])
+        if name in DATE_NAMES and value and not _is_date(value):
+            raise PlayError([f"{name} must be a date like 2026-12-27 (YYYY-MM-DD), not {value!r}"])
         values[name] = str(Path(value).resolve()) if value and not Path(value).is_absolute() and Path(value).is_file() else value
     return values
 
@@ -145,8 +160,7 @@ def main(  # noqa: PLR0911, PLR0913 - the command line's injection points
         return fail(message, 2)
 
     try:
-        sketch = load_checked(args.sketch, {}, _values(args.values))
-        _require_stop_beat(sketch, getattr(args, "stop_at", None))
+        sketch = _ready(args)
     except PlayError as error:
         for problem in error.problems[:-1]:
             stderr.write(f"understudy: {problem}\n")
@@ -175,6 +189,16 @@ def main(  # noqa: PLR0911, PLR0913 - the command line's injection points
             stdout.flush()
             hold_open()
             watch.close()
+
+
+def _ready(args):
+    """The play, loaded and checked; for `run` also with every file it reads valid (`columns:`). Raises `PlayError` listing
+    every problem."""
+    sketch = load_checked(args.sketch, {}, _values(args.values))
+    _require_stop_beat(sketch, getattr(args, "stop_at", None))
+    if args.command == "run" and (wrong := validate.problems(sketch)):
+        raise PlayError([*wrong[:MOST_SHOWN], *([f"and {len(wrong) - MOST_SHOWN} more"] if len(wrong) > MOST_SHOWN else [])])
+    return sketch
 
 
 def _needs_watch(args) -> str | None:
@@ -210,6 +234,8 @@ def _execute(args, plan, streams, watch) -> int:
         stderr.write(f"understudy: {str(error) or type(error).__name__}\n")
         return 1
     stdout.write(f"run: {result.directory.name}\nwatch it: understudy dashboard {args.out}\n")
+    for line in result.summary.get("say", []):
+        stdout.write(line + "\n")
     for path in result.outputs.values():  # the outputs and the outcome stay last: scripts read the last line
         stdout.write(f"wrote {path}\n")
     if result.outcome:

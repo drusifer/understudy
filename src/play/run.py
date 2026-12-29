@@ -18,12 +18,13 @@ from src.paths import ROOT, check_writable
 from src.play.control import Hold, write_control
 from src.play.loader import bound_pieces, child_path, children, load, read_template
 from src.play.machine import build_machine
-from src.play.model import Play
+from src.play.model import Play, Sink
 from src.play.plan import plan
 from src.play.profile import brief, profile
 from src.play.registry import StageFn
 from src.play.sources.capture import CaptureStore
 from src.play.sources.reader import Capture, Sources
+from src.play.tables import cell, render
 from src.play.vocabulary import NOTHING, stage_of
 
 
@@ -113,10 +114,10 @@ def _check_rows(rows) -> None:
         raise TypeError(f"a write writes rows, not {type(rows).__name__}")
 
 
-def _write_part(directory: Path, file: str, rows) -> None:
+def _write_part(directory: Path, sink: Sink, rows) -> None:
     _check_rows(rows)
-    lines = "".join(json.dumps(row, sort_keys=True) + "\n" for row in rows)
-    (directory / f"{file}.part").write_text(lines, encoding="utf-8")
+    text = render(rows, sink.format or "jsonl", list(sink.columns or []))
+    (directory / f"{sink.file}.part").write_text(text, encoding="utf-8", newline="")
 
 
 def _stage_function(state: dict, library: Mapping[str, StageFn]) -> StageFn:
@@ -211,7 +212,7 @@ async def _run_child(context: StageContext, library: Mapping[str, StageFn], reco
 def _action_of(state: dict) -> str:
     """What a beat does, in a few words, as the log and the diagram say it: `map.where`, `write:booking`, `play:seating.yaml`."""
     kind, target = stage_of(state)
-    return {"sink": f"write:{target}", "sketch": f"play:{target}.yaml"}.get(kind, f"{kind}.{target}")
+    return {"sink": f"write:{target}", "sketch": f"play:{target}.yaml", "say": f"say:{target}"}.get(kind, f"{kind}.{target}")
 
 
 def _stages(  # noqa: PLR0913 - a beat needs the play, the library, its context, the results, the record, where writes go
@@ -231,11 +232,19 @@ def _stages(  # noqa: PLR0913 - a beat needs the play, the library, its context,
                 named = state.get("with", {}).get("source")
                 rows = await context.read(named) if named else context.last
                 if written is None:
-                    _write_part(context.directory, sketch.sinks[target].file, rows)
+                    _write_part(context.directory, sketch.sinks[target], rows)
                 else:
                     _check_rows(rows)
                     written.setdefault(target, []).extend(rows)
                 record.detail(name, action=_action_of(state), read=context.reads, wrote={target: shape(rows, context.profiled)})
+                return rows
+            if kind == "say":
+                rows = await context.read(target)
+                if len(rows) != 1:
+                    raise ValueError(f"say {target}: the piece has {len(rows)} rows; it needs exactly one")
+                said = (f"{key.replace('_', ' ')}: {cell(value)}" for key, value in rows[0].items())
+                context.summary.setdefault("say", []).extend(said)
+                record.detail(name, action=_action_of(state), read=context.reads, wrote={})
                 return rows
             if kind == "sketch":
                 run = _run_each if "each" in state else _run_child

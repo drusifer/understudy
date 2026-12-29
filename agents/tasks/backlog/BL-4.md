@@ -1,0 +1,2 @@
+- [ ] **BL-4:** A run with nothing to patch still asks Jev to place a chain for a CVE that is in no patch, a wasted paid call (Smith S34-C.3 D3). Skip the Jev chain-placement beat when the unpatched list is empty. **L2**.
+  (*Owner: Neo | Level: L2 | Trace: Smith S34-C.3 D3 | Verification: a test on a nothing-to-patch run shows no Jev call is made; `bobp make test-q ARGS="-k farm"` passes; `bobp make lint` clean*)

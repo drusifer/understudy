@@ -2,7 +2,7 @@
 #
 # Adding a task: add a one-line target here with a `## description`; `bobp make help` lists them.
 
-.PHONY: help install lock install-py install-browser lock-py test test-py test-coverage test-browser lint check secrets security-scan security-scan-python hooks push run dashboard clean distclean
+.PHONY: help install lock install-py install-browser lock-py test test-py test-coverage test-browser lint lint-sh check secrets security-scan security-scan-python hooks push run dashboard clean distclean
 
 # Live targets (run) read API keys from .env (gitignored; `export NAME=value` lines);
 # test never does, so it can never reach a paid or networked service.
@@ -47,9 +47,16 @@ run: ## Run the understudy command: ARGS="run coffee_week.yaml" | "check coffee_
 dashboard: ## Serve the operations console over .understudy/runs on 0.0.0.0:4180 (ARGS="--port 4180 --plays examples")
 	@bin/understudy dashboard $(ARGS)
 
-lint: ## ruff over the Python
+lint: ## ruff over the Python, then shellcheck over the shell scripts
 	@test -x .venv/bin/ruff || { echo "No .venv - run 'bobp make install' first"; exit 1; }
 	.venv/bin/ruff check src tests
+	@$(MAKE) --no-print-directory lint-sh
+
+lint-sh: ## shellcheck over every shell script git knows (found by shebang, so a new script is covered)
+	@command -v shellcheck >/dev/null || { echo "shellcheck is not installed - 'sudo apt install shellcheck' or see https://github.com/koalaman/shellcheck#installing"; exit 1; }
+	@files=$$(git ls-files --cached --others --exclude-standard | while read -r f; do [ -f "$$f" ] && head -n 1 "$$f" | grep -qE '^#!.*(sh|bash)( |$$)' && echo "$$f"; done); \
+	echo "shellcheck: $$(echo $$files | wc -w) scripts"; \
+	shellcheck $$files
 
 secrets: ## gitleaks: every commit + uncommitted changes to tracked files
 	@command -v gitleaks >/dev/null || { echo "gitleaks is not installed - see https://github.com/gitleaks/gitleaks#installing"; exit 1; }

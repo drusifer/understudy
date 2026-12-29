@@ -1,0 +1,5 @@
+{"cve": "CVE-2099-0001", "source": "openssl", "status": "resolved", "fixed": "3.5.5-1~deb13u1", "summary": "invented"}
+{"cve": "CVE-2099-0002", "source": "openssl", "status": "resolved", "fixed": "3.5.5-1~deb13u2", "summary": "invented"}
+{"cve": "CVE-2099-0003", "source": "curl", "status": "open", "fixed": null, "summary": "invented, no fix yet"}
+{"cve": "CVE-2099-0004", "source": "nosuchpkg", "status": "resolved", "fixed": "1.0-1", "summary": "invented, no node has it"}
+{"cve": "CVE-2099-0005", "source": "curl", "status": "resolved", "fixed": "1:8.1.0-1", "summary": "invented, an epoch"}

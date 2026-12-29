@@ -1,0 +1,2 @@
+CVE-2099-0005  no EPSS: scored at 0.0001 (unknown_epss) and no CVSS vector, so no attack chain
+CVE-2099-0001  placed by Jev on initial-access > execution > privilege-escalation (offered: execution > privilege-escalation | initial-access > execution > privilege-escalation); to keep it, add this CVE and chain to choices.csv

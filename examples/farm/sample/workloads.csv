@@ -1,0 +1,4 @@
+workload,node,loss,replicas
+web,pi-a,1000,1
+db,pi-a,3000,0
+web,pi-b,1000,2

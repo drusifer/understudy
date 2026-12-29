@@ -1,0 +1,2 @@
+- [ ] **BL-8:** The shrunk timing test in `tests/python/test_play_validate.py` no longer guards the `NEAREST_FROM=1000` cap. Restore the guard with a valid list larger than 1000 and about 25 bad values, keeping the test small and fast. **L1**.
+  (*Owner: Neo | Level: L1 | Trace: Trin S34-C.2 gate defect D-A follow-up | Verification: `bobp make test-q ARGS="-k validate"` passes; the test fails if the cap is removed; `bobp make lint` clean*)

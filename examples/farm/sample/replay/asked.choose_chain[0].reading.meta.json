@@ -1,0 +1,8 @@
+{
+  "run_id": "run-20261229T213033-0b8cf370",
+  "source": "asked.choose_chain[0].reading",
+  "request_hash": "6d9848497c8287fd097df800fa3e1acd58c4b721d08f8757c839263d1f2a1347",
+  "captured_at": "2026-12-29T21:30:34+00:00",
+  "instructions": "Which of these attack chains does `cve` most likely follow? Each option is a chain of ATT&CK tactics, in order, from the first foothold to the last. Choose from the CVSS vector and the advisory summary.\n",
+  "levels_from_data": true
+}

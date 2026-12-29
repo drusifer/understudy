@@ -7,7 +7,7 @@ reads as `context.last` and what guards test. Counting and converting are DuckDB
 import math
 from difflib import get_close_matches
 
-from src.play import stages_pair, stages_rows  # noqa: F401 - importing them registers their stages
+from src.play import stages_pair, stages_rows, stages_sql  # noqa: F401 - importing them registers their stages
 from src.play.decide import decide_input
 from src.play.registry import Data, Source, stage
 from src.play.sql import query

@@ -1,5 +1,13 @@
 # Changelog
 
+## Sprint 34 — the farm play: which patches do you owe? (2026-12-29, branch `sprint-34`, not yet merged)
+
+- **A new play, `examples/farm/farm.yaml`:** from each node's installed packages, Debian's advisories and public threat data (EPSS, CISA's known-exploited list, the CVSS vector), it ranks every patch (one source package on one node) by dollar risk removed minus patch cost, and marks the break-even line. It writes `report.csv`, `report.txt`, `notes.txt` (every default applied) and `unpatchable.jsonl` (CVEs with no fix yet), and prints a summary. Guide: `docs/FARM.md`.
+- **Attack chains and controls:** each CVE's chain of ATT&CK tactics comes from the owner's `choices.csv`, else `chain_rules.csv`, else one bounded Jev choice among the listed chains (`choose_chain.yaml`, a play of its own; Jev sees the CVE id, vector and public summary only). The chance a CVE lands falls with the maturity (0 to 1) of the node's controls on each tactic.
+- **Three scripts make the inputs:** `collect.sh` (installed packages over ssh), `advisories.py` (Debian security tracker) and `threats.py` (EPSS, CISA, NVD).
+- **Platform:** declared columns on a stage file (`columns:` with `type`, `required`, `unique`, `min`, `max`, `in`, `values`, `default`), every problem from every file reported together before a run; a written file declares its `format`; a `say` action prints the summary; `map.debian_rank` orders Debian versions. A sample (invented hosts and CVEs) with one captured Jev answer runs offline: `understudy run examples/farm/farm.yaml --with today=2026-12-27 --replay=examples/farm/sample/replay`.
+- **Known limits (in the guide):** costs and cumulative risk are counted per patch, so patches on one node together cost less and remove less than the columns add up to; the `no choices` message is on screen only, not in `notes.txt`; node and package names are written unescaped (a name starting with `=`, `+`, `-` or `@` could run as a spreadsheet formula; the data is the owner's); the sample replay needs a fresh live read if the ambiguous CVE list or the `choose_chain` question changes.
+
 ## Sprint 33 — a suite that tells the owner more (2026-12-25, branch `sprint-33`, not yet merged)
 
 - **A tests-quality sprint:** 29 new small tests (659 to 688); missed statements 79 down to 41 (`check.py`, `sources/file.py`, `sql.py` and `machine_runner.py` now at zero; `dashboard/server.py` 10 down to 7, the rest is `serve_forever`, which has no seam by decision). The slowest tests fell from 1.8 s to 0.02 s; slow tests (over 0.5 s) 27 down to 17. `docs/sprints/CLOSEOUT_SPRINT33.md` has the before and after.

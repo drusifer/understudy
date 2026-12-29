@@ -10,6 +10,149 @@ ADR-0011 say "adapter" and "part"; since ADR-0011 those are `hooks.mjs` and `ske
 
 ---
 
+# ADR-0071: Input validation is declared on the stage file; a `say` action prints the summary; a missing Jev key stays an error
+
+*   **Status**: Accepted (owner decisions 18 to 20, 2026-12-27)
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-27
+*   **Related**: `docs/sprints/ARCH_SPRINT34.md` (FW-3, FW-4), UND-125 AC7, UND-126 AC5, UND-127 AC9, UND-128 AC6, ADR-0004, ADR-0005, ADR-0013
+
+## 1. Context and Problem Statement
+
+The farm play must report every bad input row at once. Today `map.complete`, `map.known` and `map.unique` are beats that stop at the first problem. The play also needs a printed summary, and had proposed running without a Jev key by marking unanswered CVEs.
+
+## 2. Decision Drivers
+
+* Input rules belong with the file they describe, not in hand-written checker beats; plain names, no `reduce`-named validation (owner).
+* All problems at once, before anything runs.
+* ADR-0005: exit 2 for a refusal before the run starts; no traceback.
+* "The play shouldn't run" without a Jev key: no guess, no partial mode (owner decision 20).
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| A `reduce.stop` gate over problem rows from audit beats | Small | Audits written in every play; "reduce" name confuses | Rejected (decision 18) |
+| `columns:` declared on the stage file, checked at run start | Rules sit with the file, shared with the `map.sql` table contract; existing plays unchanged | The schema, loader, `check` and the CLI learn it | Selected |
+| `each` with `unanswered: mark`, key optional | The play runs offline | A second mode; stops listing CVEs | Rejected (decision 20) |
+| A `reduce.say` printer | Small | Mislabelled kind | Rejected (decision 19) |
+| `do: { say: <piece> }`, its own action kind | Plain name, like `write` | A new kind in schema, vocabulary, loader, `check`, plan, run | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** a read file may declare `columns:` (name to `type`, `required`, `unique`, `min`, `max`, `in: <file>.<column>`, `values`, `default`). `understudy run` validates every such file after `check` and before the capture, collects every problem (file, line, field, why), prints one `understudy:` line each (at most 20, then `and N more`) and exits 2; a file with no `columns:` reads as today. `do: { say: <piece> }` prints each field of a one-row piece as `name: value` at the end of the run. A missing key or replay capture is refused as for any play with a Jev beat; a failed Jev read fails the run. `values` extends the owner's list by one key. (A `pattern` key was built and removed in Phase 1 UAT: a regular expression on untrusted values can hang a run; shapes are checked in `map.sql`.)
+
+### Consequences
+- **Expected benefit:** the rules are visible on the stage and documented there; other plays are unchanged.
+- **Costs or risks:** a farm run needs a key or capture even if no CVE is ambiguous; a pass-keyed capture goes stale if the ambiguous list changes (`choices.csv` is the durable override).
+
+---
+
+# ADR-0070: A play may write CSV and text files, with an explicit `format:`
+
+*   **Status**: Accepted (owner decision 17, 2026-12-27)
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-27
+*   **Related**: `docs/sprints/ARCH_SPRINT34.md` (FW-2), UND-129 AC1, DOMAIN invariant 8
+
+## 1. Context and Problem Statement
+
+Every written file is JSONL (`_write_part`). The farm report is a flat spreadsheet table (`report.csv`) with a readable twin (`report.txt`), plus `notes.txt`; an empty report must still carry its header, which rows alone cannot give.
+
+## 2. Decision Drivers
+
+* The 16 field names and their order are approved; the format was left open.
+* One writer per file, publish last, byte-identical reruns.
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Keep JSONL only | No change | Fails UND-129 AC1 | Rejected |
+| The extension picks the format | No new key | A name decides behavior silently (owner decision 17) | Rejected |
+| An explicit `format: csv`, `text` or `jsonl` on the written stage file, with `columns:` the ordered field names | Says what it does; the header survives an empty report | The schema and `check` learn `format` and `columns` | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** explicit `format:`, never inferred. No `format` is `jsonl`, as today. `csv`: header from `columns`, Python `csv` rules, null as an empty cell, booleans `true`/`false`. `text`: the same columns as an aligned table. `columns` is required by `csv` and `text` and refused with `jsonl`; `check` says so.
+
+### Consequences
+- **Expected benefit:** spreadsheet-ready output with no new dependency.
+- **Costs or risks:** the manifest's row count for a CSV must not count its header; a called play's written rows are still handed back as rows (the format applies only to a top-level file).
+
+---
+
+# ADR-0069: Debian versions are compared with python-debian
+
+*   **Status**: Accepted (owner decision 16, 2026-12-27; a new dependency through `docs/SDLC.md` section 4)
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-27
+*   **Related**: `docs/sprints/ARCH_SPRINT34.md` (FW-1), UND-125 AC5
+
+## 1. Context and Problem Statement
+
+A patch is due when the installed version is below a fixed version by Debian's rules (epoch first, tilde sorts before anything). The owner's rule: generic utilities come from established packages.
+
+## 2. Decision Drivers
+
+* Correct on epochs and tildes (a test pair is required).
+* No new heavy dependency on a Raspberry Pi; no numpy.
+* License compatible with the repository (GPL-3.0).
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| Hand-written comparison | No dependency | Breaks the owner's rule; easy to get wrong | Rejected |
+| python-debian (`debian.debian_support.Version`) | The Debian project's own implementation; GPL-2.0-or-later, compatible; pure Python (pulls `chardet`) | One dependency pair | Selected |
+| debian-inspector | Apache-2.0, pure Python | Less authoritative; same outcome | Fallback if python-debian's tree proves heavy |
+| A DuckDB Python function | Compare inside SQL | DuckDB 1.5.6 needs numpy for any Python function | Rejected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** python-debian, used by one small action `map.debian_rank` that gives each version its rank among the versions of its source package; SQL then compares plain integers. Neo edits `pyproject.toml`, runs `bobp make lock-py` and `bobp make install-py`, commits both files together, and `bobp make security-scan` passes before the phase closes.
+
+### Consequences
+- **Expected benefit:** correct ordering, tested once on tilde and epoch cases.
+- **Costs or risks:** two runtime packages added to the lock; any advisory against them is fixed or accepted with an expiry (SDLC section 5), not ignored.
+
+---
+
+# ADR-0068: One general `map.sql` action; the farm formulas live in the play
+
+*   **Status**: Accepted (owner decision 16, 2026-12-27)
+*   **Deciders**: owner, Morpheus
+*   **Date**: 2026-12-27
+*   **Related**: `docs/sprints/ARCH_SPRINT34.md` (FW-1, section 6), owner decisions 8 to 10 and 14 to 15, ADR-0060
+
+## 1. Context and Problem Statement
+
+The farm model needs products over tactic chains, a combined likelihood without double counting, group aggregates, ranks and running totals. `map.weigh` is a linear sum; no action multiplies or ranks. The story forbids assuming new platform features but also wants the owner able to read and edit the formulas.
+
+## 2. Decision Drivers
+
+* The platform stays general ("they know nothing about cinemas"); no CVE or patch words in `src/play`.
+* Formulas visible and editable in the play file.
+* Reproducible bytes; the output-path rule must hold for any new action.
+
+## 3. Considered Options
+
+| Option | Benefits | Costs / risks | Reason selected or rejected |
+|---|---|---|---|
+| One farm Python action per formula (`map.likelihood`, `map.patch_cost`, ...) | Typed, checked by `check` | Farm words in the platform; the owner cannot edit a formula without code | Rejected |
+| A small expression action (`map.compute`) plus group, product and rank actions | Each step tiny | Four or five actions, a new expression language | Rejected |
+| `map.sql`: one `SELECT` over named pieces, on the DuckDB the platform already uses | One action; formulas in YAML; joins, `product()`, windows and `string_agg` come with it | SQL is not checked by `understudy check`; file access must be shut off | Selected |
+
+## 4. Decision Outcome & Justification
+
+* **Chosen Option:** `map.sql` with `from: [pieces]` and `sql:`. A piece's table contract (names and types) comes from the `columns:` declared on its stage file (ADR-0071); a computed or possibly empty piece declares `columns:` on the beat, as names or name-to-type. `threads = 1` and an `ORDER BY` ending in a unique key make the output order reproducible. Piece and column names written into the SQL must be plain names (`[A-Za-z_][A-Za-z0-9_]*`, SEC-011), refused by `check` and again at run time. After the tables load the connection sets `enable_external_access = false` and locks its configuration, so the SQL cannot read, write or fetch anything. Every SELECT column is returned, nulls included.
+
+### Consequences
+- **Expected benefit:** one action serves the whole farm model and later plays; the farm formulas are the owner's to tune.
+- **Costs or risks:** a typo in SQL is found by the beat's fragment test, not by `check` (accepted debt: a later `check` could dry-run each query on empty tables).
+
+---
+
 # ADR-0067: Test answers are a written-out JSON fixture, not a cache
 
 *   **Status**: Accepted
