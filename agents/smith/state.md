@@ -13,12 +13,12 @@ State Management Protocol in `.agents/skills/bob-protocol/SKILL.md` for entry an
 - **Assigned to:** Smith
 - **Started:** 2026-12-29
 - **Description:** S34-C.3 sprint-close real-play check of the farm play.
-- **Progress:** Gates 1 and 2 and S34-5.6 done. C.3 not started.
+- **Progress:** Gates 1 and 2 and S34-5.6 done. C.3 done 2026-12-29: replay and broken-input run, verdict posted (approve; D1 bad `today` raw DuckDB error is the one to fix; D2-D6 minor). Run output in the session scratchpad.
 - **Blockers:** None.
 - **Consultations:** None
 
 ## Next Steps
-- **Immediate next action:** Run `examples/farm/farm.yaml` with `--replay=examples/farm/sample/replay` and `--with today=...`, and check nit 5 along with nits 1 to 4.
+- **Immediate next action:** C.3 closed 2026-12-29 (D1 and D6 re-verified, APPROVED; D2-D5 backlogged BL-3..BL-7, agreed). Next: S34-C.4 if assigned.
 - **Waiting on:** Nothing.
 - **Planned work:**
   1. Also run: bad inputs with several problems at once (exit 2, all listed), no key / no capture refusal, nothing-to-patch, unknown `--with` name, bad `today` format.

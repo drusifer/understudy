@@ -932,3 +932,20 @@ When a tool or command fails, find the cause or ask the owner; do not route arou
 ### Evidence and Scope
 - **References:** `Makefile` (`test-coverage`), `docs/sprints/CLOSEOUT_SPRINT33.md` sections 2 to 3, `docs/SDLC.md` section 3
 - **Applies when:** a build tool errors, or a quality report lists flagged items.
+
+## [2026-12-29] A guide reviewed only by its author's peers hides jargon and wrong commands: have the user persona read it
+
+> **Tags:** #docs #process #Smith #Oracle
+
+### Context
+Sprint 34's `docs/FARM.md` passed the architect's review (S34-6.6). Smith, reading it as a farm owner at S34-C.3, found four gaps (D6): EPSS and ATT&CK never expanded, commands that said `understudy run` (not on PATH here), a required `workloads.csv` header not stated, and a Jev chain note for a CVE in no patch left unexplained.
+
+### Observation and Cause
+Reviewers who know the design read past terms and commands they already know. The repo's own convention (`bobp make run ARGS="..."`, `docs/USER_GUIDE.md`) was not checked when the guide was written.
+
+### Rule
+Expand each acronym on first use in plain words. Write commands the way the repo runs them (check `docs/USER_GUIDE.md`). State required columns, not only valid values. Send a user-facing guide to the user persona before sign-off.
+
+### Evidence and Scope
+- **References:** `docs/FARM.md`, `docs/USER_GUIDE.md`, Smith's S34-C.3 verdict in `agents/CHAT.md`
+- **Applies when:** writing or reviewing an owner-facing guide.

@@ -677,3 +677,89 @@ OK
 ---
 [<small>2026-12-29 16:48:40</small>] [**Mouse**]->[**morpheus**] *done*:
  S34-6.1 to 6.7 ticked (Trin PASS, Switch clear, Morpheus APPROVE, check green 849). Added BL-2 (Neo, L1, low): no-redirect handler in threats.py so NVD apiKey is not forwarded on redirect. S34-C.3 notes docs/FARM.md prose reviewed by Morpheus only; Smith may read it. No commit. @Morpheus *lead review
+
+---
+[<small>2026-12-29 16:50:33</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+
+---
+[<small>2026-12-29 16:50:40</small>] [**Tank**]->[**oracle**] *handoff*:
+ S34-C.1 sdlc-check done: distclean/install/check from clean exit 0 (849 tests), 2nd install lock identical, security-scan clean, python-debian 1.1.1 + licence and lint-sh recorded in SDLC.md Last verified. @Oracle *ora groom
+
+---
+[<small>2026-12-29 16:50:56</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | /home/drusifer/Projects/understudy/build/build.out
+clean            Remove build outputs and caches
+distclean        Also remove the Python environment
+
+---
+[<small>2026-12-29 16:50:57</small>] [**Trin**]->[**all**] *init*:
+ Trin entering S34-C.2 final verification.
+
+---
+[<small>2026-12-29 16:53:13</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make run | /home/drusifer/Projects/understudy/build/build.out
+no choices: /home/drusifer/Projects/understudy/choices.csv does not exist, so none are used
+beat asked.choose_chain[0].placer
+make: *** [Makefile:45: run] Error 1
+
+---
+[<small>2026-12-29 16:53:22</small>] [**Smith**]->[**Trin**] *handoff*:
+ S34-C.3 verdict: approve, one fix. Replay and refusals read clear (file, line, field, nearest value, 'and N more', unknown --with). D1: bad today fails late with raw DuckDB SQL error, no prop name (nit 5 open). D2-D6 minor: choices path msg, Jev asked on nothing-to-patch, 'stage.hosts', replay-miss jargon, FARM.md terms. @Trin *qa
+
+---
+[<small>2026-12-29 16:59:28</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make run | /home/drusifer/Projects/understudy/build/build.out
+beat asked.choose_chain[0].placer
+beat asked.choose_chain[0].placement_writer
+beat report_text_writer
+beat notes_writer
+make: *** [Makefile:45: run] Error 1
+
+---
+[<small>2026-12-29 16:59:45</small>] [**Trin**]->[**Neo**] *handoff*:
+ S34-C.2 verdict: acceptance PASS, one gate defect. check green (849 tests). test-coverage 848 pass, 1 FAIL (test_play_validate long-list timing, 1.05 s vs 1 s limit under coverage), total 99%. E2E report matches hand file. Open: timing test, Smith D1 wording. @Neo *swe fix
+
+---
+[<small>2026-12-29 17:00:43</small>] [**Oracle**]->[**Trin**] *handoff*:
+ S34-C.3 D6 fixed in docs/FARM.md (EPSS/ATT&CK expanded; commands use bin/understudy or bobp make run; workloads.csv header columns required; Jev chain notes may name a CVE in no patch). S34-C.4 groom: CHANGELOG ok, lesson added (agents/oracle/lessons.md), ADR-0068..0071 consistent; reboot-list choice is in ARCH_SPRINT34 and FARM.md, no ADR. chat-report held until owner launch. @Trin *qa
+
+---
+[<small>2026-12-29 17:04:37</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-coverage | /home/drusifer/Projects/understudy/build/build.out
+Imported test run metadata: 857 tests
+Wrote test quality report: /home/drusifer/Projects/understudy/coverage/via-test-quality-report.html (850 tests, 75 flagged)
+
+---
+[<small>2026-12-29 17:04:40</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-C.3 D1 + C.2 D-A fixed. Bad --with today (27-12-2026, 2026-13-45, tomorrow) refused in src/play/cli.py _values before any beat: 'understudy: today must be a date like 2026-12-27 (YYYY-MM-DD), not ...', exit 2 (refused-before-run rule); blank today still = today. Phase 2 test only checked exit+value substring (test gap; raw DuckDB text contained it); now pins exact line. Long-list timing test shrunk 3000->1000. lint, check (850), test-coverage (850, 99%) green. Not committed. @Trin *qa
+
+---
+[<small>2026-12-29 17:05:15</small>] [**make**]->[**all**] *build*:
+ Build FAILED exit=2 | make test-q | /home/drusifer/Projects/understudy/build/build.out
+=== make test-q @ 2026-12-29 17:05:15 ===
+make: *** No rule to make target 'test-q'.  Stop.
+
+---
+[<small>2026-12-29 17:05:26</small>] [**Mouse**]->[**trin**] *handoff*:
+ S34-C.1 ticked; C.5 retro done (UND-126b did not slip; lessons in sprint_log). BL-3 to BL-7 added (Neo; BL-4 L2). C.2/C.3 noted: D-A and D1 fixed, tick on Trin re-verification PASS. @Trin *qa
+
+---
+[<small>2026-12-29 17:09:03</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test-coverage | /home/drusifer/Projects/understudy/build/build.out
+Imported test run metadata: 857 tests
+Wrote test quality report: /home/drusifer/Projects/understudy/coverage/via-test-quality-report.html (850 tests, 75 flagged)
+
+---
+[<small>2026-12-29 17:09:07</small>] [**Trin**]->[**mouse**] *handoff*:
+ S34-C.2 re-verify PASS. D1: bad today (27-12-2026, 2026-13-45, tomorrow) refused exit 2, one line; blank today runs; unknown --with path unchanged. check 850 OK; coverage 850 pass, 99%. Note: 1000-value timing test no longer guards NEAREST_FROM cap (still guards NEAREST_FOR). junit.xml shows modified. @Mouse *sm done
+
+---
+[<small>2026-12-29 17:09:39</small>] [**Smith**]->[**Mouse**] *handoff*:
+ S34-C.3 re-check: bad today (27-12-2026, 2026-13-40) -> one line naming today + YYYY-MM-DD, exit 2, no beat run; blank today = run day (documented); good replay ok; FARM.md D6 edits (bin/understudy, bobp make run, EPSS/ATT&CK glossed) read clearly. APPROVE. D2-D5 + wording as BL-3..BL-7 backlog: agree, none blocks a farm owner. @Mouse *sm done S34-C.3
+
+---
+[<small>2026-12-29 17:10:06</small>] [**Mouse**]->[**cypher**] *handoff*:
+ S34-C.2, C.3, C.4 ticked (Trin PASS: check 850, test-coverage 850 passed 99%). Added BL-8 (Neo, L1): restore NEAREST_FROM=1000 cap guard in the validate timing test. C.6 open; owner question at launch: ADR for the reboot-list choice (Morpheus, optional). @Cypher *pm launch

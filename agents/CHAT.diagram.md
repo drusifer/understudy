@@ -231,9 +231,30 @@ sequenceDiagram
     Note right of Morpheus: "S34-6.6 APPROVE: check<br/>green (849 OK). FARM.md<br/>matches play (formulas,<br/>tie order, notes, props,<br/>declared columns, NVD<br/>throttle) and maturit…"
     Mouse->>Morpheus: "done"
     Note right of Mouse: "S34-6.1 to 6.7 ticked<br/>(Trin PASS, Switch<br/>clear, Morpheus APPROVE,<br/>check green 849). Added<br/>BL-2 (Neo, L1, low): no-<br/>redirect handler in<br/>threa…"
+    Tank->>Oracle: "handoff"
+    Note right of Tank: "S34-C.1 sdlc-check done:<br/>distclean/install/check<br/>from clean exit 0 (849<br/>tests), 2nd install lock<br/>identical, security-scan<br/>clean, python-deb…"
+    Trin->>All: "init"
+    Note right of Trin: "Trin entering S34-C.2<br/>final verification."
+    Smith->>Trin: "handoff"
+    Note right of Smith: "S34-C.3 verdict:<br/>approve, one fix. Replay<br/>and refusals read clear<br/>(file, line, field,<br/>nearest value, 'and N<br/>more', unknown --with).<br/>D1: bad…"
+    Trin->>Neo: "handoff"
+    Note right of Trin: "S34-C.2 verdict:<br/>acceptance PASS, one<br/>gate defect. check green<br/>(849 tests). test-<br/>coverage 848 pass, 1<br/>FAIL (test_play_validate<br/>long-list ti…"
+    Oracle->>Trin: "handoff"
+    Note right of Oracle: "S34-C.3 D6 fixed in<br/>docs/FARM.md<br/>(EPSS/ATT&CK expanded,<br/>commands use<br/>bin/understudy or bobp<br/>make run, workloads.csv<br/>header columns required…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-C.3 D1 + C.2 D-A<br/>fixed. Bad --with today<br/>(27-12-2026, 2026-13-45,<br/>tomorrow) refused in<br/>src/play/cli.py _values<br/>before any beat:<br/>'unders…"
+    Mouse->>Trin: "handoff"
+    Note right of Mouse: "S34-C.1 ticked, C.5<br/>retro done (UND-126b did<br/>not slip, lessons in<br/>sprint_log). BL-3 to<br/>BL-7 added (Neo, BL-4<br/>L2). C.2/C.3 noted: D-A<br/>and D1…"
+    Trin->>Mouse: "handoff"
+    Note right of Trin: "S34-C.2 re-verify PASS.<br/>D1: bad today<br/>(27-12-2026, 2026-13-45,<br/>tomorrow) refused exit<br/>2, one line, blank today<br/>runs, unknown --with<br/>path un…"
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "S34-C.3 re-check: bad<br/>today (27-12-2026,<br/>2026-13-40) -> one line<br/>naming today + YYYY-MM-<br/>DD, exit 2, no beat run,<br/>blank today = run day<br/>(doc…"
+    Mouse->>Cypher: "handoff"
+    Note right of Mouse: "S34-C.2, C.3, C.4 ticked<br/>(Trin PASS: check 850,<br/>test-coverage 850 passed<br/>99%). Added BL-8 (Neo,<br/>L1): restore<br/>NEAREST_FROM=1000 cap<br/>guard in…"
 ```
 
 ## Phase 6 so far
 
-- **Trin**: S34-6.4 UAT PASS: offline replay equals tests/fixtures/farm, farm tests 91/44s, check green, sweep lost no assertions, 3 whole-run tests pr…
-- **Mouse**: S34-6.1 to 6.7 ticked (Trin PASS, Switch clear, Morpheus APPROVE, check green 849). Added BL-2 (Neo, L1, low): no-redirect handler in threa…
+- **Mouse**: S34-C.1 ticked, C.5 retro done (UND-126b did not slip, lessons in sprint\_log). BL-3 to BL-7 added (Neo, BL-4 L2). C.2/C.3 noted: D-A and D1…
+- **Trin**: S34-C.2 re-verify PASS. D1: bad today (27-12-2026, 2026-13-45, tomorrow) refused exit 2, one line, blank today runs, unknown --with path un…
+- **Mouse**: S34-C.2, C.3, C.4 ticked (Trin PASS: check 850, test-coverage 850 passed 99%). Added BL-8 (Neo, L1): restore NEAREST\_FROM=1000 cap guard in…

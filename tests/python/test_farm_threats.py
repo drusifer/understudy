@@ -87,11 +87,16 @@ class ThreatTests(FarmCase):
         self.assertIn("hosts.jsonl", lines[0])
         self.assertIn("threats.jsonl line 1: epss", lines[1])
 
-    def test_a_bad_today_fails_the_run_naming_the_value_and_an_unknown_with_name_is_refused(self):
+    def test_a_bad_today_is_refused_before_the_run_in_one_line_and_an_unknown_with_name_is_refused(self):
         files = self.files([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")])
         base = ["run", str(FARM / "farm.yaml"), "--out", str(self.dir / "runs"),
                 *(arg for name, path in files.items() for arg in ("--with", f"{name}={path}"))]
-        err = io.StringIO()
-        self.assertEqual(main([*base, "--with", "today=27-12-2026"], make_jev=JevDouble, stdout=io.StringIO(), stderr=err), 1)
-        self.assertIn("27-12-2026", err.getvalue())
+        for bad in ("27-12-2026", "2026-13-45", "tomorrow"):
+            err = io.StringIO()
+            self.assertEqual(main([*base, "--with", f"today={bad}"], make_jev=JevDouble, stdout=io.StringIO(), stderr=err), 2)
+            self.assertEqual(err.getvalue(), f"understudy: today must be a date like 2026-12-27 (YYYY-MM-DD), not '{bad}'\n")
         self.assertEqual(main([*base, "--with", "nosuch=1"], stdout=io.StringIO(), stderr=io.StringIO()), 2)
+
+    def test_a_blank_today_still_means_the_day_the_run_starts(self):
+        out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], pieces=("due",), today="")
+        self.assertEqual(len(out["due"]), 1)

@@ -15,9 +15,9 @@
 - **Consultations:** None open.
 
 ## Next Steps
-- **Immediate next action:** Phase 6 is ticked (S34-6.1 to 6.7, 2026-12-29; Trin PASS, Switch clear, Morpheus APPROVE, check green at 849). Waiting on the conductor's `Phase 6:` commit, then phase 7 closeout.
-- **Waiting on:** Conductor commit `Phase 6:`. Backlog `BL-2` (Neo, L1, low: no-redirect handler in `threats.py` so the NVD apiKey is not forwarded on a redirect, from Switch) is registered in `agents/tasks/backlog/`. S34-C.3 note added: `docs/FARM.md` prose was reviewed by Morpheus only; Smith may read it.
-- **Planned work:** Phase 7 closeout: `bobp tasks` for status; S34-C.5 retro (note whether UND-126b slipped, how the owner's `pattern` ruling and the late 6.7 sweep affected flow); keep `agents/mouse/sprint_log.md` current.
+- **Immediate next action:** Phase 7 closeout (2026-12-29): S34-C.1 to C.5 ticked (Trin PASS: check 850, test-coverage 850 passed, 99%). Only S34-C.6 (Cypher launch) is open. At launch, ask the owner whether Morpheus should write an ADR for the reboot-list choice (optional, noted in S34-C.6).
+- **Waiting on:** Owner sprint test and launch decision; Oracle runs the chat report after launch. Backlog BL-1 to BL-8 are in `agents/tasks/backlog/` (all Neo; BL-4 is L2, rest L1).
+- **Planned work:** Hand to conductor for commit and owner launch.
 
 ---
 *Last updated: 2026-12-29*

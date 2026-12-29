@@ -1,0 +1,2 @@
+- [ ] **BL-3:** The "no choices" message prints a cwd-relative path as if the owner should create it (Smith S34-C.3 D2). Reword so it says choices are optional and names the `--with` option or file only when one was given. **L1**.
+  (*Owner: Neo | Level: L1 | Trace: Smith S34-C.3 D2 | Verification: `bobp make test-q ARGS="-k choices"` passes with a test pinning the new line; `bobp make lint` clean*)

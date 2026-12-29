@@ -13,6 +13,8 @@
 
 - S34-6.7 (test speed sweep) DONE, uncommitted: farm tests 80.1 s -> 43.4 s, full suite 107.6 s -> 69.9 s (849 tests). `FarmCase.play(..., stubs=, pieces=)` reads only named pieces/beats (a name not in PIECES is a beat); chain/jev tests stub `threat_facts`; scoring/threat tests merge cases over several nodes; ReportCase.setUpClass shares the default run. Three tests merged (worked example, two reboot tests, no-fix-yet) with every assertion kept.
 
+- S34-C.3 D1 and S34-C.2 D-A DONE, uncommitted: `src/play/cli.py` `_values` refuses a malformed `--with today=` (DATE_NAMES) before any beat, exit 2, one line; blank still means today. Farm threats test pins the exact line (old test only checked exit and value substring, so DuckDB text passed). Long-list timing test 3000 -> 1000. lint, check, test-coverage green (850, 99%).
+
 ## Next Steps
 1. Gate tasks: Trin `*qa uat S34-6.3`, Switch, Morpheus, then the conductor commits `Phase 6: ...`.
 2. Remaining Phase 6 work for others: guide in the owner's words, `docs/DOMAIN.md` glossary, `docs/CHANGELOG.md` (UND-131 AC5-7, S34-6.4 or as Mouse plans).

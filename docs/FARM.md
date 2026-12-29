@@ -7,14 +7,15 @@ TLDR:
     A patch is one source package on one node, raised to the highest fixed version among the CVEs it fixes there.
     Score = risk removed minus patch cost. A score above zero is worth doing; the line is the break-even.
     Read `report.csv` (or `report.txt`) for the ranking, `notes.txt` for every default the run had to apply.
-    `understudy run examples/farm/farm.yaml --with today=2026-12-27 --replay=examples/farm/sample/replay` runs the whole thing offline on the shipped sample.
+    `bobp make run ARGS="run examples/farm/farm.yaml --with today=2026-12-27 --replay=examples/farm/sample/replay"` runs the whole thing offline on the shipped sample.
+    Commands below say `understudy run ...`; in this repo that is `bin/understudy run ...` (or `bobp make run ARGS="run ..."`, as in `docs/USER_GUIDE.md`), since `understudy` is not on your PATH.
 
 ## The model, in words
 
 * **Assets and attack surface.** A node's assets are its workloads: what runs on it and what it would cost you to lose each (`workloads.csv`). Its attack surface is the installed packages (`hosts.jsonl`) that a known CVE (`advisories.jsonl`) names. The node's **impact** is the sum of its workloads' losses.
 * **Patch.** One source package on one node, upgraded from the installed version to the highest fixed version among the CVEs it fixes there. Several binary packages of one source are one patch. A package at or above every fix is no patch.
-* **Threat.** How likely a CVE is to be used against you in the window you count over (`window_days`, default 30). It is the larger of the CVE's EPSS and `kev_floor` when CISA lists it as known exploited (EPSS alone otherwise); a CVE with no EPSS is scored at `unknown_epss`. A window other than 30 days rescales the chance.
-* **Chain.** The ordered ATT&CK tactics an attacker would pass through using the CVE, for example `initial-access > execution > privilege-escalation`. The chain is placed, in this order, by (1) your own choice in `choices.csv`; (2) `chain_rules.csv`, which matches the four CVSS words of the CVE's vector (attack vector, complexity, privileges, interaction; `*` matches any) and uses the rules with the most exact fields, when they read one chain; (3) Jev, when the rules read none or several, who picks among the listed chains and writes none of his own (he is shown the CVE id, its vector and its public summary, never a node, workload or control). Every chain Jev places is named in `notes.txt` so you can keep it in `choices.csv`. A CVE with no vector has no chain and is not slowed by any control.
+* **Threat.** How likely a CVE is to be used against you in the window you count over (`window_days`, default 30). It starts from the CVE's **EPSS** (Exploit Prediction Scoring System: a public 0 to 1 estimate of how likely the flaw is to be exploited in the next 30 days). It is the larger of the CVE's EPSS and `kev_floor` when CISA lists it as known exploited (EPSS alone otherwise); a CVE with no EPSS is scored at `unknown_epss`. A window other than 30 days rescales the chance.
+* **Chain.** The ordered steps (called tactics in MITRE **ATT&CK**, a public catalog of how attackers break into and move through machines) an attacker would pass through using the CVE, for example `initial-access > execution > privilege-escalation`. The chain is placed, in this order, by (1) your own choice in `choices.csv`; (2) `chain_rules.csv`, which matches the four CVSS words of the CVE's vector (attack vector, complexity, privileges, interaction; `*` matches any) and uses the rules with the most exact fields, when they read one chain; (3) Jev, when the rules read none or several, who picks among the listed chains and writes none of his own (he is shown the CVE id, its vector and its public summary, never a node, workload or control). Every chain Jev places is named in `notes.txt` so you can keep it in `choices.csv`; this includes a CVE that is in no patch (for example an unpatchable one), so a note can name a CVE you do not see in the ranking. A CVE with no vector has no chain and is not slowed by any control.
 * **Controls and maturity.** A control is a mitigation you have on a node (`controls.csv`), and `mitigations.csv` says which tactics each covers. Its **maturity** is how well it is there, 0 to 1:
 
   | maturity | meaning |
@@ -50,7 +51,7 @@ examples/farm/threats.py advisories.jsonl > threats.jsonl   # EPSS, CISA known-e
 
 You write four files; the shipped `sample/` shows each:
 
-* `workloads.csv`: `workload,node,loss,replicas`
+* `workloads.csv`: `workload,node,loss,replicas` (all four columns must be in the header, even when you leave `loss` or `replicas` blank; blank values are fine and are noted)
 * `controls.csv`: `node,mitigation,maturity`
 * `costs.csv`: `node,downtime_per_hour,patch_hours,reboot_cost` (a row named `default` serves any node without its own)
 * `choices.csv` (optional): `cve,chain`, your own chain for a CVE; it always wins
@@ -59,7 +60,7 @@ You write four files; the shipped `sample/` shows each:
 
 ## File formats and declared columns
 
-`understudy run` checks every declared column of every file before anything runs and prints every problem together (`docs/PLAYS.md`, "Declared columns").
+The run checks every declared column of every file before anything runs and prints every problem together (`docs/PLAYS.md`, "Declared columns").
 
 | file | declared columns |
 |---|---|
@@ -95,7 +96,7 @@ Give one with `--with name=value`; a file prop takes a path (`--with workloads=m
 ## Running it
 
 ```sh
-understudy run examples/farm/farm.yaml \
+bin/understudy run examples/farm/farm.yaml \
   --with hosts=hosts.jsonl --with advisories=advisories.jsonl --with threats=threats.jsonl \
   --with workloads=workloads.csv --with controls=controls.csv --with costs=costs.csv
 ```
@@ -105,7 +106,7 @@ A live run asks Jev (and needs the TypeSafe key) only for a CVE whose chain neit
 **The offline replay** runs the shipped sample with Jev's one captured answer and no key, no network:
 
 ```sh
-understudy run examples/farm/farm.yaml --with today=2026-12-27 --replay=examples/farm/sample/replay
+bin/understudy run examples/farm/farm.yaml --with today=2026-12-27 --replay=examples/farm/sample/replay
 ```
 
 It ranks 3 patches, 2 worth doing. `today=2026-12-27` keeps the sample's threat data (read 2026-12-26) from being called stale.

@@ -8,9 +8,11 @@ import argparse
 import asyncio
 import contextlib
 import errno
+import re
 import sys
 import threading
 from collections.abc import Mapping
+from datetime import datetime
 from pathlib import Path
 
 import src.play.stages  # noqa: F401 - importing it registers the stages
@@ -30,7 +32,16 @@ from src.play.sources.capture import CaptureStore, ReplayError
 from src.play.sources.reader import Capture, needs_jev
 
 MOST_SHOWN = 20  # problems with a file's declared columns that a refused run prints before `and N more`
+DATE_NAMES = ("today",)  # `--with` names that carry a calendar date; a blank one means the day the run starts
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 DEFAULT_OUT = Path(".understudy/runs")  # git-ignored and private, beside the captures; `make clean` leaves it alone
+
+
+def _is_date(text: str) -> bool:
+    try:
+        return bool(DATE.fullmatch(text)) and bool(datetime.strptime(text, "%Y-%m-%d"))
+    except ValueError:
+        return False
 
 
 def _values(pairs: list[str]) -> dict[str, str]:
@@ -39,6 +50,8 @@ def _values(pairs: list[str]) -> dict[str, str]:
         name, separator, value = pair.partition("=")
         if not name or not separator:
             raise PlayError([f"--with needs <name>=<value>, not {pair!r}"])
+        if name in DATE_NAMES and value and not _is_date(value):
+            raise PlayError([f"{name} must be a date like 2026-12-27 (YYYY-MM-DD), not {value!r}"])
         values[name] = str(Path(value).resolve()) if value and not Path(value).is_absolute() and Path(value).is_file() else value
     return values
 

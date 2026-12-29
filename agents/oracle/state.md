@@ -10,7 +10,7 @@
 - **Assigned to:** Oracle
 - **Started:** 2026-12-29
 - **Description:** S34-6.3 farm docs, then Sprint 34 closeout docs groom.
-- **Progress:** S34-6.3 done (uncommitted) and awaiting gates. Closeout groom not started.
+- **Progress:** S34-6.3 done. S34-C.3 D6 fixes applied to FARM.md. S34-C.4 groom done (CHANGELOG ok, lesson 2026-12-29 added, ADR-0068..0071 consistent; reboot-list choice lives in ARCH_SPRINT34 and FARM.md, no ADR). Chat report (`bobp chat-report --moniker SPRINT34`) NOT run: held until owner test and launch.
 - **Blockers:** None
 - **Consultations:** None
 

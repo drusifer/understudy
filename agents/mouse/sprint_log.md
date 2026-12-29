@@ -46,3 +46,13 @@ Phases: 0 baseline commit | 1 measure and audit (UND-122, 124) | 2 household run
 
 ## Sprint 34 — the farm vulnerability play (branch sprint-34, planned 2026-12-27)
 Phases: 0 SDLC | 1 patches (FW-1, FW-3, UND-125) | 2 threat join and unpatchable (UND-126a, UND-130) | 3 chain and controls (UND-127, two tasks) | 4 scoring (UND-128, two tasks) | 5 report (FW-2, FW-4, UND-129) | 6 fetch script and finish (UND-126b, UND-131) | 7 closeout. Board: task.md, `agents/tasks/sprint-34/`. Plan: docs/sprints/STORY_SPRINT34.md, ARCH_SPRINT34.md. Gates per phase: Trin, Switch, Morpheus (Smith in phase 5), commit `Phase N:`. Tank verifies the python-debian lock in S34-1.2.
+
+### Sprint 34 retro (2026-12-29, S34-C.5)
+Delivered: patches, threat join, chain rules and controls, scoring, report, fetch script and fixtures, farm guide (UND-125 to UND-131). UND-126b did NOT slip: the fetch script and offline fixtures landed in Phase 6 as planned. Phase 6.2 ran the one live Jev read with no delay.
+Went well: phase-sized gates (Trin, Switch, Morpheus, Smith in Phase 5) caught defects early; closeout user test found a real defect (bad `today`) before launch; the owner's key arrived mid-sprint, so S34-6.2 ran without waiting.
+Did not go well:
+- Neo broke the Edit/Write-only rule three times (shell rewrites of files). Caught in review each time; reminder goes to Neo's brief and Bob.
+- A rate limit paused Phase 5 once; work resumed with no scope change.
+- Phase 2 bad-`today` test gap: the test checked exit code and a value substring, which raw DuckDB error text also satisfied, so a late SQL error passed. Fixed in C.3 (test pins the exact line). Lesson: pin the whole message, not a substring.
+- The owner ruling that removed the `pattern` key left ARCH FW-3 and UND-126 AC5 (CVSS vector check) needing another route; found late in S34-1.5 UAT.
+Carry-over: backlog BL-1 (sink path confinement), BL-2 (NVD key on redirect), BL-3 to BL-7 (Smith C.3 wording and the wasted Jev call, BL-4 is L2). All Neo; none block launch. C.2/C.3 tick on Trin's re-verification PASS.

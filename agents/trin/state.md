@@ -14,8 +14,13 @@
 - **Blockers:** None.
 - **Consultations:** None.
 
+## S34-C.2 (2026-12-29)
+- Acceptance PASS; check 849 tests green; test-coverage 848 pass + 1 timing fail (test_play_validate long-list <1 s, 1.05 s under ctrace), total 99% (53 of 3727 missed). E2E report hand-recomputed and matches. Defect D-A to Neo; Smith D1 open (message wording only).
+
+- Re-verify PASS: D1 and D-A fixed; check 850 OK; coverage 850 pass, 99% (53 missed). Note: shrunk 1000-value test no longer guards NEAREST_FROM cap (valid list equals the cap); NEAREST_FOR cap still guarded (uncapped ~21 s). junit.xml shows modified.
+
 ## Next Steps
-- **Immediate next action:** Switch *sec review (S34-6.5), then Morpheus phase review and commit.
+- **Immediate next action:** S34-C.2 re-verify PASS posted; hand to Mouse. (Older: Switch *sec review S34-6.5 done.)
 - **Waiting on:** Switch.
 - **Planned work:** 1. Verify against the phase.md criteria with real runs and bad inputs, reading messages as the farm owner. 2. Run `bobp make check` once. 3. File defects with exact repro to Neo via `bobp chat`. 4. On PASS hand off to Switch for the security review, then Morpheus for the phase review and commit.
 

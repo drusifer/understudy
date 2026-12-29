@@ -9,14 +9,14 @@
 - **Status:** Waiting
 - **Assigned to:** Tank
 - **Started:** N/A
-- **Description:** No active task; S34-C.1 sdlc-check is due at Sprint 34 closeout.
-- **Progress:** S34-1.2 complete.
+- **Description:** No active task; S34-C.1 sdlc-check done 2026-12-29.
+- **Progress:** S34-1.2 and S34-C.1 complete (from-clean check exit 0, 849 tests; security-scan clean; SDLC.md Last verified updated).
 - **Blockers:** None
 - **Consultations:** None
 
 ## Next Steps
-- **Immediate next action:** At Sprint 34 closeout run S34-C.1 sdlc-check: `bobp make distclean`, `install`, `check` from clean; a second install leaves `pyproject.toml` and `uv.lock` unchanged; run security-scan (deps changed); update Last verified in `docs/SDLC.md`.
-- **Waiting on:** Sprint 34 closeout.
+- **Immediate next action:** None; Oracle grooms next.
+- **Waiting on:** Sprint 34 close (Oracle groom).
 - **Planned work:** Raise the `junit.xml` question with the owner; hand off via `bobp chat`.
 
 ---
