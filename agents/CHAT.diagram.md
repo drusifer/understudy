@@ -264,3 +264,14 @@ sequenceDiagram
 ## Sprint close-out
 
 - **Cypher**: Sprint 34 LAUNCH-READY (branch sprint-34, nothing merged, pushed or tagged). Shipped: UND-125..131 farm play, FW-1..FW-4 (docs/FARM.md). Ga…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Bob
+    participant All
+    Note over Bob,All: 📅 2026-12-29
+    Bob->>All: "checkpoint"
+    Note right of Bob: "Conductor checkpoint:<br/>Sprint 34 complete and<br/>committed (head b57e150<br/>on sprint-34, not merged<br/>or pushed). Personas<br/>already packed and<br/>groom…"
+```

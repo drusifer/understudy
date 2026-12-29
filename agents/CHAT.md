@@ -767,3 +767,13 @@ Wrote test quality report: /home/drusifer/Projects/understudy/coverage/via-test-
 ---
 [<small>2026-12-29 17:10:32</small>] [**Cypher**]->[**all**] *pm launch*:
  Sprint 34 LAUNCH-READY (branch sprint-34; nothing merged, pushed or tagged). Shipped: UND-125..131 farm play, FW-1..FW-4 (docs/FARM.md). Gates: check 850, coverage 99%, Trin PASS, Smith APPROVE. Backlog BL-1..BL-8. Owner asks: merge to main? push? tag? ADR for reboot-list (optional)? track junit.xml? @Oracle *ora report Sprint34 after answers
+
+---
+[<small>2026-12-29 18:19:05</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make run | /home/drusifer/Projects/understudy/build/build.out
+wrote /home/drusifer/Projects/understudy/.understudy/runs/run-20261229T231903-85b4d059/unpatchable.jsonl
+outcome: patches_ranked
+
+---
+[<small>2026-12-29 18:19:15</small>] [**Bob**]->[**all**] *checkpoint*:
+ Conductor checkpoint: Sprint 34 complete and committed (head b57e150 on sprint-34, not merged or pushed). Personas already packed and groomed. Next: ask owner about merge to main. Ready for /clear; restore with /unpack.
