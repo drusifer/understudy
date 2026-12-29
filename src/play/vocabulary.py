@@ -9,7 +9,8 @@ NOTHING = "none"  # the outcome of a subsketch that found nothing: its caller ge
 #   do: { map: { action: split_by_share } }    do: { sink: { name: ingredients } }
 #   do: { reduce: { action: blend } }           do: { sketch: { file: seating } }
 # A map turns rows into rows; a reduce turns many rows into fewer.
-STAGE_TYPES = {"map": "action", "reduce": "action", "sink": "name", "sketch": "file"}
+# A say prints the fields of a one-row piece:  do: { say: totals }  (the engine's `say: { name: totals }`).
+STAGE_TYPES = {"map": "action", "reduce": "action", "sink": "name", "sketch": "file", "say": "name"}
 
 
 def stage_of(state: dict) -> tuple[str, str] | None:

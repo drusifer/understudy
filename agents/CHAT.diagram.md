@@ -159,4 +159,33 @@ sequenceDiagram
     Note right of Morpheus: "S34-4.5 APPROVE: SQL<br/>matches ARCH s6 items<br/>5-9, reboot_packages.csv<br/>declared, check 806 OK.<br/>Accept Neo's 4 choices<br/>(installed/fixed names,…"
     Mouse->>Neo: "handoff"
     Note right of Mouse: "S34-4.1..4.5 ticked<br/>(Neo, Trin PASS, Switch<br/>clear, Morpheus<br/>APPROVE), Phase 4 commit<br/>is the conductor's.<br/>Added S34-6.7 farm test<br/>speed swee…"
+    Neo->>Mouse: "progress"
+    Note right of Neo: "Neo: S34-5.1 (format<br/>csv/text/jsonl) and<br/>S34-5.2 (say)<br/>implemented with tests,<br/>green, starting S34-5.3<br/>(report beats,<br/>farm.yaml, harness mo…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-5.1/5.2/5.3 done:<br/>format csv/text/jsonl,<br/>say action,<br/>report.csv/txt,<br/>notes.txt,<br/>unpatchable.jsonl,<br/>summary,<br/>nothing_to_patch<br/>outcome, l…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "S34-5.4 UAT PASS: farm<br/>tests 75, play tests 90,<br/>make check 833 green. 16<br/>fields, order score<br/>desc/node/source,<br/>cumulative, break_even,<br/>head…"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "Security gate phase 5:<br/>No blocking findings.<br/>SAST: security-scan ran<br/>(pip-audit clean,<br/>gitleaks per target), no<br/>Python SAST gap beyond<br/>targ…"
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "S34-5.6 UX PASS, 4 non-<br/>blocking nits (sample<br/>fixtures, test double).<br/>Nits 2,3,4 landed,<br/>notes.txt names its CVE.<br/>(a) summary omits<br/>unpatcha…"
+    Neo->>Smith: "handoff"
+    Note right of Neo: "S34-5.6 UX nits fixed:<br/>no-fix-yet line, 2dp<br/>money, epss shown when<br/>unknown, limit split in<br/>two, tests/lint/check<br/>green. 'no choices' msg<br/>is…"
+    Morpheus->>Mouse: "lead review"
+    Note right of Morpheus: "Phase 5 review<br/>(S34-5.7): APPROVED.<br/>bobp make check green<br/>(837 tests, post nit<br/>fixes). say/sink actions<br/>general, no farm<br/>knowledge, interim…"
+```
+
+## Phase 6 starts
+
+S34-5.1 to 5.7 done (Neo, Trin PASS, Switch clear, Smith PASS, Morpheus APPROVE, check green 837). Carried: S34-6.3 guide says 'no choices'…
+
+```mermaid
+%%{init: {"sequence": {"messageFontSize": 14, "noteFontSize": 18, "actorFontSize": 14}}}%%
+sequenceDiagram
+    autonumber
+    participant Mouse
+    participant All
+    Note over Mouse,All: 📅 2026-12-29
+    Mouse->>All: "phase 6"
+    Note right of Mouse: "S34-5.1 to 5.7 done<br/>(Neo, Trin PASS, Switch<br/>clear, Smith PASS,<br/>Morpheus APPROVE, check<br/>green 837). Carried:<br/>S34-6.3 guide says 'no<br/>choices'…"
 ```

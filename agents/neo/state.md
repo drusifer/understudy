@@ -1,5 +1,12 @@
 # Neo State
 
+## Sprint 34 Phase 5 S34-5.1, 5.2, 5.3 (2026-12-29) — current, uncommitted, board not ticked
+- 5.1 FW-2: `src/play/tables.py` (`render`, `cell`, `FORMATS`); `Sink` has `format`, `columns`; run writes via `render`; `check.sinks()` refuses unknown format (nearest), csv/text without columns, jsonl with columns, columns with no format; schema `format`, `columns` mapping or list. Tests test_play_tables.py (12).
+- 5.2 FW-4: `do: { say: piece }` (vocabulary, loader, check, plan, run, cli, schema); lines in `summary["say"]`, printed by cli before `wrote`. Tests test_play_say.py (6).
+- 5.3 UND-129: farm.yaml now writes report.csv, report.txt, notes.txt, unpatchable.jsonl (interim patches/notes/likelihood/candidates sinks removed per conductor); beats report, totals, teller (say), due_checker -> done (patches_ranked) / nothing_due (nothing_to_patch). Root-cause fix: `sql.load` now quotes declared column names (`from`/`to` broke it). Farm test harness: `FarmCase.play` reads pieces via Fragment (old key names kept in PIECES); `FarmCase.report` is a whole run. New tests/python/test_farm_report.py (10). Byte-compare test moved there.
+- Gate: `bobp make lint` and `bobp make check` green (833 tests).
+- Next: Trin `*qa uat S34-5.4`, Switch S34-5.5 (CSV cell with leading =,+,-,@ is not escaped: note for guide), Morpheus, then conductor commits `Phase 5: ...`.
+
 ## Sprint 34 Phase 4 S34-4.1 + S34-4.2 (2026-12-29) — current, uncommitted, board not ticked
 - Done: farm.yaml props `default_loss`, `hours_per_patch`, `reboot_cost` (labels say "for nodes with no costs row"); files `costs` (sample/costs.csv) and `reboot_packages` (examples/farm/reboot_packages.csv) = ten stage files; beats `impact`, `fixes`, `patch_risk`, `patch_cost`, `scored` (patch_writer now writes `scored`: adds impact, risk_removed, downtime, reboot, patch_cost, score; node/source order, ranking is phase 5); notes kinds 5-9 added. `due` columns renamed `installed`/`fixed` (map.sql column names must be plain, so `from`/`to` are aliased in `scored`).
 - Tests: tests/python/test_farm_scoring.py (16); FarmCase.files now defaults workloads and costs per host; unpatchable/chains tests adjusted. Lint green; full suite 806 OK.
@@ -294,3 +301,7 @@ Status: Complete. Nothing in progress; waiting for the owner's direction.
 - farm.yaml: files mitigations, controls (sample/controls.csv), chain_rules, choices (optional) with declared checks; starters examples/farm/mitigations.csv and chain_rules.csv; beats vectors, readings, candidates, ambiguous, facts, asked (choose_chain.yaml, each), chains (owner > rule > jev), strength, likelihood; notes kinds 3 (node with no controls) and 4 (Jev-placed CVE: chosen, offered). Interim sinks likelihood.jsonl and candidates.jsonl (replace in phase 4). src/play/sources/reader.py: replay with no capture raises JevError "do a live run first". Tests: test_farm_chains.py, test_farm_jev.py; FarmCase.play takes tables and a jev double (default picks first option). Full suite 790 OK, lint clean. Not committed, board not ticked.
 - Open for phase 5: the summary count of Jev-placed chains is `count(*) FROM chains WHERE how = 'jev'`. The sample has no ambiguous CVE yet (S34-6.2).
 - Next: Trin UAT phase 3 (S34-3.3), Switch (3.4), Morpheus (3.5, commit).
+
+## Checkpoint 2026-12-29 (S34-5.6 UX nits)
+- farm.yaml: summary line `no fix yet: N (see unpatchable.jsonl)` (distinct CVEs); report money columns and cumulative are printf %.2f text; epss column shows `unknown (scored at <unknown_epss>)` when blank; `limit` split into two sentences. Tests in test_farm_report.py. Farm tests 79 OK, lint clean, check 837 OK. Not committed.
+- 'no choices' message is the engine's generic optional-file announce (fragment/sources), not farm.yaml: not a one-line notes change; owner to decide.

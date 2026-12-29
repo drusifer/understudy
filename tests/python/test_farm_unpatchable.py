@@ -39,9 +39,3 @@ class UnpatchableTests(FarmCase):
         out = self.run_play([host("pi-a", "1.0-1")], [open_cve("CVE-2099-0001", source="nosuchpkg")])
         self.assertEqual(out["unpatchable_file"], [])
 
-    def test_two_runs_on_the_same_files_write_the_same_bytes(self):
-        args = ([host("pi-a", "1.0-1")], [open_cve("CVE-2099-0001"), open_cve("CVE-2099-0002")], [threat("CVE-2099-0002", 0.2)])
-        self.run_play(*args)
-        first = self.written["unpatchable_file"]
-        self.run_play(*args)
-        self.assertEqual(first, self.written["unpatchable_file"])

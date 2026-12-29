@@ -58,7 +58,7 @@ def load(connection, staged: Path, name: str, rows: list[dict], declared: list |
     if declared is None:
         source = f"read_json_auto('{quoted}')"
     else:
-        listed = ", ".join(f"{column}: '{kind}'" for column, kind in types.items())
+        listed = ", ".join(f'"{column}": \'{kind}\'' for column, kind in types.items())
         source = f"read_json('{quoted}', columns = {{{listed}}})"
     connection.execute(f'CREATE OR REPLACE TABLE "{name}" AS SELECT * FROM {source}')
     staged.unlink()

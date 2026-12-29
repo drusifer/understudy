@@ -1,8 +1,9 @@
 name: farm
 description: >
   Which patches does the farm owe? A patch is one source package on one node, upgraded to the highest fixed version
-  among the CVEs it fixes there; each is scored as the dollar risk it removes minus what it costs to apply. (So far: the
-  patches with their scores; the ranked report comes later.) mitigations.csv, chain_rules.csv and reboot_packages.csv are
+  among the CVEs it fixes there; each is scored as the dollar risk it removes minus what it costs to apply. The run writes
+  report.csv and report.txt (every patch ranked by score, with a running total and the break-even line), notes.txt (every
+  default applied) and unpatchable.jsonl (CVEs with no fix yet), and prints a summary. mitigations.csv, chain_rules.csv and reboot_packages.csv are
   starting points to edit; controls.csv (what each node has, maturity 0 to 1), workloads.csv, costs.csv and the optional
   choices.csv (your own chain for a CVE) are yours.
 
@@ -96,18 +97,37 @@ stage:
     columns:
       cve: { required: true, unique: true }
       chain: { required: true, in: chain_rules.chain }
-  patches_file: { kind: file, path: patches.jsonl, access: write }   # interim sink, replaced when the report is written
-  likelihood_file: { kind: file, path: likelihood.jsonl, access: write }   # interim sink: each CVE on each node with its chain and chance
-  candidates_file: { kind: file, path: candidates.jsonl, access: write }   # interim sink: the chains offered for each CVE the rules leave open
-  notes_file: { kind: file, path: notes.jsonl, access: write }       # interim sink, replaced by notes.txt
-  unpatchable_file: { kind: file, path: unpatchable.jsonl, access: write }   # CVEs with no fix yet, on the nodes that have the package
+  # the four files the run writes; each declares its format (never inferred from the name)
+  report_file:                          # the ranked patches, one row each, for a spreadsheet
+    kind: file
+    path: report.csv
+    access: write
+    format: csv
+    columns: [rank, node, source, from, to, cves_fixed, worst_cve, epss, known_exploited, chain, workloads_exposed, risk_removed, patch_cost, score, cumulative_risk_removed, break_even]
+  report_text:                          # the same rows as a table to read
+    kind: file
+    path: report.txt
+    access: write
+    format: text
+    columns: [rank, node, source, from, to, cves_fixed, worst_cve, epss, known_exploited, chain, workloads_exposed, risk_removed, patch_cost, score, cumulative_risk_removed, break_even]
+  notes_file:                           # every default applied and every input found missing
+    kind: file
+    path: notes.txt
+    access: write
+    format: text
+    columns: [about, note]
+  unpatchable_file: { kind: file, path: unpatchable.jsonl, access: write, format: jsonl }   # CVEs with no fix yet, on the nodes that have the package
 
 scene:
-  initial: patch_writer
+  initial: report_writer
   beats:
-    patch_writer:
-      do: { write: patches_file }
-      with: { from: scored }
+    report_writer:
+      do: { write: report_file }
+      with: { from: report }
+      to: report_text_writer
+    report_text_writer:
+      do: { write: report_text }
+      with: { from: report }
       to: notes_writer
     notes_writer:
       do: { write: notes_file }
@@ -116,17 +136,71 @@ scene:
     unpatchable_writer:
       do: { write: unpatchable_file }
       with: { from: unpatchable }
-      to: likelihood_writer
-    likelihood_writer:
-      do: { write: likelihood_file }
-      with: { from: likelihood }
-      to: candidates_writer
-    candidates_writer:
-      do: { write: candidates_file }
-      with: { from: candidates }
-      to: done
+      to: teller
+    teller:                             # the run summary, printed as `name: value` lines
+      do: { say: totals }
+      to: due_checker
+    due_checker:                        # no patch due is not an error: the files hold their headers only
+      do: { reduce: { action: any } }
+      with: { from: due }
+      transitions:
+        - if: { any: { eq: false } }
+          to: nothing_due
+        - to: done
+    nothing_due:
+      final: true
+      outcome: nothing_to_patch
     done:
       final: true
+      outcome: patches_ranked
+
+    # the report: every patch ranked by score (highest first, then node, then source), with the running total of
+    # risk_removed and break_even (score above zero). `chain` is the chain of the patch's worst CVE (the one named in
+    # `worst_cve`), not of every CVE the patch fixes; `workloads_exposed` is every workload on the node
+    report:
+      do: { map: { action: sql } }
+      with:
+        from: [scored, likelihood, workloads]
+        columns:
+          scored: { node: text, source: text, from: text, to: text, cves_fixed: text, worst_cve: text, epss: number, known_exploited: boolean, cvss_vector: text, freq: number, impact: number, risk_removed: number, downtime: number, reboot: number, patch_cost: number, score: number }
+          likelihood: { node: text, cve: text, chain: text, how: text, pass: number, likelihood: number }
+        sql: |
+          WITH ordered AS (
+            SELECT s.*, l.chain, row_number() OVER (ORDER BY s.score DESC, s.node, s.source) AS place
+            FROM scored s LEFT JOIN likelihood l ON l.node = s.node AND l.cve = s.worst_cve)
+          SELECT place AS rank, node, source, "from", "to", cves_fixed, worst_cve,
+            coalesce(CAST(epss AS VARCHAR), 'unknown (scored at ' || {{ unknown_epss }} || ')') AS epss,
+            known_exploited, chain,
+            coalesce((SELECT string_agg(DISTINCT w.workload, '; ' ORDER BY w.workload) FROM workloads w WHERE w.node = o.node), '') AS workloads_exposed,
+            printf('%.2f', risk_removed) AS risk_removed, printf('%.2f', patch_cost) AS patch_cost, printf('%.2f', score) AS score,
+            printf('%.2f', sum(risk_removed) OVER (ORDER BY place)) AS cumulative_risk_removed,
+            score > 0 AS break_even
+          FROM ordered o ORDER BY place
+
+    # the one-row summary `teller` prints: a field is a line, underscores shown as spaces. The two known limits: costs are
+    # counted per patch, and so is the risk in the running total
+    totals:
+      do: { map: { action: sql } }
+      with:
+        from: [report, notes, asked, threat_facts, unpatchable]
+        columns:
+          report: { rank: integer, break_even: boolean, cumulative_risk_removed: text }
+          notes: { about: text, note: text }
+          unpatchable: { node: text, source: text, cve: text }
+          asked: { cve: text, level: text, probability: number }
+          threat_facts: { cve: text, epss: number, known_exploited: boolean, cvss_vector: text, as_of: date, freq: number }
+        sql: |
+          WITH n AS (SELECT count(*) AS patches, count(*) FILTER (WHERE break_even) AS worth FROM report)
+          SELECT
+            CASE n.patches WHEN 0 THEN 'nothing to patch' WHEN 1 THEN '1 patch ranked' ELSE n.patches || ' patches ranked' END AS result,
+            CASE n.worth WHEN 0 THEN '0' ELSE n.worth || ' (ranks 1 to ' || n.worth || ')' END AS "worth patching (score above zero)",
+            printf('%.2f', coalesce((SELECT max(CAST(cumulative_risk_removed AS DOUBLE)) FROM report), 0)) AS total_risk_removed,
+            (SELECT count(DISTINCT cve) FROM unpatchable) || ' (see unpatchable.jsonl)' AS no_fix_yet,
+            (SELECT count(*) FROM asked) || ' (see notes.txt)' AS chains_placed_by_Jev,
+            (SELECT count(*) FROM notes) || ' (see notes.txt)' AS notes,
+            (SELECT min(as_of) FROM threat_facts) AS oldest_threat_data,
+            'costs are per patch, as if each were applied alone, and the running total counts a node once per patch. Patches on one node share a reboot and one chance of loss, so together they cost less and remove less risk than the columns add up to.' AS "limit"
+          FROM n
 
     # each CVE with a fix, on each node that has the package installed, with the installed and the fixed version side by side
     versions:

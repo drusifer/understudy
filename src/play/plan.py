@@ -137,4 +137,6 @@ def _reads(beat: dict, known: set[str]) -> list[str]:
         add(list(given.values()))
     elif "write" in do:
         add(given.get("from"))
+    elif "say" in do:
+        add(do["say"])
     return found

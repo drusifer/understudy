@@ -127,3 +127,11 @@ DECISIONS: (1) internal installed/fixed names, from/to restored in `scored`: acc
 ### Next Steps
 1. Later reviews: S34-5.7, S34-6.6 (`bobp handoff morpheus <ID>`); Phase 5 must order by score desc, then node, source.
 2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).
+
+---
+## Sprint 34 Phase 5 review (S34-5.7) 2026-12-29
+APPROVE (not committed; conductor commits `Phase 5:`). make check 837 OK after Smith's nit fixes.
+DECISIONS: (1) sink `path` confinement (Switch low, pre-existing): BACKLOG (author-trusted, not data-driven). (2) optional-file 'no choices' note in notes.txt: SKIP, known gap, say so in the guide. (3) sql.py quoted-column fix and check.py declarations() split: accept.
+### Next Steps
+1. Remaining review: S34-6.6 (`bobp handoff morpheus <ID>`); Phase 6 includes the one farm-test speed sweep.
+2. Cypher still owes the story deltas (ARCH sec 12 + UND-126 AC5 vector split).

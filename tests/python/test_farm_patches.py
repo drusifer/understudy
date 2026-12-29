@@ -10,6 +10,7 @@ from pathlib import Path
 from src.paths import ROOT
 from src.play.check import check
 from src.play.cli import main
+from src.play.fragment import Fragment
 from src.play.loader import load
 from src.play.registry import library
 from src.play.run import run_sketch
@@ -18,6 +19,8 @@ from src.play.sources.reader import Capture
 from tests.python.jev_double import JevDouble
 
 FARM = ROOT / "examples" / "farm"
+PIECES = {"patches_file": "scored", "notes_file": "notes", "likelihood_file": "likelihood", "candidates_file": "candidates",
+          "unpatchable_file": "unpatchable", "report_file": "report"}  # the old output names, each now the piece it was written from
 
 def host(node, version, source="openssl"):
     return {"host": node, "package": source, "source": source, "version": version}
@@ -59,10 +62,20 @@ class FarmCase(unittest.TestCase):
         """The run's outputs as rows, by output name; `today` is always given so a run does not depend on the calendar.
         `jev` is the double a CVE the rules leave open is asked of (one that picks the first chain offered, if none is given)."""
         sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats, tables), {"today": "2026-12-27", **props})
+
+        async def read():
+            with Fragment(sketch, jev=jev or JevDouble()) as session:
+                return {key: await session.read(name) for key, name in PIECES.items()}
+
+        return asyncio.run(read())
+
+    def report(self, hosts, advisories, threats=(), tables=None, jev=None, **props) -> dict[str, str]:
+        """A whole run: the text of each file it wrote, by file name."""
+        sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats, tables), {"today": "2026-12-27", **props})
         capture = Capture.live(CaptureStore(self.dir / "cache"), jev or JevDouble())
         result = asyncio.run(run_sketch(sketch, self.dir / "runs", library(), lambda _: None, capture))
-        self.written = {name: path.read_bytes() for name, path in result.outputs.items()}
-        return {name: [json.loads(line) for line in data.decode("utf-8").splitlines()] for name, data in self.written.items()}
+        self.result = result
+        return {path.name: path.read_text(encoding="utf-8") for path in result.outputs.values()}
 
     def patches(self, hosts, advisories, threats=(), **props) -> list[dict]:
         return self.play(hosts, advisories, threats, **props)["patches_file"]
@@ -72,8 +85,12 @@ class PatchTests(FarmCase):
     def test_the_play_is_clean_and_lists_its_patches_for_the_sample(self):
         self.assertEqual(check(load(FARM / "farm.yaml")), [])
         sketch = load(FARM / "farm.yaml")
-        result = asyncio.run(run_sketch(sketch, self.dir / "runs", library(), lambda _: None))
-        found = [json.loads(line) for line in result.outputs["patches_file"].read_text(encoding="utf-8").splitlines()]
+
+        async def read():
+            with Fragment(sketch, jev=JevDouble()) as session:
+                return await session.read("scored")
+
+        found = asyncio.run(read())
         self.assertEqual([(p["node"], p["source"]) for p in found], [("pi-a", "curl"), ("pi-a", "openssl"), ("pi-b", "openssl")])
 
     def test_a_patch_goes_from_the_installed_to_the_highest_fix_and_names_its_cves(self):

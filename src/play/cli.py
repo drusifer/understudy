@@ -221,6 +221,8 @@ def _execute(args, plan, streams, watch) -> int:
         stderr.write(f"understudy: {str(error) or type(error).__name__}\n")
         return 1
     stdout.write(f"run: {result.directory.name}\nwatch it: understudy dashboard {args.out}\n")
+    for line in result.summary.get("say", []):
+        stdout.write(line + "\n")
     for path in result.outputs.values():  # the outputs and the outcome stay last: scripts read the last line
         stdout.write(f"wrote {path}\n")
     if result.outcome:

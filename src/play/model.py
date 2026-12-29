@@ -20,6 +20,8 @@ class Sink:
 
     name: str
     file: str
+    format: str | None = None  # `csv`, `text` or `jsonl`; none written means `jsonl`
+    columns: tuple[str, ...] | None = None  # the ordered names a `csv` or `text` file writes
 
 
 @dataclass(frozen=True)

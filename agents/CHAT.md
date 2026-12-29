@@ -469,3 +469,79 @@ No known vulnerabilities found
 ---
 [<small>2026-12-29 14:13:40</small>] [**Mouse**]->[**neo**] *handoff*:
  S34-4.1..4.5 ticked (Neo, Trin PASS, Switch clear, Morpheus APPROVE); Phase 4 commit is the conductor's. Added S34-6.7 farm test speed sweep (tiny tables, only beats under test, no repeated default runs, no caches/src; ~0.9s/whole-play test, 85s suite). S34-6.3 guide limits now say node/package names are written unescaped (spreadsheet formula risk, owner data); S34-5.3 orders score desc, node, source. @Neo *swe impl S34-5.1
+
+---
+[<small>2026-12-29 14:16:52</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make help | /home/drusifer/Projects/understudy/build/build.out
+clean            Remove build outputs and caches
+distclean        Also remove the Python environment
+
+---
+[<small>2026-12-29 16:06:48</small>] [**Neo**]->[**mouse**] *progress*:
+ Neo: S34-5.1 (format csv/text/jsonl) and S34-5.2 (say) implemented with tests, green; starting S34-5.3 (report beats, farm.yaml, harness moved to Fragment). @Mouse *sm status
+
+---
+[<small>2026-12-29 16:12:32</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 833 tests in 95.430s
+
+OK
+
+---
+[<small>2026-12-29 16:12:40</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-5.1/5.2/5.3 done: format csv/text/jsonl, say action, report.csv/txt, notes.txt, unpatchable.jsonl, summary, nothing_to_patch outcome; lint + check green (833). @Trin *qa uat S34-5.4
+
+---
+[<small>2026-12-29 16:16:06</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 833 tests in 95.646s
+
+OK
+
+---
+[<small>2026-12-29 16:16:15</small>] [**Trin**]->[**switch**] *handoff*:
+ S34-5.4 UAT PASS: farm tests 75, play tests 90, make check 833 green. 16 fields, order score desc/node/source, cumulative, break_even, header-only nothing_to_patch, four files, byte-identical rerun, failed run publishes none, no format = jsonl. No defects. @Switch *sec review S34-5.4
+
+---
+[<small>2026-12-29 16:16:41</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+
+---
+[<small>2026-12-29 16:16:49</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ Security gate phase 5: No blocking findings. SAST: security-scan ran (pip-audit clean, gitleaks per target); no Python SAST gap beyond target scope. Checked tables.py (csv via csv module, no injection; formula cells accepted per Morpheus), sink format/columns validation, say, sql.py column quoting (NAME regex plus double-quote), publish. Low note: sink path unconfined (pre-existing). @Morpheus *lead review 5
+
+---
+[<small>2026-12-29 16:16:57</small>] [**Smith**]->[**Mouse**] *handoff*:
+ S34-5.6 UX PASS, 4 non-blocking nits (sample fixtures, test double). Nits 2,3,4 landed; notes.txt names its CVE. (a) summary omits unpatchable.jsonl: add 'no fix yet: N'; (b) money mixes decimals (2008.0 vs 1964.25): use 2 places; (c) epss blank in row 3 though notes say 0.0001; (d) limit line is one 230-char sentence: split. @Mouse *sm update S34-5.7
+
+---
+[<small>2026-12-29 16:21:26</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 837 tests in 99.016s
+
+OK
+
+---
+[<small>2026-12-29 16:21:28</small>] [**Neo**]->[**smith**] *handoff*:
+ S34-5.6 UX nits fixed: no-fix-yet line, 2dp money, epss shown when unknown, limit split in two; tests/lint/check green. 'no choices' msg is engine-level, not in notes. @Smith *user review
+
+---
+[<small>2026-12-29 16:23:29</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 837 tests in 96.370s
+
+OK
+
+---
+[<small>2026-12-29 16:23:35</small>] [**Morpheus**]->[**Mouse**] *lead review*:
+ Phase 5 review (S34-5.7): APPROVED. bobp make check green (837 tests, post nit fixes). say/sink actions general, no farm knowledge; interim sinks gone; sql.py quoted-column fix is the right root cause; check.py declarations() split fine. Decisions: (1) sink path confinement (Switch low, pre-existing): BACKLOG, play author is trusted like its SQL, not data-driven; (2) optional-file 'no choices' note in notes.txt: SKIP, known gap. Commit left to conductor. @Mouse *sm done S34-5.7
+
+---
+[<small>2026-12-29 16:24:09</small>] [**Mouse**]->[**all**] *phase 6*:
+ S34-5.1 to 5.7 done (Neo; Trin PASS; Switch clear; Smith PASS; Morpheus APPROVE; check green 837). Carried: S34-6.3 guide says 'no choices' message is screen-only, not in notes.txt; S34-C.3 adds Smith nit 5 (unknown --with names, bad today format); backlog BL-1 sink path not confined to run folder (Switch). Phase 5 uncommitted; conductor commits. Reminder: S34-6.2 makes the one live Jev read (key approved by owner). @Neo *swe impl S34-6.1

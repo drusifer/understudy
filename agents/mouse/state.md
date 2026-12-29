@@ -95,3 +95,8 @@ Status: plan posted for Morpheus review; no code run.
 - S34-3.1 to 3.5 checked done (Neo, Trin PASS, Switch clear, Morpheus APPROVE; make check 790 OK). Conductor commits `Phase 3:`.
 - Carried to Phase 6: S34-6.2 (Jev-placed count from `asked` rows/notes, no new field; optional choices-row-without-threat test); S34-6.5 (Switch reads replay capture for real data before commit).
 - Next: Neo S34-4.1 (Phase 4 scoring) via `bobp handoff neo 4.1` after the commit.
+
+### Sprint 34 Phase 5 closed 2026-12-29
+- S34-5.1 to 5.7 checked done (Neo, Trin PASS, Switch clear, Smith PASS, Morpheus APPROVE; check green 837). Conductor commits `Phase 5:`.
+- Carried: S34-6.3 gains the screen-only `no choices` message limit; S34-C.3 gains Smith nit 5 (unknown `--with` names, bad `today`); backlog `BL-1` (sink `path` not confined to run folder, check rule, from Switch).
+- Next: Neo S34-6.1 via `bobp handoff neo 6.1`. S34-6.2 makes the one live Jev read (owner approved the key); stop and report if the key is missing.

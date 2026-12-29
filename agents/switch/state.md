@@ -19,7 +19,8 @@ State Management Protocol in `agents/skills/bob-protocol/SKILL.md` for entry and
 
 ## Next Steps
 - **Immediate next action:** Phase 3 (S34-3.4) done: CLEAR 2026-12-29, handed to Morpheus S34-3.5. Re-review the committed replay capture for real data if it lands.
-- **Waiting on:** Morpheus S34-3.5 review.
+- **Phase 5 (S34-5.5) 2026-12-29:** CLEAR, no blocking findings. security-scan clean. tables.py/sink validation/say/sql column quoting (NAME regex + double quotes)/publish checked. Low: sink `path` unconfined (absolute or `..` escapes run dir; pre-existing, play files trusted). Handed to Morpheus *lead review 5.
+- **Waiting on:** Morpheus Phase 5 review.
 - **Planned work:** On Phase 2: run bobp handoff switch <task>, review diff, bobp make security-scan/secrets/lint, post verdict line and handoff to Morpheus.
 
 ---

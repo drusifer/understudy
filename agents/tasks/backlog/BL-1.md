@@ -1,0 +1,2 @@
+- [ ] **BL-1:** A written stage file's `path` is not confined to the run folder (an absolute path or `..` escapes it). Add a `check` rule refusing both, with the file name and field in the message (`src/play/check.py`, small test). Raised by Switch at S34-5.5. **L1**.
+  (*Owner: Neo | Level: L1 | Trace: Switch Phase 5 security pass (S34-5.5), ADR-0070 section Files written | Verification: `bobp make test-q ARGS="-k check"` passes with a test refusing an absolute path and a `..` path*)
