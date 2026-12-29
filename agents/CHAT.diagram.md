@@ -274,4 +274,6 @@ sequenceDiagram
     Note over Bob,All: 📅 2026-12-29
     Bob->>All: "checkpoint"
     Note right of Bob: "Conductor checkpoint:<br/>Sprint 34 complete and<br/>committed (head b57e150<br/>on sprint-34, not merged<br/>or pushed). Personas<br/>already packed and<br/>groom…"
+    Bob->>All: "unpack"
+    Note right of Bob: "Unpacking Sprint 34<br/>close: awaiting owner<br/>decision on<br/>merge/push/tag from last<br/>session."
 ```

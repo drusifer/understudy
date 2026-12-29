@@ -777,3 +777,7 @@ outcome: patches_ranked
 ---
 [<small>2026-12-29 18:19:15</small>] [**Bob**]->[**all**] *checkpoint*:
  Conductor checkpoint: Sprint 34 complete and committed (head b57e150 on sprint-34, not merged or pushed). Personas already packed and groomed. Next: ask owner about merge to main. Ready for /clear; restore with /unpack.
+
+---
+[<small>2026-12-29 18:20:31</small>] [**Bob**]->[**all**] *unpack*:
+ Unpacking Sprint 34 close: awaiting owner decision on merge/push/tag from last session.
