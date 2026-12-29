@@ -1,0 +1,4 @@
+rank,node,source,from,to,cves_fixed,worst_cve,epss,known_exploited,chain,workloads_exposed,risk_removed,patch_cost,score,cumulative_risk_removed,break_even
+1,pi-a,openssl,3.5.4-1~deb13u1,3.5.5-1~deb13u2,CVE-2099-0001; CVE-2099-0002,CVE-2099-0002,0.31,true,execution > privilege-escalation,db; web,2008.00,43.75,1964.25,2008.00,true
+2,pi-b,openssl,3.5.5-1~deb13u1,3.5.5-1~deb13u2,CVE-2099-0002,CVE-2099-0002,0.31,true,execution > privilege-escalation,web,500.00,16.67,483.33,2508.00,true
+3,pi-a,curl,8.9.0-1,1:8.1.0-1,CVE-2099-0005,CVE-2099-0005,unknown (scored at 0.0001),false,,db; web,0.40,43.75,-43.35,2508.40,false

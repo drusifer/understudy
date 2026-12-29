@@ -3,7 +3,7 @@
 *   **Bounded Context**: `Play` (the decision model, `src/play/`)
 *   **Status**: Active. Sketches became plays in Sprint 28 (owner decisions 19 to 42; ADR-0061)
 *   **Domain Owners**: Cypher (*pm), Morpheus (*lead)
-*   **Last Updated**: 2026-11-05
+*   **Last Updated**: 2026-12-29 (farm play words, Sprint 34)
 
 ---
 
@@ -41,6 +41,12 @@ A play is a person's written-down way of deciding something, and understudy is t
 | **Pass** | Value Object | One performance of a play a beat calls once per row (`each`): the row it was for and what it made. | `iteration` event |
 | **Beat Box** | Value Object | The console's picture of one beat: what goes in and comes out as gauges, donuts and bars, one pass at a time. | `box.js` |
 | **Run Folder** | Value Object | `.understudy/runs/run-<stamp>-<id>/`: the written files, `run.json`, `events.jsonl`, `summary.json`. | run directory |
+| **Patch** (farm play) | Value Object | One source package on one node, raised from its installed version to the highest fixed version among the CVEs it fixes there. Scored as risk removed minus patch cost. | `due` and `scored` beats, `examples/farm/farm.yaml` |
+| **Chain** (farm play) | Value Object | The ordered ATT&CK tactics a CVE passes through (`initial-access > execution`). Placed by the owner's choice, else the one chain `chain_rules.csv` reads, else the one Jev chooses. | `chains` beat, `chain_rules.csv` |
+| **Control** (farm play) | Value Object | A mitigation on a node with a maturity from 0 (not there) to 1 (everywhere, checked, tested); the node's best maturity on a tactic lowers the chance a chain gets past it. | `controls.csv`, `strength` beat |
+| **Break-even** (farm play) | Policy | The line below which a patch costs more than the risk it removes: patches are ranked by score and the first ranks with a score above zero are worth doing. | `break_even` column, `totals` beat |
+| **Unpatchable** (farm play) | Value Object | A CVE the release has no fix for yet; in no patch and no total, listed on its own with the nodes and workloads it touches. | `unpatchable.jsonl`, `unpatchable` beat |
+| **Owner's chain choice** (farm play) | Policy | A CVE and chain the owner wrote in `choices.csv`; it always wins over the rules and Jev, and Jev is not asked for that CVE. | `choices.csv`, `chains` beat |
 
 ### Anti-Patterns (Forbidden & Deprecated Terminology)
 

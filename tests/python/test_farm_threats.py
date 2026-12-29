@@ -15,7 +15,8 @@ def threat(cve, epss=None, kev=False, vector=V31, as_of="2026-12-26"):
 
 class ThreatTests(FarmCase):
     def patch(self, threats, **props):
-        (found,) = self.patches([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], threats, **props)
+        """The one patch as the `due` beat gives it: the beats after it (impact, cost, score) are not under test here."""
+        (found,) = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], threats, pieces=("due",), **props)["due"]
         return found
 
     def test_a_patch_carries_its_cves_epss_known_exploited_flag_and_vector(self):
@@ -25,36 +26,44 @@ class ThreatTests(FarmCase):
 
     def test_the_worst_cve_has_the_highest_epss_and_urgency_is_read_nowhere(self):
         advisories = [{**fix("CVE-2099-0001", "2.0-1"), "urgency": "high"}, {**fix("CVE-2099-0002", "2.0-1"), "urgency": "low"}]
-        (found,) = self.patches([host("pi-a", "1.0-1")], advisories, [threat("CVE-2099-0001", 0.01), threat("CVE-2099-0002", 0.4)])
+        (found,) = self.play([host("pi-a", "1.0-1")], advisories, [threat("CVE-2099-0001", 0.01), threat("CVE-2099-0002", 0.4)],
+                             pieces=("due",))["due"]
         self.assertEqual((found["worst_cve"], found["epss"]), ("CVE-2099-0002", 0.4))
 
     def test_a_known_exploited_cve_has_at_least_the_kev_floor_whatever_its_epss(self):
-        self.assertEqual(self.patch([threat("CVE-2099-0001", 0.01, True)])["freq"], 0.5)
-        self.assertEqual(self.patch([threat("CVE-2099-0001", 0.01, True)], kev_floor=0.8)["freq"], 0.8)
-        self.assertEqual(self.patch([threat("CVE-2099-0001", 0.9, True)])["freq"], 0.9)
+        def freqs(**props):
+            out = self.play([host("pi-a", "1.0-1"), host("pi-a", "1.0-1", source="curl")],
+                            [fix("CVE-2099-0001", "2.0-1"), fix("CVE-2099-0002", "2.0-1", source="curl")],
+                            [threat("CVE-2099-0001", 0.01, True), threat("CVE-2099-0002", 0.9, True)], pieces=("due",), **props)
+            return {row["worst_cve"]: row["freq"] for row in out["due"]}
+        self.assertEqual(freqs(), {"CVE-2099-0001": 0.5, "CVE-2099-0002": 0.9})
+        self.assertEqual(freqs(kev_floor=0.8)["CVE-2099-0001"], 0.8)
 
     def test_a_longer_window_raises_the_frequency(self):
         self.assertEqual(self.patch([threat("CVE-2099-0001", 0.5)], window_days=60)["freq"], 0.75)
 
     def test_a_cve_with_no_threat_row_is_scored_unknown_has_no_epss_or_vector_and_is_named_in_the_notes(self):
-        out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [], unknown_epss=0.001)
-        (found,) = out["patches_file"]
+        out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [], pieces=("due", "notes_file"), unknown_epss=0.001)
+        (found,) = out["due"]
         self.assertEqual((found["freq"], found["epss"], found["cvss_vector"]), (0.001, None, None))
         (note,) = out["notes_file"]
         self.assertEqual(note["about"], "CVE-2099-0001")
         self.assertIn("0.001", note["note"])
 
-    def test_a_threat_file_older_than_stale_days_gets_one_note_and_a_fresh_one_none(self):
-        stale = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [threat("CVE-2099-0001", 0.1, as_of="2026-12-10")])
+    def test_a_threat_file_older_than_stale_days_gets_one_note_naming_its_oldest_date(self):
+        # the fresh side and the exact boundary are in test_farm_sample (FormulaEdgeTests)
+        stale = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [threat("CVE-2099-0001", 0.1, as_of="2026-12-10")],
+                          pieces=("notes_file",))
         (note,) = stale["notes_file"]
         self.assertEqual(note["about"], "threats")
         self.assertIn("2026-12-10", note["note"])
-        fresh = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [threat("CVE-2099-0001", 0.1, as_of="2026-12-25")])
-        self.assertEqual(fresh["notes_file"], [])
 
     def test_one_good_vector_of_each_version_is_accepted(self):
-        for vector in (V30, V31, V40):
-            self.assertEqual(self.patch([threat("CVE-2099-0001", 0.1, vector=vector)])["cvss_vector"], vector)
+        sources = {"CVE-2099-0001": V30, "CVE-2099-0002": V31, "CVE-2099-0003": V40}
+        out = self.play([host("pi-a", "1.0-1", source=f"p{n}") for n in (1, 2, 3)],
+                        [fix(cve, "2.0-1", source=f"p{n}") for n, cve in enumerate(sources, 1)],
+                        [threat(cve, 0.1, vector=vector) for cve, vector in sources.items()], pieces=("due",))
+        self.assertEqual({row["worst_cve"]: row["cvss_vector"] for row in out["due"]}, sources)
 
     def test_a_malformed_vector_fails_the_run_naming_the_cve_and_the_value(self):
         err = io.StringIO()

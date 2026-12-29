@@ -1,0 +1,2 @@
+{"level": "execution > privilege-escalation", "probability": 0.4}
+{"level": "initial-access > execution > privilege-escalation", "probability": 0.6}

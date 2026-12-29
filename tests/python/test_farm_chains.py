@@ -29,9 +29,14 @@ class ChainCase(FarmCase):
             tables["controls"] = controls
         if choices is not None:
             tables["choices"] = choices
-        found = [threat("CVE-2099-0001", epss, vector=vector)] if threats is None else threats
         self.jev = JevDouble()
-        out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], found, tables, self.jev)
+        if threats is not None:  # a play with its own threat rows runs the beats that read them too
+            out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], threats, tables, self.jev)
+            return out["likelihood_file"], out["candidates_file"], out["notes_file"]
+        # the beats under test start at the threat facts, so they stand in for the ones before (epss 0.2 or less, not exploited)
+        facts = [{**threat("CVE-2099-0001", epss, vector=vector), "freq": epss}]
+        out = self.play([host("pi-a", "1.0-1")], [fix("CVE-2099-0001", "2.0-1")], [], tables, self.jev,
+                        stubs={"threat_facts": facts}, pieces=("likelihood_file", "candidates_file", "notes_file"))
         return out["likelihood_file"], out["candidates_file"], out["notes_file"]
 
     def one(self, **kwargs):

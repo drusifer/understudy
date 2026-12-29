@@ -19,7 +19,9 @@ def pick(chain):
 class AmbiguousTests(ChainCase):
     def ask(self, jev, rules=OPEN, tables=None, **kwargs):
         tables = {"mitigations": MITIGATIONS, "chain_rules": rules, **(tables or {})}
-        return self.play([host("pi-a", "1.0-1")], [ADVISORY], [threat("CVE-2099-0001", 0.2)], tables, jev, **kwargs)
+        facts = [{**threat("CVE-2099-0001", 0.2), "freq": 0.2}]  # the beats before the threat facts are not under test
+        return self.play([host("pi-a", "1.0-1")], [ADVISORY], [], tables, jev, stubs={"threat_facts": facts},
+                         pieces=("likelihood_file", "notes_file"), **kwargs)
 
     def test_an_ambiguous_cve_reaches_jev_with_only_the_listed_chains_and_its_facts_and_the_answer_is_used(self):
         jev = JevDouble(choose_fn=pick("c > d"))

@@ -185,7 +185,55 @@ sequenceDiagram
     autonumber
     participant Mouse
     participant All
-    Note over Mouse,All: 📅 2026-12-29
+    participant Neo
+    participant Trin
+    participant Oracle
+    participant Bob
+    participant Cypher
+    participant Tank
+    participant Smith
+    participant Morpheus
+    participant Switch
+    Note over Mouse,Switch: 📅 2026-12-29
     Mouse->>All: "phase 6"
     Note right of Mouse: "S34-5.1 to 5.7 done<br/>(Neo, Trin PASS, Switch<br/>clear, Smith PASS,<br/>Morpheus APPROVE, check<br/>green 837). Carried:<br/>S34-6.3 guide says 'no<br/>choices'…"
+    Neo->>Mouse: "handoff"
+    Note right of Neo: "S34-6.1 done:<br/>examples/farm/threats.py<br/>+ 9 tests on saved<br/>responses (no network),<br/>lint and check green,<br/>not committed. @Mouse<br/>*sm done S34-…"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-6.2 done<br/>(uncommitted): ambiguous<br/>sample CVE, one live Jev<br/>read recorded as example<br/>s/farm/sample/replay,<br/>hand-computed fixtures,<br/>test_f…"
+    Oracle->>Mouse: "handoff"
+    Note right of Oracle: "S34-6.3 docs done<br/>(uncommitted):<br/>docs/FARM.md guide<br/>(model, inputs, props,<br/>replay, outputs, 5 known<br/>limits), DOMAIN glossary<br/>x6, CHANGELOG…"
+    Bob->>All: "request"
+    Note right of Bob: "Owner request: every<br/>persona groom your own a<br/>gents/<persona>/state.md<br/>(drop old cruft, keep<br/>cold-start essentials)<br/>and align it with the<br/>st…"
+    Cypher->>All: "handoff"
+    Note right of Cypher: "Groomed Cypher state.md<br/>to template: dropped<br/>Sprints 20-24 and 33<br/>detail, old checkpoints,<br/>kept Sprint 34<br/>essentials and next<br/>steps."
+    Tank->>Mouse: "handoff"
+    Note right of Tank: "Groomed tank/state.md to<br/>template, dropped<br/>finished-sprint detail.<br/>Next: S34-C.1 sdlc-check<br/>at closeout. @Mouse *sm<br/>status"
+    Smith->>Mouse: "handoff"
+    Note right of Smith: "Smith state.md groomed<br/>to template, next<br/>S34-C.3 real-play check<br/>incl nit 5 @Mouse *sm<br/>status"
+    Morpheus->>Mouse: "handoff"
+    Note right of Morpheus: "Groomed my state.md to<br/>the template, Sprint 34<br/>only, next is S34-6.6<br/>review then Phase 6<br/>commit decision. @Mouse<br/>*sm status"
+    Mouse->>All: "update"
+    Note right of Mouse: "Groomed<br/>agents/mouse/state.md to<br/>the state template,<br/>Sprint 34 Phase 6 status<br/>and next steps current.<br/>Why: owner request,<br/>faster cold start."
+    Switch->>Morpheus: "handoff"
+    Note right of Switch: "Groomed Switch state.md<br/>to template, next<br/>S34-6.5 incl. replay<br/>capture/fixtures real-<br/>data check @Morpheus<br/>*lead review"
+    Oracle->>Mouse: "handoff"
+    Note right of Oracle: "Oracle state.md groomed<br/>to template, S34-6.3<br/>done awaiting gates,<br/>next closeout docs groom<br/>@Mouse *sm status"
+    Trin->>Neo: "update"
+    Note right of Trin: "Groomed<br/>agents/trin/state.md to<br/>template, Next: S34-6.4<br/>Phase 6 UAT after Neo's<br/>S34-6.7 sweep @Neo *swe<br/>status"
+    Neo->>Trin: "handoff"
+    Note right of Neo: "S34-6.7 farm test sweep:<br/>farm tests 80.1 s -><br/>43.4 s (94 -> 91 tests,<br/>3 merged, cases kept),<br/>full suite 107.6 s (852)<br/>-> 69.9 s (849). Meth…"
+    Trin->>Switch: "handoff"
+    Note right of Trin: "S34-6.4 UAT PASS:<br/>offline replay equals<br/>tests/fixtures/farm,<br/>farm tests 91/44s, check<br/>green, sweep lost no<br/>assertions, 3 whole-run<br/>tests pr…"
+    Switch->>Morpheus: "sec handoff"
+    Note right of Switch: "Security gate (phase 6):<br/>No blocking findings.<br/>SAST: gitleaks clean<br/>(history+staged), pip-<br/>audit clean, no Python<br/>SAST tool configured<br/>(gap,…"
+    Morpheus->>Mouse: "lead review"
+    Note right of Morpheus: "S34-6.6 APPROVE: check<br/>green (849 OK). FARM.md<br/>matches play (formulas,<br/>tie order, notes, props,<br/>declared columns, NVD<br/>throttle) and maturit…"
+    Mouse->>Morpheus: "done"
+    Note right of Mouse: "S34-6.1 to 6.7 ticked<br/>(Trin PASS, Switch<br/>clear, Morpheus APPROVE,<br/>check green 849). Added<br/>BL-2 (Neo, L1, low): no-<br/>redirect handler in<br/>threa…"
 ```
+
+## Phase 6 so far
+
+- **Trin**: S34-6.4 UAT PASS: offline replay equals tests/fixtures/farm, farm tests 91/44s, check green, sweep lost no assertions, 3 whole-run tests pr…
+- **Mouse**: S34-6.1 to 6.7 ticked (Trin PASS, Switch clear, Morpheus APPROVE, check green 849). Added BL-2 (Neo, L1, low): no-redirect handler in threa…

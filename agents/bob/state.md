@@ -1,27 +1,33 @@
-# Bob State
+# Agent State
 
 ## Context
-- 2026-12-25..29 session (Bob as conductor). Owner asked for a play that evaluates vulnerabilities on their Raspberry Pi k3s farm. Now **Sprint 34 (Tier 1) on branch `sprint-34`, NOT merged, NOT pushed**. Phase 1 committed as `e3dcc6e` (from `8e9c37e`, the Sprint 33 merge on main). Only agents' state files, chat and task ticks are uncommitted since then.
-- **Owner decisions are the source of truth: `docs/sprints/OWNER_DECISIONS_FARM_PLAY.md` (decisions 1-20, all closed, no open design question).** Short form: output = every patch (one source package on one node) ranked by risk removed minus patch cost, in relative dollars (FAIR; point values; no Monte Carlo; no stopping rule: running total plus break-even row). Assets = workloads on k3s; Pis = attack surface. Likelihood = public threat frequency (EPSS, CISA KEV, NVD CVSS vector) against control maturity along an ATT&CK-tactic chain (controls named by ATT&CK mitigations); rules map CVSS vector to tactics, Jev (choose-from-list) only if ambiguous; Debian urgency ignored; open CVEs (no fix) go in a separate unpatchable file. Missing Jev key = error, the play does not run. Platform additions approved: map.sql + map.debian_rank (FW-1), explicit `format:` csv/text/jsonl on written stage files (not by extension; no format = jsonl) (FW-2), validation declared on stage files with `columns:` (type, required, unique, min, max, in, values, default; NO `pattern`, removed after a ReDoS hang) checked before any beat, all problems listed (cap 20 + "and N more"), exit 2 (FW-3), `do: { say: <piece> }` summary printer (FW-4 replaced).
-- Documents: `docs/sprints/STORY_SPRINT34.md` (31 pts), `ARCH_SPRINT34.md`, ADR-0068..0071 in `docs/DECISIONS.md`, board `agents/tasks/sprint-34/` (42 tasks, 8 phases, IDs `S34-<phase>.<n>`; index `task.md`). Gates Gate 1 and Gate 2 (Smith) approved; plan approved by Morpheus.
-- Phase 1 delivered: `src/play/stages_sql.py`, `sql.py` (lockdown, name rule), `validate.py`, `check.py`, `cli.py`, `sources/file.py`, `reader.py`, `schema/play.schema.json`, `docs/PLAYS.md`, `examples/farm/` (`farm.yaml`, `sample/`, `advisories.py`, `collect.sh`), python-debian 1.1.1, filelock pinned 4.7.0 (Switch; clears 30 pip-audit advisories), ShellCheck gate (`bobp make lint-sh`, in `lint`; Tank). UAT passed after D1-D3; Switch SEC-011..014 fixed; `bobp make test` 752 passed, lint clean.
-- Next phases: P2 UND-126a (threat join, S34-2.1: includes CVSS vector shape check in a map.sql beat, epss 0-1 declared, bad `today` exits 1) + UND-130 (unpatchable, S34-2.2), gates 2.3 Trin, 2.4 Switch, 2.5 Morpheus; P3 UND-127; P4 UND-128; P5 FW-2, FW-4, UND-129 (+ Smith UX read 5.6); P6 UND-126b threats.py + UND-131 docs/fixtures; closeout S34-C.*.
-- **Owner must be asked before S34-6.2** (flag at close of Phase 5): `TYPESAFE_API_KEY` in the environment and a go-ahead for one live paid Jev read (sample replay capture).
-- Working practice learned: persona subagents are spawned or resumed per task; the brief says "run `bobp handoff <persona> <ids>` yourself". Resume by name/agent id via SendMessage only within a session (IDs do not survive /clear). One persona instance at a time; Neo and Tank/Switch may run in parallel if they touch different files. Owner rules: ask ONE question at a time and explain small; decide simple things; Edit/Write only for file edits (Neo once used a script, told not to again); no back-compat shims; fail fast; tests small, no Jev/Chromium; Trin must never run git stash or move the working tree; public repo (invented data only); record every owner answer in the decisions file at once; American spelling.
-- Dates of note: Sprint 33 awaits owner decisions (see below) and is merged on main already (merge commit 8e9c37e).
-- Nits noted: Cypher says UND-126 AC5 should say exit 1 for a bad vector (optional); pre-existing ResourceWarning in tests/python/test_launcher.py (backlog, not Sprint 34).
+- **Recent decisions:**
+  - Sprint 34 (Tier 1) runs on branch `sprint-34`, not merged, not pushed. Commits: phase 1 `e3dcc6e`, phase 2 `39a4b68`, phase 3 `1d56f1d`, phase 4 `e1281ae`, phase 5 `12e8a5a`. Base is `8e9c37e` (Sprint 33 merge on main).
+  - Owner approved live Jev runs on 2026-12-29. The key is in `~/.config/understudy/typesafe.env` (never print or read it into output). S34-6.2 made the one live read and the capture is `examples/farm/sample/replay`.
+  - Morpheus rulings: patch `freq` is the highest `freq` among its CVEs; sink `path` confinement goes to backlog (`BL-1`); the "no choices" message stays on screen only (guide known limit); csv formula-leading names are not escaped (guide known limit).
+- **Key findings:**
+  - Owner decisions are the source of truth: `docs/sprints/OWNER_DECISIONS_FARM_PLAY.md` (1-20, all closed). Design record: `docs/sprints/STORY_SPRINT34.md`, `ARCH_SPRINT34.md`, ADR-0068..0071. Board: `agents/tasks/sprint-34/` (IDs `S34-<phase>.<n>`).
+  - Conductor routine per phase: Neo implements, Trin UAT, Switch security, (Smith UX read in phase 5), Morpheus review, Mouse ticks the board, conductor commits (`git add -A`, Co-Authored-By trailer).
+- **Important notes:**
+  - Spawn or resume a persona per task with "run `bobp handoff <persona> <ids>` yourself". Resume by agent id with SendMessage within a session only. One instance per persona at a time; parallel only when files do not overlap.
+  - Owner rules: ask one question at a time; decide simple things; Edit/Write only for file edits (Neo broke this twice, remind each brief); no back-compat shims; fail fast; tests small, no Jev or Chromium; public repo, invented data only; American spelling; never push without the owner's ask (`bobp make push MSG="..."`).
+  - Pending owner items, ask one at a time only if convenient: UND-124 accept no further change; untrack `junit.xml` and `.gitignore` it; summary line for unreadable dates. Older thread: evening real-data example (TMDB and OMDb keys), Sprint 16 ETL per `agents/morpheus/state.md`. Backlog: Launcher ResourceWarning, `BL-1`.
 
 ## Current Task
-- Status: Sprint 34 building; Phase 1 done and committed; Phase 2 about to start.
-### Progress
-- [x] Story, Gate 1/2, architecture, plan, Phase 1 (e3dcc6e).
-- [x] All warm personas packed (Cypher, Smith, Morpheus, Mouse, Neo, Tank, Switch, Trin).
-- [ ] Phase 2 (S34-2.1, S34-2.2 then 2.3-2.5), commit once reviewed.
-- [ ] Phases 3-6, closeout.
+- **Status:** In progress
+- **Assigned to:** Bob (conductor)
+- **Started:** 2026-12-25
+- **Description:** Drive Sprint 34 (the farm vulnerability play) through Phase 6 and closeout.
+- **Progress:** Phases 1-5 committed. Phase 6: S34-6.1 (threats.py) and S34-6.2 (fixtures, replay, tests) done by Neo; S34-6.3 (docs/FARM.md, DOMAIN, CHANGELOG) done by Oracle; S34-6.7 (farm test speed sweep) with Neo in progress. All four uncommitted and unticked. Persona state.md grooming requested by the owner (all personas).
+- **Blockers:** None
+- **Consultations:** None open
 
 ## Next Steps
-1. `/unpack`, then check `git status` and `git log` (head `e3dcc6e`, branch `sprint-34`); commit the pending state/chat/task-tick changes with the Phase 2 commit or separately.
-2. Dispatch Neo for S34-2.1 (UND-126a): spawn a fresh Neo with "run `bobp handoff neo S34-2.1` yourself and follow it", plus the rules above (bobp make targets, Edit/Write only, TDD, small tests, no commit). Then S34-2.2 (UND-130). Then gates: Trin S34-2.3, Switch S34-2.4, Morpheus S34-2.5; then commit Phase 2 (`git add -A`, message with Co-Authored-By trailer; never push without the owner's ask).
-3. Repeat for Phases 3-6. Flag the key/go-ahead question to the owner at the close of Phase 5. The owner answers design questions one at a time.
-4. Sprint 33 leftovers still pending from the owner (ask one at a time, only if convenient): UND-124 accept no further change; untrack `junit.xml` and `.gitignore` it; summary line for unreadable dates; merge `sprint-33` was already merged to main. Nothing is pushed: only `bobp make push MSG="..."` when the owner asks.
-5. Older open thread: evening real-data example (TMDB and OMDb keys), Sprint 16 ETL per `agents/morpheus/state.md`.
+- **Immediate next action:** Wait for Neo's S34-6.7 and the persona grooming to finish, then dispatch Trin for S34-6.4.
+- **Waiting on:** Neo (S34-6.7), persona state grooming.
+- **Planned work:**
+  1. Trin S34-6.4 UAT, Switch S34-6.5 (check sample replay capture and fixtures for real data), Morpheus S34-6.6, Mouse ticks 6.1-6.7, conductor commits `Phase 6:`.
+  2. Closeout S34-C.1..C.x (Tank sdlc-check, Smith S34-C.3 real-play check incl. `--with` nit 5, retro, docs groom), then ask the owner whether to merge and push.
+
+---
+*Last updated: 2026-12-29*

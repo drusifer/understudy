@@ -26,7 +26,12 @@ class ScoreCase(FarmCase):
         threats = [threat("CVE-2099-0001", 0.2)] if threats is None else threats
         tables = {"mitigations": MITIGATIONS, "chain_rules": [NETWORK], "controls": [control("M1", 0.5)],
                   "workloads": workloads, "costs": costs, **(tables or {})}
-        return self.play(hosts or [host("pi-a", "1.0-1")], advisories, threats, tables, JevDouble(), **props)
+        return self.play(hosts or [host("pi-a", "1.0-1")], advisories, threats, tables, JevDouble(),
+                         pieces=("patches_file", "notes_file"), **props)
+
+    def by_node(self, **kwargs):
+        """One run over several nodes (each case its own node), the patch of each by node name."""
+        return {p["node"]: p for p in self.run_farm(**kwargs)["patches_file"]}
 
     def scored(self, **kwargs):
         (found,) = self.run_farm(**kwargs)["patches_file"]
@@ -42,17 +47,20 @@ class ScoreCase(FarmCase):
 
 
 class RiskTests(ScoreCase):
-    def test_impact_is_the_sum_of_loss_and_risk_removed_is_the_chance_times_it(self):
+    def test_impact_is_the_sum_of_loss_and_risk_removed_is_the_chance_times_it_and_the_worked_example_scores_356_25(self):
         found = self.scored()
         self.assertEqual((found["impact"], found["risk_removed"]), (4000, 400.0))
+        self.assertEqual((found["downtime"], found["patch_cost"], found["score"]), (43.75, 43.75, 356.25))
 
     def test_two_cves_on_one_patch_combine_and_never_exceed_the_impact(self):
-        found = self.scored(advisories=[*FIRST, fix("CVE-2099-0002", "2.0-1")],
-                            threats=[threat("CVE-2099-0001", 0.2), threat("CVE-2099-0002", 0.12)])
-        self.assertEqual(found["risk_removed"], 616.0)
-        sure = self.scored(advisories=[*FIRST, fix("CVE-2099-0002", "2.0-1")], tables={"controls": [control("M1", 0)]},
-                           threats=[threat("CVE-2099-0001", 1), threat("CVE-2099-0002", 1)])
-        self.assertEqual(sure["risk_removed"], 4000.0)
+        both = [*PAIR, *[{**w, "node": "pi-b"} for w in PAIR]]  # pi-a has the half-strength control, pi-b has none
+        found = self.by_node(workloads=both, hosts=[host("pi-a", "1.0-1"), host("pi-b", "1.0-1", source="curl")],
+                             advisories=[*FIRST, fix("CVE-2099-0002", "2.0-1"), fix("CVE-2099-0003", "2.0-1", source="curl"),
+                                         fix("CVE-2099-0004", "2.0-1", source="curl")],
+                             threats=[threat("CVE-2099-0001", 0.2), threat("CVE-2099-0002", 0.12),
+                                      threat("CVE-2099-0003", 1), threat("CVE-2099-0004", 1)],
+                             tables={"controls": [control("M1", 0.5), control("M1", 0, node="pi-b")]})
+        self.assertEqual((found["pi-a"]["risk_removed"], found["pi-b"]["risk_removed"]), (616.0, 4000.0))
 
     def test_a_node_with_no_workloads_has_impact_and_risk_zero_and_is_named_in_the_notes(self):
         out = self.run_farm(workloads=[])
@@ -87,37 +95,30 @@ class RiskTests(ScoreCase):
 
 
 class CostTests(ScoreCase):
-    def test_the_worked_example_costs_43_75_and_scores_356_25(self):
-        found = self.scored()
-        self.assertEqual((found["downtime"], found["patch_cost"], found["score"]), (43.75, 43.75, 356.25))
-
     def test_a_replica_makes_the_same_patch_cost_less(self):
-        alone = self.scored(workloads=[work("web", 1000, 0)])
-        paired = self.scored(workloads=[work("web", 1000, 1)])
-        self.assertEqual((alone["patch_cost"], paired["patch_cost"]), (50.0, 25.0))
+        found = self.by_node(workloads=[work("web", 1000, 0), work("web", 1000, 1, node="pi-b")],
+                             hosts=[host("pi-a", "1.0-1"), host("pi-b", "1.0-1")], costs=[cost("default", 100, 0.5, 0)])
+        self.assertEqual((found["pi-a"]["patch_cost"], found["pi-b"]["patch_cost"]), (50.0, 25.0))
 
     def test_equal_shares_when_every_loss_is_zero_and_a_node_with_no_workloads_counts_all_of_the_downtime(self):
-        zero = self.scored(workloads=[work("web", 0, 1), work("db", 0, 0)])
-        self.assertEqual(zero["patch_cost"], 37.5)
-        self.assertEqual(self.scored(workloads=[])["patch_cost"], 50.0)
+        found = self.by_node(workloads=[work("web", 0, 1), work("db", 0, 0)], costs=[cost("default", 100, 0.5, 0)],
+                             hosts=[host("pi-a", "1.0-1"), host("pi-b", "1.0-1")])
+        self.assertEqual((found["pi-a"]["patch_cost"], found["pi-b"]["patch_cost"]), (37.5, 50.0))
 
-    def test_a_source_on_the_reboot_list_adds_the_reboot_cost_and_another_does_not(self):
-        on = self.scored(costs=[cost("pi-a", 0, 0, 30)], tables={"reboot_packages": [{"source": "openssl"}]})
-        off = self.scored(costs=[cost("pi-a", 0, 0, 30)], tables={"reboot_packages": [{"source": "linux"}]})
-        self.assertEqual((on["reboot"], on["patch_cost"], off["reboot"], off["patch_cost"]), (30, 30.0, 0, 0.0))
-
-    def test_two_patches_on_one_node_each_carry_a_full_reboot(self):
+    def test_a_source_on_the_reboot_list_adds_its_reboot_cost_to_each_patch_and_another_does_not(self):
+        hosts = [host("pi-a", "1.0-1", source=s) for s in ("openssl", "curl", "vim")]
+        advisories = [fix(f"CVE-2099-000{n}", "2.0-1", source=s) for n, s in enumerate(("openssl", "curl", "vim"), 1)]
         out = self.run_farm(costs=[cost("pi-a", 0, 0, 30)], tables={"reboot_packages": [{"source": "openssl"}, {"source": "curl"}]},
-                            hosts=[host("pi-a", "1.0-1"), host("pi-a", "1.0-1", source="curl")],
-                            advisories=[*FIRST, fix("CVE-2099-0002", "2.0-1", source="curl")],
-                            threats=[threat("CVE-2099-0001", 0.2), threat("CVE-2099-0002", 0.2)])
-        self.assertEqual([p["patch_cost"] for p in out["patches_file"]], [30.0, 30.0])
+                            hosts=hosts, advisories=advisories,
+                            threats=[threat(a["cve"], 0.2) for a in advisories])
+        self.assertEqual({p["source"]: (p["reboot"], p["patch_cost"]) for p in out["patches_file"]},
+                         {"openssl": (30, 30.0), "curl": (30, 30.0), "vim": (0, 0.0)})
 
     def test_the_nodes_own_row_beats_default_and_default_beats_the_props(self):
-        costs = [cost("pi-a", 100, 0.5, 0), cost("default", 10, 1, 0)]
-        self.assertEqual(self.scored(costs=costs)["patch_cost"], 43.75)
-        other = self.scored(costs=[cost("pi-b", 100, 0.5, 0), cost("default", 10, 1, 0)])
-        self.assertEqual(other["patch_cost"], 8.75)
+        found = self.by_node(workloads=[*PAIR, *[{**w, "node": "pi-b"} for w in PAIR]],
+                             hosts=[host("pi-a", "1.0-1"), host("pi-b", "1.0-1")],
+                             costs=[cost("pi-a", 100, 0.5, 0), cost("default", 10, 1, 0)])
+        self.assertEqual((found["pi-a"]["patch_cost"], found["pi-b"]["patch_cost"]), (43.75, 8.75))
 
     def test_a_node_with_no_costs_row_and_no_default_is_costed_from_the_props_and_named(self):
         out = self.run_farm(costs=[cost("pi-b", 100, 1, 0)], hours_per_patch=2, reboot_cost=20,

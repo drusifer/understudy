@@ -9,7 +9,7 @@ TLDR:
     Jev is a beat: `do: { jev: { question: choice } }` with a rubric (`instructions` + `criteria`) and the `state` it reads.
     `do: { play: other.yaml }` performs another play; its `with:` binds that play's props and files; what it writes is the beat's result.
     Every Jev read is captured; `--replay` runs offline. `understudy check` finds mistakes before anything runs.
-    Worked examples: `examples/household/household.yaml`, `examples/evening/evening.yaml`, `tests/fixtures/coffee/coffee_week.yaml`.
+    Worked examples: `examples/household/household.yaml`, `examples/evening/evening.yaml`, `tests/fixtures/coffee/coffee_week.yaml`, and the farm's patch ranking, `examples/farm/farm.yaml` (guide: `docs/FARM.md`).
 
 ## The words
 

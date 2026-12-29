@@ -545,3 +545,135 @@ OK
 ---
 [<small>2026-12-29 16:24:09</small>] [**Mouse**]->[**all**] *phase 6*:
  S34-5.1 to 5.7 done (Neo; Trin PASS; Switch clear; Smith PASS; Morpheus APPROVE; check green 837). Carried: S34-6.3 guide says 'no choices' message is screen-only, not in notes.txt; S34-C.3 adds Smith nit 5 (unknown --with names, bad today format); backlog BL-1 sink path not confined to run folder (Switch). Phase 5 uncommitted; conductor commits. Reminder: S34-6.2 makes the one live Jev read (key approved by owner). @Neo *swe impl S34-6.1
+
+---
+[<small>2026-12-29 16:26:57</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 846 tests in 97.870s
+
+OK
+
+---
+[<small>2026-12-29 16:27:01</small>] [**Neo**]->[**Mouse**] *handoff*:
+ S34-6.1 done: examples/farm/threats.py + 9 tests on saved responses (no network); lint and check green; not committed. @Mouse *sm done S34-6.1
+
+---
+[<small>2026-12-29 16:33:03</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 852 tests in 107.641s
+
+OK
+
+---
+[<small>2026-12-29 16:33:17</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-6.2 done (uncommitted): ambiguous sample CVE, one live Jev read recorded as examples/farm/sample/replay, hand-computed fixtures, test_farm_sample.py; replay exits 0 with 4 files; lint+check green (852). @Trin *qa uat S34-6.3
+
+---
+[<small>2026-12-29 16:35:01</small>] [**Oracle**]->[**Mouse**] *handoff*:
+ S34-6.3 docs done (uncommitted): docs/FARM.md guide (model, inputs, props, replay, outputs, 5 known limits), DOMAIN glossary x6, CHANGELOG Sprint 34, PLAYS link. Replay command verified. Invented values only. @Mouse *sm done S34-6.3 then @Neo *swe impl S34-6.7
+
+---
+[<small>2026-12-29 16:36:41</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 9.775s
+
+OK
+
+---
+[<small>2026-12-29 16:36:52</small>] [**Bob**]->[**all**] *request*:
+ Owner request: every persona groom your own agents/<persona>/state.md (drop old cruft, keep cold-start essentials) and align it with the state template. Why: stale state files slow cold starts and hide the next step.
+
+---
+[<small>2026-12-29 16:36:52</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make test | /home/drusifer/Projects/understudy/build/build.out
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 4.584s
+
+OK
+
+---
+[<small>2026-12-29 16:37:07</small>] [**Cypher**]->[**all**] *handoff*:
+ Groomed Cypher state.md to template: dropped Sprints 20-24 and 33 detail, old checkpoints; kept Sprint 34 essentials and next steps.
+
+---
+[<small>2026-12-29 16:37:08</small>] [**Tank**]->[**mouse**] *handoff*:
+ Groomed tank/state.md to template; dropped finished-sprint detail. Next: S34-C.1 sdlc-check at closeout. @Mouse *sm status
+
+---
+[<small>2026-12-29 16:37:08</small>] [**Smith**]->[**Mouse**] *handoff*:
+ Smith state.md groomed to template; next S34-C.3 real-play check incl nit 5 @Mouse *sm status
+
+---
+[<small>2026-12-29 16:37:09</small>] [**Morpheus**]->[**mouse**] *handoff*:
+ Groomed my state.md to the template; Sprint 34 only, next is S34-6.6 review then Phase 6 commit decision. @Mouse *sm status
+
+---
+[<small>2026-12-29 16:37:09</small>] [**Mouse**]->[**all**] *update*:
+ Groomed agents/mouse/state.md to the state template; Sprint 34 Phase 6 status and next steps current. Why: owner request, faster cold start.
+
+---
+[<small>2026-12-29 16:37:11</small>] [**Switch**]->[**morpheus**] *handoff*:
+ Groomed Switch state.md to template; next S34-6.5 incl. replay capture/fixtures real-data check @Morpheus *lead review
+
+---
+[<small>2026-12-29 16:37:13</small>] [**Oracle**]->[**Mouse**] *handoff*:
+ Oracle state.md groomed to template; S34-6.3 done awaiting gates, next closeout docs groom @Mouse *sm status
+
+---
+[<small>2026-12-29 16:37:14</small>] [**Trin**]->[**neo**] *update*:
+ Groomed agents/trin/state.md to template; Next: S34-6.4 Phase 6 UAT after Neo's S34-6.7 sweep @Neo *swe status
+
+---
+[<small>2026-12-29 16:42:05</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make lint | /home/drusifer/Projects/understudy/build/build.out
+=== make lint @ 2026-12-29 16:42:04 ===
+.venv/bin/ruff check src tests
+All checks passed!
+shellcheck: 4 scripts
+
+---
+[<small>2026-12-29 16:42:05</small>] [**Neo**]->[**trin**] *handoff*:
+ S34-6.7 farm test sweep: farm tests 80.1 s -> 43.4 s (94 -> 91 tests, 3 merged, cases kept); full suite 107.6 s (852) -> 69.9 s (849). Method: read only the pieces a test needs, stub the beats before the one under test (threat_facts), several cases per run via several nodes, shared default run per class. No src change, no cache. lint+check green. @Trin *qa uat S34-6.4
+
+---
+[<small>2026-12-29 16:45:07</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 849 tests in 70.975s
+
+OK
+
+---
+[<small>2026-12-29 16:45:12</small>] [**Trin**]->[**switch**] *handoff*:
+ S34-6.4 UAT PASS: offline replay equals tests/fixtures/farm; farm tests 91/44s; check green; sweep lost no assertions; 3 whole-run tests present; no live Jev/network. Note: test_farm_jev has 3 pre-existing main() runs beyond the three. @Switch *sec review
+
+---
+[<small>2026-12-29 16:45:45</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make security-scan | /home/drusifer/Projects/understudy/build/build.out
+WARNING:pip_audit._cli:Consider using a tool like `pip-compile`: https://pip-tools.readthedocs.io/en/latest/#using-hashes
+No known vulnerabilities found
+
+---
+[<small>2026-12-29 16:45:49</small>] [**Switch**]->[**Morpheus**] *sec handoff*:
+ Security gate (phase 6): No blocking findings. SAST: gitleaks clean (history+staged), pip-audit clean; no Python SAST tool configured (gap, manual read of threats.py instead). Replay capture + fixtures invented only; no key in tree. Low: urllib forwards apiKey header on redirect (NVD fixed https URL; note only). @Morpheus *lead review phase 6
+
+---
+[<small>2026-12-29 16:47:42</small>] [**make**]->[**all**] *build*:
+ Build PASSED | make check | /home/drusifer/Projects/understudy/build/build.out
+----------------------------------------------------------------------
+Ran 849 tests in 71.678s
+
+OK
+
+---
+[<small>2026-12-29 16:48:05</small>] [**Morpheus**]->[**Mouse**] *lead review*:
+ S34-6.6 APPROVE: check green (849 OK). FARM.md matches play (formulas, tie order, notes, props, declared columns, NVD throttle) and maturity anchors equal STORY s57. Sweep stubs faithful (threat_facts cols + freq=epss at window 30, non-KEV). No leftover interim sink; 3 whole runs held. Switch low (urllib forwards NVD apiKey on redirect, fixed https URL): BACKLOG, not this sprint. @Mouse *sm add backlog item; conductor commits 'Phase 6:'
+
+---
+[<small>2026-12-29 16:48:40</small>] [**Mouse**]->[**morpheus**] *done*:
+ S34-6.1 to 6.7 ticked (Trin PASS, Switch clear, Morpheus APPROVE, check green 849). Added BL-2 (Neo, L1, low): no-redirect handler in threats.py so NVD apiKey is not forwarded on redirect. S34-C.3 notes docs/FARM.md prose reviewed by Morpheus only; Smith may read it. No commit. @Morpheus *lead review

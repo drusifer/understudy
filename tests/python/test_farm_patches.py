@@ -58,14 +58,15 @@ class FarmCase(unittest.TestCase):
                 writer.writerows(rows)
         return found
 
-    def play(self, hosts, advisories, threats=(), tables=None, jev=None, **props):
-        """The run's outputs as rows, by output name; `today` is always given so a run does not depend on the calendar.
-        `jev` is the double a CVE the rules leave open is asked of (one that picks the first chain offered, if none is given)."""
+    def play(self, hosts, advisories, threats=(), tables=None, jev=None, stubs=None, pieces=tuple(PIECES), **props):
+        """The run's outputs as rows, by output name (only the `pieces` asked for are computed); `today` is always given so a
+        run does not depend on the calendar. `jev` is the double a CVE the rules leave open is asked of (one that picks the
+        first chain offered, if none is given). `stubs` (beat name to rows) stand in for beats a test does not exercise."""
         sketch = load(FARM / "farm.yaml", self.files(hosts, advisories, threats, tables), {"today": "2026-12-27", **props})
 
         async def read():
-            with Fragment(sketch, jev=jev or JevDouble()) as session:
-                return {key: await session.read(name) for key, name in PIECES.items()}
+            with Fragment(sketch, jev=jev or JevDouble(), stubs=stubs) as session:
+                return {key: await session.read(PIECES.get(key, key)) for key in pieces}  # a name not in PIECES is a beat's
 
         return asyncio.run(read())
 
@@ -78,7 +79,10 @@ class FarmCase(unittest.TestCase):
         return {path.name: path.read_text(encoding="utf-8") for path in result.outputs.values()}
 
     def patches(self, hosts, advisories, threats=(), **props) -> list[dict]:
-        return self.play(hosts, advisories, threats, **props)["patches_file"]
+        """The patches as the `due` beat lists them (installed and fixed are named from and to, as in the report)."""
+        due = self.play(hosts, advisories, threats, pieces=("due",), **props)["due"]
+        return [{**{k: v for k, v in row.items() if k not in ("installed", "fixed")}, "from": row["installed"], "to": row["fixed"]}
+                for row in due]
 
 
 class PatchTests(FarmCase):
